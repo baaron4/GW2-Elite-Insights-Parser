@@ -319,10 +319,22 @@ pub fn analyze_damage(
     )?;
     crate::encounter::resolve_orphans(&mut kept);
     let players = find_players(evtc.agents(), &kept, &api.specs, false);
-    crate::special::process(
-        &mut kept,
-        &players.iter().map(|p| p.address).collect::<Vec<_>>(),
-    );
+    let player_addresses: Vec<u64> = players.iter().map(|p| p.address).collect();
+    crate::special::process(&mut kept, &player_addresses);
+    // the insect swarms of the bandit trio and of Matthias
+    let swarms: Vec<u64> = if matches!(header.trigger_id(), 16_088 | 16_115) {
+        evtc.agents()
+            .iter()
+            .filter(|a| {
+                crate::players::agent_kind(*a) == crate::players::AgentKind::Npc
+                    && a.profession() == 16_120
+            })
+            .map(|a| a.address())
+            .collect()
+    } else {
+        Vec::new()
+    };
+    crate::special::find_minions(&mut kept, &player_addresses, &swarms);
     let timing = timing.unwrap_or_else(|| core_timing(&kept, &evtc, &players));
     let ctx = crate::buff_events::LogContext {
         kept: &kept,
@@ -339,7 +351,6 @@ pub fn analyze_damage(
         .map(|a| a.address())
         .collect();
     let targets = crate::encounter::log_targets(&kept, evtc.agents(), timing.offset);
-    let player_addresses: Vec<u64> = players.iter().map(|p| p.address).collect();
     let all_events: Vec<&evtc_ingest::CombatRecord> = kept.events.iter().collect();
     let mut mechanics =
         crate::mechanics::base_mechanics(&kept, &players, timing.offset, timing.duration);

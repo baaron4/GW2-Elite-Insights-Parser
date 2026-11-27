@@ -55,11 +55,6 @@ pub fn hits(
     }
     let conditions = condition_ids(ctx);
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
-    let instid = kept
-        .events
-        .iter()
-        .find(|e| e.src_agent != 0 && redirect(e.src_agent) == address && e.src_instid != 0)
-        .map_or(0, |e| e.src_instid);
     let mut out = Vec::new();
     for e in events.iter().copied() {
         if e.state_change != sc::COMBAT {
@@ -75,7 +70,7 @@ pub fn hits(
                 if e.iff == 0 || e.src_agent == 0 {
                     continue;
                 }
-                let minion = e.src_master_instid != 0 && e.src_master_instid == instid;
+                let minion = kept.minions.get(&redirect(e.src_agent)) == Some(&address);
                 if redirect(e.src_agent) != address && !minion {
                     continue;
                 }

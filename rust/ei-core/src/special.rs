@@ -16,8 +16,94 @@ const MATTHIAS: u16 = 16_115;
 /// `SkillIDs.MagicTransformation` (a player becomes a slubling) and `SkillIDs.MatthiasSacrifice`.
 const MAGIC_TRANSFORMATION: u32 = 34_362;
 const MATTHIAS_SACRIFICE: u32 = 34_442;
+/// `TargetID.ConjuredAmalgamate` and `SkillIDs.ConjuredSlashPlayer`.
+const CONJURED_AMALGAMATE: u16 = 43_974;
+const CONJURED_SLASH_PLAYER: u32 = 52_370;
+/// The address of the custom sword agent (`CreateCustomSwordAgent`); no real agent has it.
+const SWORD_AGENT: u64 = u64::MAX - 1_000_000;
 /// `ParserHelper.ServerDelayConstant`.
 const SERVER_DELAY: i64 = 10;
+
+/// Links minions to their masters (`FindAgentMaster` of `CompleteAgentsAndLogData`): the master of
+/// an agent is the agent with the master instance id of its last record that names one and is
+/// known at that time; the final master is the end of the chain. Players have no master.
+pub fn find_minions(kept: &mut Kept, players: &[u64], swarms: &[u64]) {
+    let spans = crate::encounter::spans(kept);
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    // the instance id of every agent: the first one its records carry
+    let mut instids: HashMap<u64, u16> = HashMap::new();
+    for e in &kept.events {
+        if src_is_agent(e.state_change) && e.src_agent != 0 && e.src_instid != 0 {
+            instids.entry(redirect(e.src_agent)).or_insert(e.src_instid);
+        }
+        if dst_is_agent(e.state_change) && e.dst_agent != 0 && e.dst_instid != 0 {
+            instids.entry(redirect(e.dst_agent)).or_insert(e.dst_instid);
+        }
+    }
+    let mut by_instid: HashMap<u16, Vec<(i64, u64)>> = HashMap::new();
+    for (&address, &instid) in &instids {
+        if let Some(&(first, _)) = spans.get(&address) {
+            by_instid.entry(instid).or_default().push((first, address));
+        }
+    }
+    for list in by_instid.values_mut() {
+        list.sort_unstable();
+    }
+    let master_at = |instid: u16, time: i64| {
+        by_instid.get(&instid).and_then(|list| {
+            list.iter()
+                .find(|&&(first, address)| {
+                    first <= time && spans.get(&address).is_some_and(|&(_, last)| time <= last)
+                })
+                .map(|&(_, address)| address)
+        })
+    };
+    let mut masters: HashMap<u64, u64> = HashMap::new();
+    let mut link = |minion: u64, master: Option<u64>| {
+        let Some(master) = master else {
+            return;
+        };
+        if players.contains(&minion) || master == minion {
+            return;
+        }
+        // no cycles
+        let mut current = master;
+        while let Some(&next) = masters.get(&current) {
+            if next == minion {
+                return;
+            }
+            current = next;
+        }
+        masters.insert(minion, master);
+    };
+    for e in &kept.events {
+        if src_is_agent(e.state_change) && e.src_agent != 0 && e.src_master_instid != 0 {
+            link(
+                redirect(e.src_agent),
+                master_at(e.src_master_instid, e.time),
+            );
+        }
+        if dst_is_agent(e.state_change) && e.dst_agent != 0 && e.dst_master_instid != 0 {
+            link(
+                redirect(e.dst_agent),
+                master_at(e.dst_master_instid, e.time),
+            );
+        }
+    }
+    let mut finals = HashMap::new();
+    for &minion in masters.keys() {
+        let mut current = minion;
+        while let Some(&next) = masters.get(&current) {
+            current = next;
+        }
+        finals.insert(minion, current);
+    }
+    // `BanditTrio.RedirectInsectSwarmsToCustomMaster`: the swarms belong to a custom agent
+    for swarm in swarms {
+        finals.remove(swarm);
+    }
+    kept.minions = finals;
+}
 
 /// Applies the rewrites of the encounter to the kept records; `players` are the addresses of the
 /// squad players.
@@ -26,6 +112,7 @@ pub fn process(kept: &mut Kept, players: &[u64]) {
         SAMAROG => fanatical_resilience(kept),
         SLOTHASOR => redirect_incoming_damage(kept, MAGIC_TRANSFORMATION, players),
         MATTHIAS => redirect_incoming_damage(kept, MATTHIAS_SACRIFICE, players),
+        CONJURED_AMALGAMATE => conjured_sword(kept),
         _ => {}
     }
 }
@@ -185,5 +272,16 @@ fn redirect_incoming_damage(kept: &mut Kept, buff: u32, players: &[u64]) {
     if !copies.is_empty() {
         kept.events.extend(copies);
         kept.events.sort_by_key(|e| e.time);
+    }
+}
+
+/// `ConjuredAmalgamate.CreateCustomSwordAgent`: the slash of a conjured sword belongs to one
+/// custom agent without a master, not to the player who carries the sword.
+fn conjured_sword(kept: &mut Kept) {
+    for e in &mut kept.events {
+        if e.state_change == sc::COMBAT && e.skill_id == CONJURED_SLASH_PLAYER {
+            e.src_agent = SWORD_AGENT;
+            e.src_master_instid = 0;
+        }
     }
 }

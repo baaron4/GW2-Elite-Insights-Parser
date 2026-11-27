@@ -231,6 +231,7 @@ pub fn dealt_events(kept: &crate::keep::Kept, address: u64) -> Vec<&evtc_ingest:
             e.state_change == sc::COMBAT
                 && e.src_agent != 0
                 && (redirect(e.src_agent) == address
+                    || kept.minions.get(&redirect(e.src_agent)) == Some(&address)
                     || (e.src_master_instid != 0 && e.src_master_instid == instid))
         })
         .collect()

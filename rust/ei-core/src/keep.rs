@@ -148,6 +148,9 @@ pub struct Kept {
     pub agent_redirection: HashMap<u64, u64>,
     /// Signatures of the extensions that were announced in the log.
     pub extensions: Vec<u32>,
+    /// Minion address to the address of its final master (`FindAgentMaster`); filled by
+    /// `special::find_minions`.
+    pub minions: HashMap<u64, u64>,
 }
 
 fn is_extension(state_change: u8) -> bool {
@@ -314,6 +317,7 @@ pub fn keep_events(
         version,
         agent_redirection: redirection,
         extensions,
+        minions: HashMap::new(),
     })
 }
 
