@@ -448,7 +448,16 @@ fn check_graph(
                 .position(|(a, b)| a != b)
                 .map_or_else(
                     || format!("length {} vs {}", ours.len(), expected.len()),
-                    |i| format!("second {i}: rust {} reference {}", ours[i], expected[i]),
+                    |i| {
+                        let differing = ours.iter().zip(&expected).filter(|(a, b)| a != b).count();
+                        let last = ours.iter().zip(&expected).rposition(|(a, b)| a != b).unwrap_or(i);
+                        format!(
+                            "second {i}: rust {} reference {} ({differing} seconds differ, last {last}, differences {:?})",
+                            ours[i],
+                            expected[i],
+                            ours.iter().zip(&expected).skip(i).take(4).map(|(a, b)| a - b).collect::<Vec<_>>()
+                        )
+                    },
                 );
             s.examples.push(format!("{} {first}", note()));
         }
