@@ -593,7 +593,7 @@ pub fn encounter_mechanics(
     let has_buff = |address: u64, buff: i64, time: i64| buff_times.has(address, buff, time, time);
     let achievements = achievement_events(kept, players, &spans, &active, fight, trigger_id, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
-    let species = species_of_agents(table, &enemy_names);
+    let species = species_of_agents(kept, table, &enemy_names);
     let (casts, effects) = casts_and_effects(kept, players, &defs, &enemy_names);
     let lookup = Lookup {
         names: &enemy_names,
@@ -635,6 +635,8 @@ pub fn encounter_mechanics(
             Kind::PlayerSrcHit
             | Kind::PlayerSrcAllHit
             | Kind::PlayerCastStart
+            | Kind::PlayerSrcDamage
+            | Kind::PlayerSrcPlayerDstBuffApply
             | Kind::PlayerSrcBuffApply => MechanicRow {
                 name: m.name,
                 events: player_source_events(kept, m, fight, &casts, &species, &index_of),
@@ -646,6 +648,7 @@ pub fn encounter_mechanics(
                 enemies: Vec::new(),
             },
             Kind::EnemyDstBuffApply
+            | Kind::EnemySrcEnemyDstBuffApply
             | Kind::EnemyDstBuffRemove
             | Kind::EnemyDstBuffRemoveSingle
             | Kind::EnemyCastStart
@@ -856,9 +859,16 @@ struct Lookup<'a> {
     has_buff: &'a dyn Fn(u64, i64, i64) -> bool,
 }
 
+/// `TargetID.HarvestTemple`, `TargetID.VoidAmalgamate` and its pushable variant, and `VoidShell`.
+const HARVEST_TEMPLE: u16 = 43_488;
+const VOID_AMALGAMATE: i64 = 24_375;
+const PUSHABLE_VOID_AMALGAMATE: i64 = -23;
+const VOID_SHELL: u32 = 65_563;
+
 /// The species of every agent; the embodiments that appear with Cerus are of their own species
 /// in C# (the negative ids the stable species of the permanent embodiments have).
 fn species_of_agents(
+    kept: &Kept,
     table: evtc_ingest::AgentTable<'_>,
     enemy_names: &HashMap<u64, String>,
 ) -> HashMap<u64, i64> {
@@ -875,6 +885,28 @@ fn species_of_agents(
                 _ => None,
             });
             species.insert(*address, permanent.unwrap_or(0));
+        }
+    }
+    // `HarvestTemple.EIEvtcParse`: a void amalgamate that applies Void Shell is the pushable one
+    if kept.trigger_id == HARVEST_TEMPLE {
+        let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+        let shells: std::collections::HashSet<u64> = kept
+            .events
+            .iter()
+            .filter(|e| {
+                e.skill_id == VOID_SHELL
+                    && matches!(
+                        e.state_change,
+                        sc::BUFF_APPLY | sc::BUFF_CHANGE | sc::BUFF_INITIAL
+                    )
+                    && e.src_agent != 0
+            })
+            .map(|e| redirect(e.src_agent))
+            .collect();
+        for (address, species) in &mut species {
+            if *species == VOID_AMALGAMATE && shells.contains(address) {
+                *species = PUSHABLE_VOID_AMALGAMATE;
+            }
         }
     }
     species
@@ -941,7 +973,11 @@ fn player_source_events(
     index_of: &dyn Fn(u64) -> Option<usize>,
 ) -> Vec<(i64, usize)> {
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
-    let mut events: Vec<(i64, usize)> = if m.kind == ei_data::mechanics::Kind::PlayerSrcBuffApply {
+    let mut events: Vec<(i64, usize)> = if matches!(
+        m.kind,
+        ei_data::mechanics::Kind::PlayerSrcBuffApply
+            | ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
+    ) {
         kept.events
             .iter()
             .filter(|e| {
@@ -957,7 +993,23 @@ fn player_source_events(
                         })
                     })
             })
-            .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
+            .filter(|e| {
+                m.kind != ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
+                    || index_of(e.dst_agent).is_some()
+            })
+            .flat_map(|e| {
+                let mut events = Vec::new();
+                if let Some(src) = index_of(e.src_agent) {
+                    events.push((e.time - fight.offset, src));
+                    // the application belongs to the player that gets it, too
+                    if m.kind == ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
+                        && let Some(dst) = index_of(e.dst_agent)
+                    {
+                        events.push((e.time - fight.offset, dst));
+                    }
+                }
+                events
+            })
             .collect()
     } else if m.kind == ei_data::mechanics::Kind::PlayerSrcAllHit {
         // the direct hits of the player themself, whatever the skill
@@ -985,11 +1037,12 @@ fn player_source_events(
                 e.state_change == sc::COMBAT
                     && e.src_agent != 0
                     && m.ids.contains(&i64::from(e.skill_id))
-                    && if e.is_buff == 0 {
-                        DIRECT_HIT_RESULTS.contains(&e.result)
-                    } else {
-                        BUFF_HIT_RESULTS.contains(&e.result)
-                    }
+                    && (m.kind == ei_data::mechanics::Kind::PlayerSrcDamage
+                        || if e.is_buff == 0 {
+                            DIRECT_HIT_RESULTS.contains(&e.result)
+                        } else {
+                            BUFF_HIT_RESULTS.contains(&e.result)
+                        })
                     && species_ok(m.filter, species, |side| {
                         redirect(if side == Side::To {
                             e.dst_agent
@@ -1026,7 +1079,7 @@ fn enemy_events(
             .collect(),
         Kind::EnemyDstBuffRemoveSingle => enemy_stack_removals(kept, m, fight, lookup),
         Kind::EnemySrcEffect => enemy_effect_events(m, fight, lookup),
-        Kind::EnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
+        Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
             enemy_buff_events(kept, m, fight, lookup)
         }
         _ => lookup
@@ -1112,23 +1165,38 @@ fn enemy_buff_events(
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
     kept.events
         .iter()
-        .filter_map(|e| {
+        .flat_map(|e| {
             let removal = e.state_change == sc::BUFF_REMOVE_ALL;
             let wanted = m.ids.contains(&i64::from(e.skill_id))
-                && if m.kind == Kind::EnemyDstBuffApply {
+                && if matches!(
+                    m.kind,
+                    Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply
+                ) {
                     matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
                 } else {
                     removal
                 };
             let agent = if removal { e.src_agent } else { e.dst_agent };
             if !wanted || agent == 0 {
-                return None;
+                return Vec::new();
             }
             let other = if removal { e.dst_agent } else { e.src_agent };
+            // the buff comes from an enemy, too
+            let credited = if other == 0 {
+                0
+            } else {
+                let source = redirect(other);
+                kept.minions.get(&source).copied().unwrap_or(source)
+            };
+            if m.kind == Kind::EnemySrcEnemyDstBuffApply
+                && !(other != 0 && lookup.names.contains_key(&credited))
+            {
+                return Vec::new();
+            }
             if !species_ok(m.filter, lookup.species, |side| {
                 redirect(if side == Side::To { agent } else { other })
             }) {
-                return None;
+                return Vec::new();
             }
             if let Filter::SpeciesBuff {
                 species: wanted,
@@ -1141,13 +1209,24 @@ fn enemy_buff_events(
                 let is_species = lookup.species.get(&target).is_some_and(|s| *s == wanted);
                 let time = e.time - fight.offset - delay;
                 if !is_species || (lookup.has_buff)(target, buff, time) != present {
-                    return None;
+                    return Vec::new();
                 }
             }
-            Some((
-                e.time - fight.offset,
-                lookup.names.get(&redirect(agent))?.clone(),
-            ))
+            let time = e.time - fight.offset;
+            let mut events: Vec<(i64, String)> = lookup
+                .names
+                .get(&redirect(agent))
+                .map(|name| (time, name.clone()))
+                .into_iter()
+                .collect();
+            // the event belongs to the source, too
+            if m.kind == Kind::EnemySrcEnemyDstBuffApply
+                && !events.is_empty()
+                && let Some(name) = lookup.names.get(&credited)
+            {
+                events.push((time, name.clone()));
+            }
+            events
         })
         .collect()
 }
