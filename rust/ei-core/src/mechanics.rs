@@ -731,6 +731,15 @@ fn player_removal_events(
         .iter()
         .filter(|e| m.ids.contains(&i64::from(e.skill_id)) && e.dst_agent != 0)
         .filter(|e| {
+            m.filter != ei_data::mechanics::Filter::TargetAlive
+                || !is_dead_between(
+                    kept,
+                    e.src_agent,
+                    e.time - SERVER_DELAY,
+                    e.time + SERVER_DELAY,
+                )
+        })
+        .filter(|e| {
             single
                 || (e.state_change == sc::BUFF_REMOVE_ALL
                     && (m.filter != ei_data::mechanics::Filter::ToPlayer
@@ -864,6 +873,34 @@ fn health_percent(kept: &Kept, address: u64, time: i64) -> f64 {
     #[allow(clippy::cast_precision_loss)]
     let percent = value as f64 / 100.0;
     percent
+}
+
+/// `IsDead(log, start, end)`: whether a dead segment of the agent (from its death until the next
+/// status record, or for good if that was the last one) intersects the window.
+fn is_dead_between(kept: &Kept, address: u64, start: i64, end: i64) -> bool {
+    let address = *kept.agent_redirection.get(&address).unwrap_or(&address);
+    let status: Vec<(i64, u8)> = kept
+        .events
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.state_change,
+                sc::CHANGE_DOWN | sc::CHANGE_UP | sc::CHANGE_DEAD | sc::SPAWN | sc::DESPAWN
+            ) && *kept
+                .agent_redirection
+                .get(&e.src_agent)
+                .unwrap_or(&e.src_agent)
+                == address
+        })
+        .map(|e| (e.time, e.state_change))
+        .collect();
+    status.iter().enumerate().any(|(i, &(time, state))| {
+        if state != sc::CHANGE_DEAD {
+            return false;
+        }
+        let until = status.get(i + 1).map_or(i64::MAX, |next| next.0);
+        time < until && !(end < time || until < start)
+    })
 }
 
 /// What the mechanics on enemies look up.
@@ -1142,6 +1179,15 @@ fn enemy_stack_removals(
     kept.events
         .iter()
         .filter(|e| m.ids.contains(&i64::from(e.skill_id)))
+        .filter(|e| {
+            m.filter != ei_data::mechanics::Filter::TargetAlive
+                || !is_dead_between(
+                    kept,
+                    e.src_agent,
+                    e.time - SERVER_DELAY,
+                    e.time + SERVER_DELAY,
+                )
+        })
         .filter(|e| {
             m.filter != ei_data::mechanics::Filter::ByPlayer
                 || lookup

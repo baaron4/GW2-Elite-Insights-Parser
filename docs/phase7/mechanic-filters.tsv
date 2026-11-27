@@ -115,11 +115,13 @@ MursaatOverseer	PlayerDstBuffApplyMechanic	Protect	applied=1000
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.K	kept
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.L	lost
 NexusOfEternity	EnemyDstBuffApplyMechanic	Emp.Vl	species:by=28106
+NexusOfEternity	EnemyDstBuffRemoveSingleMechanic	Emp.L	alive
 NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.Sp	species:by=28033
 NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.St	species:by=28017
 NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.Sw	species:by=28107
 NexusOfEternity	EnemySrcMissileMechanic	Asp.OrbGen	species:by=28106,28017,28033,28107
 NexusOfEternity	PlayerDstHealthDamageMechanic	WorldpierV.K	killed
+NexusOfEternity	PlayerSrcBuffRemoveSingleFromMechanic	Emp.R	alive
 NexusOfEternity	SubMechanic	AnnOrb.Shck.KD	sub:AnnOrb.Shck.H:nostab
 OldLionsCourt	AchievementEligibilityMechanic	AethAver.Achiv.K	kept
 OldLionsCourt	AchievementEligibilityMechanic	AethAver.Achiv.L	lost

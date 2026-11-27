@@ -120,6 +120,8 @@ pub enum Filter {
         /// Highest percent.
         max: i64,
     },
+    /// The agent the buff is removed from is not dead within 10 ms of the event (`!To.IsDead`).
+    TargetAlive,
     /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
     TargetNoBuffs {
         /// Buff ids.
@@ -1572,8 +1574,10 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 28051, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[80457], guids: &[], name: "Barrage.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28051, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[80769], guids: &[], name: "Blast.T", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28051, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[81174], guids: &[], name: "Blast.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 28106, kind: Kind::EnemyDstBuffRemoveSingle, filter: Filter::TargetAlive, ids: &[81002], guids: &[], name: "Emp.L", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28106, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[81271], guids: &[], name: "EchoBlad.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28106, kind: Kind::EnemyDstBuffApply, filter: Filter::None, ids: &[81002], guids: &[], name: "Emp.A", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 28106, kind: Kind::PlayerSrcBuffRemoveSingleFrom, filter: Filter::TargetAlive, ids: &[81002], guids: &[], name: "Emp.R", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28106, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[80732], guids: &[], name: "Exci.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28106, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[80585], guids: &[], name: "SlicReal.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 28106, kind: Kind::PlayerDstDamage, filter: Filter::Killed, ids: &[80916], guids: &[], name: "WorldpierV.K", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

@@ -44,9 +44,9 @@ $allowed = @{
     'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff')
     'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp')
     'PlayerSrcBuffApply' = @('', 'species')
-    'PlayerSrcBuffRemoveSingleFrom' = @('')
+    'PlayerSrcBuffRemoveSingleFrom' = @('', 'alive')
     'PlayerSrcBuffRemoveFrom' = @('', 'toplayer')
-    'EnemyDstBuffRemoveSingle' = @('byplayer')
+    'EnemyDstBuffRemoveSingle' = @('', 'byplayer', 'alive')
     'PlayerSrcAllHit' = @('species')
     'Spawn' = @('')
     'EnemyDstBuffRemove' = @('', 'species')
@@ -86,6 +86,7 @@ function Get-FilterExpr([string]$code) {
         '^nobuffs:([0-9,]+):([0-9]+)$' { return "Filter::TargetNoBuffs { buffs: &[$($Matches[1])], delay: $($Matches[2]) }" }
         '^clamp$' { return 'Filter::Clamped' }
         '^hp:(-?[0-9]+):([0-9]+)$' { return "Filter::TargetHealth { min: $($Matches[1]), max: $($Matches[2]) }" }
+        '^alive$' { return 'Filter::TargetAlive' }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -222,6 +223,8 @@ L '        min: i64,'
 L '        /// Highest percent.'
 L '        max: i64,'
 L '    },'
+L '    /// The agent the buff is removed from is not dead within 10 ms of the event (`!To.IsDead`).'
+L '    TargetAlive,'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'

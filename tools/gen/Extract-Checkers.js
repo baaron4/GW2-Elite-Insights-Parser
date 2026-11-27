@@ -85,6 +85,8 @@ function classify(chain) {
   if ((m = /^[(][A-Za-z0-9_]+, *log[)] *=> *(!?) *[A-Za-z0-9_]+[.]To[.]HasBuff[(]log, *([A-Za-z0-9_]+), *[A-Za-z0-9_]+[.]Time( *- *(?:ParserHelper[.])?ServerDelayConstant)?(, *(?:ParserHelper[.])?ServerDelayConstant)?[)]$/.exec(a))) {
     if (skillIds.has(m[2])) return 'buff:' + skillIds.get(m[2]) + ',' + (m[1] ? 'no' : 'has') + ',' + (m[3] ? 10 : 0) + ',' + (m[4] ? 10 : 0);
   }
+  // the holder is not dead around the event: !X.To.IsDead(log, t - ServerDelayConstant, t + ServerDelayConstant)
+  if (/^[(][A-Za-z0-9_]+, *log[)] *=> *![A-Za-z0-9_]+[.]To[.]IsDead[(]log, *([A-Za-z0-9_]+)[.]Time *- *(?:ParserHelper[.])?ServerDelayConstant, *\1[.]Time *[+] *(?:ParserHelper[.])?ServerDelayConstant[)]$/.test(a)) return "alive";
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";
