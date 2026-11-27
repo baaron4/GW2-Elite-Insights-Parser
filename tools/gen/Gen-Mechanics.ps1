@@ -56,7 +56,7 @@ $allowed = @{
     'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
     'EnemyCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'EnemyCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
-    'EnemyDstBuffApply' = @('', 'species', 'speciesbuff', 'nobuffs')
+    'EnemyDstBuffApply' = @('', 'species', 'speciesbuff', 'nobuffs', 'hp')
     'Achievement' = @('lost', 'kept')
     'PlayerDstEffect' = @('')
     'PlayerSrcEffect' = @('')
@@ -85,6 +85,7 @@ function Get-FilterExpr([string]$code) {
         '^buff:([0-9]+),(has|no),([0-9]+),([0-9]+)$' { return "Filter::TargetBuff { buff: $($Matches[1]), present: $(if ($Matches[2] -eq 'has') { 'true' } else { 'false' }), delay: $($Matches[3]), window: $($Matches[4]) }" }
         '^nobuffs:([0-9,]+):([0-9]+)$' { return "Filter::TargetNoBuffs { buffs: &[$($Matches[1])], delay: $($Matches[2]) }" }
         '^clamp$' { return 'Filter::Clamped' }
+        '^hp:(-?[0-9]+):([0-9]+)$' { return "Filter::TargetHealth { min: $($Matches[1]), max: $($Matches[2]) }" }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -214,6 +215,13 @@ L '        window: i64,'
 L '    },'
 L '    /// The time of the event is not before the start of the fight (`UsingTimeClamper`).'
 L '    Clamped,'
+L '    /// The health percent of the target when the event happens is within `min..=max` (-1 without health updates).'
+L '    TargetHealth {'
+L '        /// Lowest percent.'
+L '        min: i64,'
+L '        /// Highest percent.'
+L '        max: i64,'
+L '    },'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -294,7 +302,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     if ($r.Clamper -ne '0') {
         if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
     if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }

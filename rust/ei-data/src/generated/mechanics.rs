@@ -113,6 +113,13 @@ pub enum Filter {
     },
     /// The time of the event is not before the start of the fight (`UsingTimeClamper`).
     Clamped,
+    /// The health percent of the target when the event happens is within `min..=max` (-1 without health updates).
+    TargetHealth {
+        /// Lowest percent.
+        min: i64,
+        /// Highest percent.
+        max: i64,
+    },
     /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
     TargetNoBuffs {
         /// Buff ids.
@@ -280,8 +287,10 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 16235, kind: Kind::EnemyDstBuffApply, filter: Filter::None, ids: &[35096], guids: &[], name: "Rift#", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16235, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[35077], guids: &[], name: "Debris", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16235, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[34912,34925], guids: &[], name: "Fixate", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 16235, kind: Kind::EnemyDstBuffApply, filter: Filter::TargetHealth { min: -1, max: 40 }, ids: &[35119], guids: &[], name: "M.B.# 33%", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16235, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[35137,34971,35064], guids: &[], name: "Pizza", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16235, kind: Kind::Spawn, filter: Filter::None, ids: &[16227], guids: &[], name: "Merge", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 16235, kind: Kind::EnemyDstBuffApply, filter: Filter::TargetHealth { min: 60, max: 70 }, ids: &[35119], guids: &[], name: "M.B.# 66%", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16246, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[35032], guids: &[], name: "Button3", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16246, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[35162], guids: &[], name: "Button2", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16246, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[35084], guids: &[], name: "Button1", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

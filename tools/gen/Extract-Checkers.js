@@ -85,6 +85,26 @@ function classify(chain) {
   if ((m = /^[(][A-Za-z0-9_]+, *log[)] *=> *(!?) *[A-Za-z0-9_]+[.]To[.]HasBuff[(]log, *([A-Za-z0-9_]+), *[A-Za-z0-9_]+[.]Time( *- *(?:ParserHelper[.])?ServerDelayConstant)?(, *(?:ParserHelper[.])?ServerDelayConstant)?[)]$/.exec(a))) {
     if (skillIds.has(m[2])) return 'buff:' + skillIds.get(m[2]) + ',' + (m[1] ? 'no' : 'has') + ',' + (m[3] ? 10 : 0) + ',' + (m[4] ? 10 : 0);
   }
+  // the health percent of the target when the event happens lies within a range (no health update counts as -1)
+  {
+    const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";
+    const bounds = (text, v) => {
+      let lo = -1, hi = 100, ok = true, n = 0;
+      for (const c of text.split('&&')) {
+        const r = new RegExp("^ *" + v + " *(<=|>=) *([0-9]+) *$").exec(c);
+        if (!r) { ok = false; break; }
+        if (r[1] === '<=') hi = Number(r[2]); else lo = Number(r[2]);
+        n++;
+      }
+      return ok && n ? lo + ":" + hi : null;
+    };
+    let r;
+    if ((r = new RegExp("^[(][A-Za-z0-9_]+, *log[)] *=> *" + get + " *(<=|>=) *([0-9]+)$").exec(a))) return r[1] === "<=" ? "hp:-1:" + r[2] : "hp:" + r[2] + ":100";
+    if ((r = new RegExp("^[(][A-Za-z0-9_]+, *log[)] *=> *[{] *var ([A-Za-z0-9_]+) *= *" + get + "; *return ([^;]*); *[}]$").exec(a))) {
+      const b = bounds(r[2], r[1]);
+      if (b) return "hp:" + b;
+    }
+  }
   // the target has none of several buffs when the event happens: !To.HasBuff(log, A, t - d) && !To.HasBuff(log, B, t - d)
   {
     const lead = /^[(][A-Za-z0-9_]+, *log[)] *=> */;

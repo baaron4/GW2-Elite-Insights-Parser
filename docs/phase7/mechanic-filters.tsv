@@ -103,6 +103,8 @@ KainengOverlook	AchievementEligibilityMechanic	TextReflx.Achiv.L	lost
 KainengOverlook	PlayerDstBuffApplyMechanic	Fixated.E	species:by=24261,25236
 KainengOverlook	PlayerDstBuffApplyMechanic	Fixated.M	species:by=24254,25280
 KainengOverlook	PlayerDstHealthDamageMechanic	Bomb.D	downed
+KeepConstruct	EnemyDstBuffApplyMechanic	M.B.# 33%	hp:-1:40
+KeepConstruct	EnemyDstBuffApplyMechanic	M.B.# 66%	hp:60:70
 KeepConstruct	PlayerDstHealthDamageHitMechanic	BR.Orb	buff:35091,no,0,0
 KeepConstruct	PlayerDstHealthDamageHitMechanic	BW.Orb	buff:35109,no,0,0
 KeepConstruct	PlayerDstHealthDamageHitMechanic	GR.Orb	buff:35091,has,0,0

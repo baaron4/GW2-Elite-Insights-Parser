@@ -591,6 +591,7 @@ pub fn encounter_mechanics(
     };
     let buff_times = BuffLookup::new(buffs);
     let has_buff = |address: u64, buff: i64, time: i64| buff_times.has(address, buff, time, time);
+    let health = |address: u64, time: i64| health_percent(kept, address, time + offset);
     let achievements = achievement_events(kept, players, &spans, &active, fight, trigger_id, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
     let species = species_of_agents(kept, table, &enemy_names);
@@ -603,6 +604,7 @@ pub fn encounter_mechanics(
         casts: &casts,
         species: &species,
         has_buff: &has_buff,
+        health: &health,
     };
     defs.iter()
         .map(|m| match m.kind {
@@ -841,6 +843,29 @@ impl<'a> BuffLookup<'a> {
     }
 }
 
+/// `GetCurrentHealthPercent`: the percent of the last health update at or before the time (the
+/// first one before all of them), -1 for an agent without updates.
+fn health_percent(kept: &Kept, address: u64, time: i64) -> f64 {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut updates = kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::HEALTH_UPDATE && redirect(e.src_agent) == address);
+    let Some(first) = updates.next() else {
+        return -1.0;
+    };
+    let mut value = first.dst_agent;
+    for e in updates {
+        if e.time > time {
+            break;
+        }
+        value = e.dst_agent;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let percent = value as f64 / 100.0;
+    percent
+}
+
 /// What the mechanics on enemies look up.
 struct Lookup<'a> {
     /// The players of the squad.
@@ -857,6 +882,8 @@ struct Lookup<'a> {
     species: &'a HashMap<u64, i64>,
     /// Whether an agent has a buff at a time (agent, buff id, time).
     has_buff: &'a dyn Fn(u64, i64, i64) -> bool,
+    /// Health percent of an agent at a time (agent, time), -1 without health updates.
+    health: &'a dyn Fn(u64, i64) -> f64,
 }
 
 /// `TargetID.HarvestTemple`, `TargetID.VoidAmalgamate` and its pushable variant, and `VoidShell`.
@@ -1205,6 +1232,13 @@ fn enemy_buff_events(
                     .iter()
                     .any(|&buff| (lookup.has_buff)(target, buff, time))
                 {
+                    return Vec::new();
+                }
+            }
+            if let Filter::TargetHealth { min, max } = m.filter {
+                let percent = (lookup.health)(redirect(agent), e.time - fight.offset);
+                #[allow(clippy::cast_precision_loss)]
+                if percent < min as f64 || percent > max as f64 {
                     return Vec::new();
                 }
             }
