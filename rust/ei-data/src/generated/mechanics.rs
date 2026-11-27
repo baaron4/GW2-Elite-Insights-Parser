@@ -111,6 +111,13 @@ pub enum Filter {
         /// Window around that time, in ms (0 for the point in time).
         window: i64,
     },
+    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
+    TargetNoBuffs {
+        /// Buff ids.
+        buffs: &'static [i64],
+        /// How long before the event the buffs are looked for, in ms.
+        delay: i64,
+    },
     /// The target is of the species and has (`present`) or has not a buff `delay` ms before the event (`HasBuff`).
     SpeciesBuff {
         /// Species id.
@@ -213,6 +220,7 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 16115, kind: Kind::PlayerSrcBuffRemoveSingleFrom, filter: Filter::None, ids: &[34518,34376], guids: &[], name: "Rmv.Sh.Stck", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16115, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[34511], guids: &[], name: "Bombs", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16115, kind: Kind::EnemyDstBuffRemove, filter: Filter::None, ids: &[34518,34376], guids: &[], name: "Lost Bubble", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 16115, kind: Kind::EnemyDstBuffApply, filter: Filter::TargetNoBuffs { buffs: &[34518,34376], delay: 100 }, ids: &[34518,34376], guids: &[], name: "Bubble", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16115, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[34450], guids: &[], name: "Well", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16115, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34404,34411], guids: &[], name: "Jump Shards", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16115, kind: Kind::PlayerSrcHit, filter: Filter::None, ids: &[34480,34440], guids: &[], name: "Refl.Shards", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

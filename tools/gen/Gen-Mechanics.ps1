@@ -56,7 +56,7 @@ $allowed = @{
     'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
     'EnemyCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'EnemyCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
-    'EnemyDstBuffApply' = @('', 'species', 'speciesbuff')
+    'EnemyDstBuffApply' = @('', 'species', 'speciesbuff', 'nobuffs')
     'Achievement' = @('lost', 'kept')
     'PlayerDstEffect' = @('')
     'PlayerSrcEffect' = @('')
@@ -83,6 +83,7 @@ function Get-FilterExpr([string]$code) {
         '^species:(to|by)=([-0-9,]+)(&direct)?$' { return "Filter::Species(Side::$(if ($Matches[1] -eq 'to') { 'To' } else { 'By' }), &[$($Matches[2])])" }
         '^speciesbuff:(\d+),(\d+),(has|no),(\d+)$' { return "Filter::SpeciesBuff { species: $($Matches[1]), buff: $($Matches[2]), present: $(if ($Matches[3] -eq 'has') { 'true' } else { 'false' }), delay: $($Matches[4]) }" }
         '^buff:([0-9]+),(has|no),([0-9]+),([0-9]+)$' { return "Filter::TargetBuff { buff: $($Matches[1]), present: $(if ($Matches[2] -eq 'has') { 'true' } else { 'false' }), delay: $($Matches[3]), window: $($Matches[4]) }" }
+        '^nobuffs:([0-9,]+):([0-9]+)$' { return "Filter::TargetNoBuffs { buffs: &[$($Matches[1])], delay: $($Matches[2]) }" }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -210,6 +211,13 @@ L '        delay: i64,'
 L '        /// Window around that time, in ms (0 for the point in time).'
 L '        window: i64,'
 L '    },'
+L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
+L '    TargetNoBuffs {'
+L '        /// Buff ids.'
+L '        buffs: &''static [i64],'
+L '        /// How long before the event the buffs are looked for, in ms.'
+L '        delay: i64,'
+L '    },'
 L '    /// The target is of the species and has (`present`) or has not a buff `delay` ms before the event (`HasBuff`).'
 L '    SpeciesBuff {'
 L '        /// Species id.'
@@ -279,7 +287,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
         $code = $filterOf["$($r.Logic)|$($r.Type)|$($r.Short)"]
         if (-not $code) { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
     if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }

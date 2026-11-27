@@ -1198,6 +1198,16 @@ fn enemy_buff_events(
             }) {
                 return Vec::new();
             }
+            if let Filter::TargetNoBuffs { buffs, delay } = m.filter {
+                let target = redirect(agent);
+                let time = e.time - fight.offset - delay;
+                if buffs
+                    .iter()
+                    .any(|&buff| (lookup.has_buff)(target, buff, time))
+                {
+                    return Vec::new();
+                }
+            }
             if let Filter::SpeciesBuff {
                 species: wanted,
                 buff,

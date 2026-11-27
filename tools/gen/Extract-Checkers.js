@@ -85,6 +85,21 @@ function classify(chain) {
   if ((m = /^[(][A-Za-z0-9_]+, *log[)] *=> *(!?) *[A-Za-z0-9_]+[.]To[.]HasBuff[(]log, *([A-Za-z0-9_]+), *[A-Za-z0-9_]+[.]Time( *- *(?:ParserHelper[.])?ServerDelayConstant)?(, *(?:ParserHelper[.])?ServerDelayConstant)?[)]$/.exec(a))) {
     if (skillIds.has(m[2])) return 'buff:' + skillIds.get(m[2]) + ',' + (m[1] ? 'no' : 'has') + ',' + (m[3] ? 10 : 0) + ',' + (m[4] ? 10 : 0);
   }
+  // the target has none of several buffs when the event happens: !To.HasBuff(log, A, t - d) && !To.HasBuff(log, B, t - d)
+  {
+    const lead = /^[(][A-Za-z0-9_]+, *log[)] *=> */;
+    const one = "![A-Za-z0-9_]+[.]To[.]HasBuff[(]log, *([A-Za-z0-9_]+), *[A-Za-z0-9_]+[.]Time(?: *- *([A-Za-z0-9_.]+))?[)]";
+    if (lead.test(a)) {
+      const body = a.replace(lead, '');
+      const items = [...body.matchAll(new RegExp(one, 'g'))];
+      const rest = body.replace(new RegExp(one, 'g'), '').split('&&').join('').trim();
+      if (items.length >= 2 && rest === '') {
+        const ids = items.map(x => skillIds.get(x[1]));
+        const delays = items.map(x => (x[2] === undefined ? '0' : /^[0-9]+$/.test(x[2]) ? x[2] : /ServerDelayConstant$/.test(x[2]) ? '10' : ''));
+        if (ids.every(Boolean) && delays.every(d => d !== '' && d === delays[0])) return 'nobuffs:' + ids.join(',') + ':' + delays[0];
+      }
+    }
+  }
   // the target is of the species and has (or has not) a buff when the event happens
   if ((m = /^\(\w+,\s*log\)\s*=>\s*\w+\.To\.IsSpecies\(TargetID\.(\w+)\)\s*(?:&&|&)\s*(!?)\s*\w+\.To\.HasBuff\(log,\s*(\w+),\s*\w+\.Time(?:\s*-\s*(?:ParserHelper\.)?ServerDelayConstant)?\)$/.exec(a))) {
     if (targetIds.has(m[1]) && skillIds.has(m[3])) {
