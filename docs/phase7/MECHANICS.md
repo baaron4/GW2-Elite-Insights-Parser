@@ -82,13 +82,24 @@ Encounter-Mechaniken auf Spielern aus Daten: 1.703 Vergleiche (je Mechanik sorti
 
 Mechaniken auf Gegnern: 235 Vergleiche der Zeiten, **keine Abweichung**; bei den Grün-Effekten der Drachenleere (`S.Green`, 2 Logs) benennt C# die Quellen nach Drache und Himmelsrichtung ("Jormag Green E"), Rust nennt sie "Environment" (nur die Namen, `mechanics (enemy names)`). Die Namen der Gegner entsprechen denen von C# (`enemy_names` in `mechanics.rs`): Gleichnamige Ziele werden wie `NumericallyRenameSpecies` mit einer Zahl versehen; danach folgen die Umbenennungen der Logiken, die sich aus dem Log ergeben (Cerus: "Empowered …" bei dem Buff beim Auftauchen und "… (Permanent)" für Verkörperungen, die mit Cerus auftauchen und eine eigene Zählung haben; Deimos: Dieb, Trunkenbold, Spieler; Greer: "Godspoil Greer" mit Ereg; Ura: "Ura, the Steamshrieker" oder "Godscream Ura" nach den Lebenspunkten, vor arcdps 2026-09-29 "Elite/Champion/Legendary" für die Adds; Ai: "Elemental Ai, Keeper of the Peak") und zuletzt der Rang aus den Agenten-Informationen ("Veteran ", "Elite ", "Champion ", "Legendary "; arcdps ab 2026-09-29). Nicht portiert: die dunkle Ai, die Instanz Sunqua Peak, die Namen der übrigen Logiken (Splitter, Herzen, Phasen-Ziele, Xera und andere) und die Gemeinschaftsfarben der Trash-Mobs.
 
-Abdeckung (`mechanics (not produced)`): 103 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
+Abdeckung (`mechanics (not produced)`): 78 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
+
+Neu seit der Zielliste und den Statistiken (alle ohne Abweichung gemessen):
+
+- **Schiebbare Leere-Verschmelzung** (Spezies -23, `HarvestTemple.EIEvtcParse`): ein Leere-Verschmelzungs-Agent, der Void Shell anwendet, hat diese Spezies; damit läuft `Orb Push` (zwei Logs, über 1.200 Ereignisse).
+- **Gegner-an-Gegner-Buff** (`EnemySrcEnemyDstBuffApply`, Greer): je ein Ereignis für die Quelle (über ihren Herrn, `CreditedBy`) und das Ziel.
+- **Spieler-Schaden** (`PlayerSrcHealthDamage`, jeder Schadensdatensatz mit dem Fertigkeits-Id) und **Spieler-an-Spieler-Buff** (`PlayerSrcPlayerDstBuffApply`, Dhuum-Fesseln: ein Ereignis für Quelle und Ziel).
+- **Mehrere fehlende Buffs** (`TargetNoBuffs`, Matthias Blutschild: `!To.HasBuff(A) && !To.HasBuff(B)` mit gleicher Vorlaufzeit).
+- **Zeitbegrenzer** auf den Kampfbeginn (`Filter::Clamped`, `Math.Max(encounterPhase.Start, time)` bei Buff-Anwendungen auf Spieler: Schleimling, Ura-Splitter und die Mursaat-Aktionen).
+- **Entfernen aller Stapel durch einen Spieler** ohne Prüfung (Mursaat-Aufseher, `Dispel`).
+
+Nicht gelöst und deshalb weiter in der Abdeckungsliste: die Atemgeysire von Ura (Spezies -62 und -93 über Marker- und Effekt-GUIDs, `FindGeysers`), Mechaniken mit Lebensprozent des Ziels (Festenkonstrukt `M.B.#`), mit "ist tot"-Prüfung (Vloxx `Emp.L` und `Emp.R`), Geschossen (`EnemySrcMissile`, Matthias, Vloxx), mit Zusatzcode im Lambda (Dhuum `Mess Fix`, Echos) und Achievement-Mechaniken ohne Regel (Qadim, Sabir).
 
 Allgemeine Mechaniken:
 
-14 Mechaniken je Log, 1.442 Vergleiche (sortierte Liste aus Zeit und Spieler), **3 Abweichungen**:
+14 Mechaniken je Log, 1.442 Vergleiche (sortierte Liste aus Zeit und Spieler), **0 Abweichungen**:
 
-- **Lckt:** 3 Logs (Faultierion, Matthias zweimal): C# lässt einzelne Sperr-Ereignisse weg (bei Matthias genau die der geopferten Spieler, mit Quelle gleich Ziel und Dauer 10 s), die Regel dafür ist nicht gefunden. Quelle gleich Ziel allein ist es nicht (Fraenir hat solche Ereignisse, die zählen).
+- **Lckt:** die drei früheren Abweichungen (Faultierion, Matthias zweimal) kamen daher, dass Rust die Sperren während der Verwandlung oder Opferung dem Spieler zuordnete; seit der Umleitung auf den Stellvertreter (`special::redirect_incoming_damage`) stimmen sie.
 
 Die früheren DC-Abweichungen (Arkk, Kela, McLeod) waren keine künstlichen Ereignisse: es sind Despawn-Datensätze ohne Adresse, die C# über die Instanz-ID zuordnet.
 
