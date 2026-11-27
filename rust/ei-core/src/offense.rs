@@ -256,11 +256,6 @@ pub fn offensive_stats(
     }
     let conditions = condition_ids(ctx);
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
-    let instid = kept
-        .events
-        .iter()
-        .find(|e| e.src_agent != 0 && redirect(e.src_agent) == address && e.src_instid != 0)
-        .map_or(0, |e| e.src_instid);
     let mut s = OffensiveStats::default();
     for e in events.iter().copied() {
         if e.state_change != sc::COMBAT {
@@ -276,8 +271,7 @@ pub fn offensive_stats(
         // interrupts, kills and downs of minions count for their master too
         let minion = redirect(e.src_agent) != address
             && matches!(e.result, 5 | 8 | 9)
-            && e.src_master_instid != 0
-            && e.src_master_instid == instid;
+            && kept.minions.get(&redirect(e.src_agent)) == Some(&address);
         if redirect(e.src_agent) != address && !minion {
             continue;
         }
@@ -507,11 +501,6 @@ pub fn support_stats(
         buff_ids(ctx, Classification::Boon),
         buff_ids(ctx, Classification::Condition),
     );
-    let instid = kept
-        .events
-        .iter()
-        .find(|e| e.src_agent != 0 && redirect(e.src_agent) == address && e.src_instid != 0)
-        .map_or(0, |e| e.src_instid);
     let mut s = SupportStats::default();
     // milliseconds per (ally, buff), clamped like SupportPerAllyStatistics
     let mut times: HashMap<(u64, i64), i64> = HashMap::new();
@@ -527,7 +516,7 @@ pub fn support_stats(
             continue;
         }
         let by_actor = redirect(e.dst_agent) == address
-            || (e.dst_master_instid != 0 && e.dst_master_instid == instid);
+            || kept.minions.get(&redirect(e.dst_agent)) == Some(&address);
         if !by_actor {
             continue;
         }
