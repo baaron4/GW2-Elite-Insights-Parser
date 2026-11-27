@@ -111,6 +111,8 @@ pub enum Filter {
         /// Window around that time, in ms (0 for the point in time).
         window: i64,
     },
+    /// The time of the event is not before the start of the fight (`UsingTimeClamper`).
+    Clamped,
     /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
     TargetNoBuffs {
         /// Buff ids.
@@ -237,6 +239,7 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 16123, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34481], guids: &[], name: "Poison dmg", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16123, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[34387], guids: &[], name: "Poison", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16123, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34479], guids: &[], name: "Tantrum", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 16123, kind: Kind::PlayerDstBuffApply, filter: Filter::Clamped, ids: &[34362], guids: &[], name: "Slub", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16123, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34482], guids: &[], name: "Shake", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16123, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34516], guids: &[], name: "Breath", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16125, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[34383], guids: &[], name: "Zane Cone", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
@@ -370,9 +373,13 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 17154, kind: Kind::EnemyCastEnd, filter: Filter::DurationAtLeast(4400), ids: &[38272], guids: &[], name: "Thief CC Fail", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17154, kind: Kind::EnemyCastStart, filter: Filter::None, ids: &[38272], guids: &[], name: "Thief CC", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17172, kind: Kind::EnemyDstBuffApply, filter: Filter::None, ids: &[38155], guids: &[], name: "Shield", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 17172, kind: Kind::PlayerDstBuffApply, filter: Filter::Clamped, ids: &[37779], guids: &[], name: "Claim (SAK)", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17172, kind: Kind::EnemyDstBuffRemove, filter: Filter::None, ids: &[38155], guids: &[], name: "Shield.L", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 17172, kind: Kind::PlayerSrcBuffRemoveFrom, filter: Filter::None, ids: &[38155], guids: &[], name: "Dispel", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 17172, kind: Kind::PlayerDstBuffApply, filter: Filter::Clamped, ids: &[37697], guids: &[], name: "Dispel (SAK)", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17172, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37788], guids: &[], name: "Jade Expl", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17172, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37677], guids: &[], name: "Jade", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 17172, kind: Kind::PlayerDstBuffApply, filter: Filter::Clamped, ids: &[37813], guids: &[], name: "Protect (SAK)", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17172, kind: Kind::PlayerDstBuffApply, filter: Filter::AppliedDuration(1000), ids: &[757], guids: &[], name: "Protect", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17188, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37816], guids: &[], name: "S.Spwn", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17188, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[38199], guids: &[], name: "Brtlzd", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
@@ -1351,6 +1358,7 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 26257, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[37695], guids: &[], name: "Flux", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 26257, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[36393], guids: &[], name: "Flux dmg", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 26257, kind: Kind::Spawn, filter: Filter::None, ids: &[19684], guids: &[], name: "Vindicator", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 26712, kind: Kind::PlayerDstBuffApply, filter: Filter::Clamped, ids: &[75075], guids: &[], name: "Pick-up Shard", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 26712, kind: Kind::PlayerSrcBuffRemoveFrom, filter: Filter::ToPlayer, ids: &[74754], guids: &[], name: "Dispel.P", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 26712, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[75027], guids: &[], name: "BreGround.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 26712, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[75056], guids: &[], name: "Dispel", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

@@ -42,10 +42,10 @@ $effectKinds = @('PlayerDstEffect', 'PlayerSrcEffect', 'EnemySrcEffect')
 # the filters each kind can evaluate ('dur' stands for the duration comparisons)
 $allowed = @{
     'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff')
-    'PlayerDstBuffApply' = @('', 'applied', 'species')
+    'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp')
     'PlayerSrcBuffApply' = @('', 'species')
     'PlayerSrcBuffRemoveSingleFrom' = @('')
-    'PlayerSrcBuffRemoveFrom' = @('toplayer')
+    'PlayerSrcBuffRemoveFrom' = @('', 'toplayer')
     'EnemyDstBuffRemoveSingle' = @('byplayer')
     'PlayerSrcAllHit' = @('species')
     'Spawn' = @('')
@@ -84,6 +84,7 @@ function Get-FilterExpr([string]$code) {
         '^speciesbuff:(\d+),(\d+),(has|no),(\d+)$' { return "Filter::SpeciesBuff { species: $($Matches[1]), buff: $($Matches[2]), present: $(if ($Matches[3] -eq 'has') { 'true' } else { 'false' }), delay: $($Matches[4]) }" }
         '^buff:([0-9]+),(has|no),([0-9]+),([0-9]+)$' { return "Filter::TargetBuff { buff: $($Matches[1]), present: $(if ($Matches[2] -eq 'has') { 'true' } else { 'false' }), delay: $($Matches[3]), window: $($Matches[4]) }" }
         '^nobuffs:([0-9,]+):([0-9]+)$' { return "Filter::TargetNoBuffs { buffs: &[$($Matches[1])], delay: $($Matches[2]) }" }
+        '^clamp$' { return 'Filter::Clamped' }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -211,6 +212,8 @@ L '        delay: i64,'
 L '        /// Window around that time, in ms (0 for the point in time).'
 L '        window: i64,'
 L '    },'
+L '    /// The time of the event is not before the start of the fight (`UsingTimeClamper`).'
+L '    Clamped,'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -278,7 +281,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     $isEffect = $effectKinds -contains $kind
     # an effect mechanic's only condition is that the log has effect data
     $enables = if ($isEffect) { '1' } else { '0' }
-    if ($r.Clamper -ne '0' -or $r.Enables -ne $enables -or $r.Minions -ne '0') { continue }
+    if ($r.Enables -ne $enables -or $r.Minions -ne '0') { continue }
     # a mechanic that is ignored only shows through its sub mechanics
     if ($stab -eq 'none' -and $r.Ignored -ne '0') { continue }
     $code = ''
@@ -286,6 +289,10 @@ foreach ($item in ($items | Sort-Object Trigger)) {
         if ($r.Checkers -ne '1') { continue }
         $code = $filterOf["$($r.Logic)|$($r.Type)|$($r.Short)"]
         if (-not $code) { continue }
+    }
+    # the time clamper `Math.Max(encounterPhase.Start, time)` of the buff applications to players
+    if ($r.Clamper -ne '0') {
+        if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
     $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)

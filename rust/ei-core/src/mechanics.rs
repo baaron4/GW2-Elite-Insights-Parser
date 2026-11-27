@@ -1730,7 +1730,18 @@ fn player_events(
             }
             true
         })
-        .map(|(e, i)| (e.time - offset, i))
+        .map(|(e, i)| {
+            let time = e.time - offset;
+            // events before the fight count at its start
+            (
+                if m.filter == Filter::Clamped {
+                    time.max(0)
+                } else {
+                    time
+                },
+                i,
+            )
+        })
         .filter(|(time, _)| (0..=duration).contains(time))
         .collect()
 }
