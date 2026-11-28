@@ -916,6 +916,38 @@ fn is_dead_between(kept: &Kept, address: u64, start: i64, end: i64) -> bool {
     })
 }
 
+/// A breakbar damage record of an agent against a target that the species filter accepts.
+fn is_breakbar_hit(
+    e: &evtc_ingest::CombatRecord,
+    filter: ei_data::mechanics::Filter,
+    species: &HashMap<u64, i64>,
+    target: u64,
+) -> bool {
+    e.state_change == sc::COMBAT
+        && e.src_agent != 0
+        && e.result == BREAKBAR_DAMAGE
+        && species_ok(filter, species, |_| target)
+}
+
+/// `SpeciesPlayerBuff`: the target is of the species and a player has the buff around the time.
+fn picked_ok(
+    filter: ei_data::mechanics::Filter,
+    species: &HashMap<u64, i64>,
+    target: u64,
+    time: i64,
+    any_has: &dyn Fn(i64, i64, i64) -> bool,
+) -> bool {
+    let ei_data::mechanics::Filter::SpeciesPlayerBuff {
+        species: wanted,
+        buff,
+        window,
+    } = filter
+    else {
+        return true;
+    };
+    species.get(&target) == Some(&wanted) && any_has(buff, time - window, time + window)
+}
+
 /// `FirstApplication`: an initial application later than the first record of the buff on the same
 /// target (by `delay` ms) does not count.
 fn first_application_ok(
@@ -1150,18 +1182,8 @@ fn player_source_events(
     any_has: &dyn Fn(i64, i64, i64) -> bool,
 ) -> Vec<(i64, usize)> {
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
-    let picked = |target: u64, time: i64| {
-        let ei_data::mechanics::Filter::SpeciesPlayerBuff {
-            species: wanted,
-            buff,
-            window,
-        } = m.filter
-        else {
-            return true;
-        };
-        species.get(&redirect(target)) == Some(&wanted)
-            && any_has(buff, time - window, time + window)
-    };
+    let picked =
+        |target: u64, time: i64| picked_ok(m.filter, species, redirect(target), time, any_has);
     let mut events: Vec<(i64, usize)> = if matches!(
         m.kind,
         ei_data::mechanics::Kind::PlayerSrcBuffApply
@@ -1211,13 +1233,8 @@ fn player_source_events(
         // the breakbar damage of the player themself
         kept.events
             .iter()
-            .filter(|e| {
-                e.state_change == sc::COMBAT
-                    && e.src_agent != 0
-                    && e.result == BREAKBAR_DAMAGE
-                    && species_ok(m.filter, species, |_| redirect(e.dst_agent))
-                    && picked(e.dst_agent, e.time - fight.offset)
-            })
+            .filter(|e| is_breakbar_hit(e, m.filter, species, redirect(e.dst_agent)))
+            .filter(|e| picked(e.dst_agent, e.time - fight.offset))
             .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
             .collect()
     } else if m.kind == ei_data::mechanics::Kind::PlayerSrcAllHit {
