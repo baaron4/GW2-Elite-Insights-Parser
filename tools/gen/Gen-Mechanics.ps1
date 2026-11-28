@@ -36,6 +36,7 @@ $kinds = @{
     'EnemySrcEffectMechanic' = 'EnemySrcEffect'
     'EnemySrcEnemyDstBuffApplyMechanic' = 'EnemySrcEnemyDstBuffApply'
     'PlayerSrcHealthDamageMechanic' = 'PlayerSrcDamage'
+    'PlayerBreakbarDamageMechanic' = 'PlayerBreakbarDamage'
     'PlayerSrcPlayerDstBuffApplyMechanic' = 'PlayerSrcPlayerDstBuffApply'
 }
 # the effect mechanics list GUIDs instead of ids and are only enabled by effect data
@@ -46,7 +47,7 @@ $allowed = @{
     'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp')
     'PlayerSrcBuffApply' = @('', 'species')
     'PlayerSrcBuffRemoveSingleFrom' = @('', 'alive')
-    'PlayerSrcBuffRemoveFrom' = @('', 'toplayer')
+    'PlayerSrcBuffRemoveFrom' = @('', 'toplayer', 'species')
     'EnemyDstBuffRemoveSingle' = @('', 'byplayer', 'alive')
     'PlayerSrcAllHit' = @('species')
     'Spawn' = @('')
@@ -65,6 +66,7 @@ $allowed = @{
     'EnemySrcEffect' = @('')
     'EnemySrcEnemyDstBuffApply' = @('', 'species')
     'PlayerSrcDamage' = @('', 'species')
+    'PlayerBreakbarDamage' = @('', 'species')
     'PlayerSrcPlayerDstBuffApply' = @('')
 }
 $filterOf = @{}
@@ -157,6 +159,8 @@ L '    /// One of the buffs an enemy applied to an enemy (`EnemySrcEnemyDstBuffA
 L '    EnemySrcEnemyDstBuffApply,'
 L '    /// Any damage event with one of the skills by a player (`PlayerSrcHealthDamageMechanic`).'
 L '    PlayerSrcDamage,'
+L '    /// Breakbar damage of a player (`PlayerBreakbarDamageMechanic`); no skill ids.'
+L '    PlayerBreakbarDamage,'
 L '    /// One of the buffs a player applied to a player (`PlayerSrcPlayerDstBuffApplyMechanic`).'
 L '    PlayerSrcPlayerDstBuffApply,'
 L '}'
@@ -317,7 +321,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     }
     $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
-    if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
+    if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }
     # the hits of all skills only count direct damage, which only that check says
     if (($kind -eq 'PlayerSrcAllHit') -ne ($code -match '&direct')) { continue }

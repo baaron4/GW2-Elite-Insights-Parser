@@ -176,7 +176,7 @@ for (const file of walk(root)) {
     }
     // only a checker, build ranges, the ignoring of the mechanic itself and sub mechanics that
     // split the events by stability may be added
-    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored|Reflected|NotReflected)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic'].includes(x[0]))) continue;
+    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored|Reflected|NotReflected|Weight)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic'].includes(x[0]))) continue;
     for (const [name, a] of chain) {
       if (name !== 'WithStabilitySubMechanic') continue;
       const sub = /^new SubMechanic[(].*? new *[(] *"([^"]*)".*, *(true|false)$/.exec(a);

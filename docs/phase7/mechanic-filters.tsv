@@ -200,6 +200,8 @@ TempleOfFebe	PlayerDstHealthDamageHitMechanic	EnrSmash.D	downed
 TwinLargos	PlayerDstHealthDamageHitMechanic	Wave	nostab
 UraTheSteamshrieker	AchievementEligibilityMechanic	Achiv.Hop.K	kept
 UraTheSteamshrieker	AchievementEligibilityMechanic	Achiv.Hop.L	lost
+UraTheSteamshrieker	PlayerBreakbarDamageMechanic	Titn.BrkDmg	species:to=26741,-93
+UraTheSteamshrieker	PlayerBreakbarDamageMechanic	Toxc.BrkDmg	species:to=-62
 UraTheSteamshrieker	PlayerDstHealthDamageHitMechanic	FullSteam.H	nostab
 UraTheSteamshrieker	PlayerDstHealthDamageHitMechanic	StnSlam.CC	nostab
 UraTheSteamshrieker	PlayerSrcBuffRemoveFromMechanic	Dispel.P	toplayer

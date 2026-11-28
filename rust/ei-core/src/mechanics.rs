@@ -538,6 +538,9 @@ const KILLING_BLOW: u8 = 8;
 const DOWNED: u8 = 9;
 /// `ParserHelper.ServerDelayConstant`.
 const SERVER_DELAY: i64 = 10;
+
+/// `DamageResult.BreakbarDamage`.
+const BREAKBAR_DAMAGE: u8 = 10;
 /// Buff id of stability.
 const STABILITY: i64 = 1122;
 
@@ -631,13 +634,14 @@ pub fn encounter_mechanics(
             },
             Kind::PlayerSrcBuffRemoveSingleFrom | Kind::PlayerSrcBuffRemoveFrom => MechanicRow {
                 name: m.name,
-                events: player_removal_events(kept, m, fight, &index_of),
+                events: player_removal_events(kept, m, fight, &species, &index_of),
                 enemies: Vec::new(),
             },
             Kind::PlayerSrcHit
             | Kind::PlayerSrcAllHit
             | Kind::PlayerCastStart
             | Kind::PlayerSrcDamage
+            | Kind::PlayerBreakbarDamage
             | Kind::PlayerSrcPlayerDstBuffApply
             | Kind::PlayerSrcBuffApply => MechanicRow {
                 name: m.name,
@@ -725,12 +729,15 @@ fn player_removal_events(
     kept: &Kept,
     m: &ei_data::mechanics::Mechanic,
     fight: Fight,
+    species: &HashMap<u64, i64>,
     index_of: &dyn Fn(u64) -> Option<usize>,
 ) -> Vec<(i64, usize)> {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
     let single = m.kind == ei_data::mechanics::Kind::PlayerSrcBuffRemoveSingleFrom;
     kept.events
         .iter()
         .filter(|e| m.ids.contains(&i64::from(e.skill_id)) && e.dst_agent != 0)
+        .filter(|e| species_ok(m.filter, species, |_| redirect(e.src_agent)))
         .filter(|e| {
             m.filter != ei_data::mechanics::Filter::TargetAlive
                 || !is_dead_between(
@@ -974,7 +981,83 @@ fn species_of_agents(
             }
         }
     }
+    if kept.trigger_id == URA {
+        find_geysers(kept, table, &mut species);
+    }
     species
+}
+
+/// `TargetID.UraTheSteamshrieker`, the geyser species and the hardened crust buff.
+const URA: u16 = 26_712;
+const TOXIC_GEYSER: i64 = -62;
+const SULFURIC_GEYSER: i64 = -63;
+const TITANSPAWN_GEYSER_GADGET: i64 = -93;
+const HARDENED_CRUST: u32 = 74_715;
+
+/// `Ura.FindGeysers`: the gadgets of the geysers get their species from the marker, the effect or
+/// the buff they carry; every step only takes gadgets without a species yet.
+fn find_geysers(kept: &Kept, table: evtc_ingest::AgentTable<'_>, species: &mut HashMap<u64, i64>) {
+    use crate::players::{AgentKind, agent_kind};
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let gadgets: HashMap<u64, u32> = table
+        .iter()
+        .filter(|a| agent_kind(*a) == AgentKind::Gadget)
+        .map(|a| (a.address(), a.hitbox_width()))
+        .collect();
+    let mut done: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let mut assign = |found: Vec<u64>, id: i64| {
+        for address in found {
+            if gadgets.contains_key(&address) && done.insert(address) {
+                species.insert(address, id);
+            }
+        }
+    };
+    // titanspawn geysers carry a marker
+    let marker = kept
+        .events
+        .iter()
+        .find(|e| {
+            e.state_change == sc::ID_TO_GUID
+                && crate::encounter::record_guid(e)
+                    == ei_data::marker_guids::URA_TITANSPAWN_GEYSER_MARKER
+        })
+        .map(|e| e.skill_id);
+    if let Some(marker) = marker {
+        let found = kept
+            .events
+            .iter()
+            .filter(|e| e.state_change == sc::MARKER && i64::from(e.value) == i64::from(marker))
+            .map(|e| redirect(e.src_agent))
+            .collect();
+        assign(found, TITANSPAWN_GEYSER_GADGET);
+    }
+    // toxic geysers create the spawn effect
+    let found = effect_records(kept)
+        .iter()
+        .filter(|f| {
+            f.guid == ei_data::effect_guids::URA_TOXIC_GEYSER_SPAWN
+                || f.guid == ei_data::effect_guids::URA_TOXIC_GEYSER_SPAWN_CM
+        })
+        .map(|f| f.src)
+        .collect();
+    assign(found, TOXIC_GEYSER);
+    // sulfuric geysers apply the hardened crust
+    let found = kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::BUFF_APPLY && e.skill_id == HARDENED_CRUST)
+        .map(|e| redirect(e.src_agent))
+        .collect();
+    assign(found, SULFURIC_GEYSER);
+    // the remaining ones with this much health can only be toxic
+    let found = kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent == 448_200)
+        .map(|e| redirect(e.src_agent))
+        .filter(|a| gadgets.get(a).is_some_and(|&w| w > 100))
+        .collect();
+    assign(found, TOXIC_GEYSER);
 }
 
 /// The animated casts and the effects, as far as the mechanics need them.
@@ -1075,6 +1158,18 @@ fn player_source_events(
                 }
                 events
             })
+            .collect()
+    } else if m.kind == ei_data::mechanics::Kind::PlayerBreakbarDamage {
+        // the breakbar damage of the player themself
+        kept.events
+            .iter()
+            .filter(|e| {
+                e.state_change == sc::COMBAT
+                    && e.src_agent != 0
+                    && e.result == BREAKBAR_DAMAGE
+                    && species_ok(m.filter, species, |_| redirect(e.dst_agent))
+            })
+            .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
             .collect()
     } else if m.kind == ei_data::mechanics::Kind::PlayerSrcAllHit {
         // the direct hits of the player themself, whatever the skill
