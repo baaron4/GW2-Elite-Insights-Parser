@@ -17,6 +17,7 @@ $kinds = @{
     'PlayerDstBuffApplyMechanic' = 'PlayerDstBuffApply'
     'PlayerDstHealthDamageMechanic' = 'PlayerDstDamage'
     'EnemyCastStartMechanic' = 'EnemyCastStart'
+    'EnemySrcMissileMechanic' = 'EnemySrcMissile'
     'EnemyCastEndMechanic' = 'EnemyCastEnd'
     'EnemyDstBuffApplyMechanic' = 'EnemyDstBuffApply'
     'AchievementEligibilityMechanic' = 'Achievement'
@@ -49,6 +50,7 @@ $allowed = @{
     'EnemyDstBuffRemoveSingle' = @('', 'byplayer', 'alive')
     'PlayerSrcAllHit' = @('species')
     'Spawn' = @('')
+    'EnemySrcMissile' = @('', 'species', 'reflected', 'notreflected')
     'EnemyDstBuffRemove' = @('', 'species')
     'PlayerDstBuffRemove' = @('', 'species')
     'PlayerSrcHit' = @('', 'species')
@@ -87,6 +89,8 @@ function Get-FilterExpr([string]$code) {
         '^clamp$' { return 'Filter::Clamped' }
         '^hp:(-?[0-9]+):([0-9]+)$' { return "Filter::TargetHealth { min: $($Matches[1]), max: $($Matches[2]) }" }
         '^alive$' { return 'Filter::TargetAlive' }
+        '^reflected$' { return 'Filter::Reflected' }
+        '^notreflected$' { return 'Filter::NotReflected' }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -113,6 +117,8 @@ L '    /// One of the buffs applied to a player (`PlayerDstBuffApplyMechanic`).'
 L '    PlayerDstBuffApply,'
 L '    /// Any damage event with one of the skills on a player (`PlayerDstHealthDamageMechanic`).'
 L '    PlayerDstDamage,'
+L '    /// A missile of one of the skills an enemy created (`EnemySrcMissileMechanic`).'
+L '    EnemySrcMissile,'
 L '    /// The start of an animated cast of one of the skills by an enemy (`EnemyCastStartMechanic`).'
 L '    EnemyCastStart,'
 L '    /// The end of an animated cast of one of the skills by an enemy (`EnemyCastEndMechanic`).'
@@ -225,6 +231,10 @@ L '        max: i64,'
 L '    },'
 L '    /// The agent the buff is removed from is not dead within 10 ms of the event (`!To.IsDead`).'
 L '    TargetAlive,'
+L '    /// The missile was launched back at its source (`UsingReflected`).'
+L '    Reflected,'
+L '    /// The missile was not launched back at its source (`UsingNotReflected`).'
+L '    NotReflected,'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -291,7 +301,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     $kind = $kinds[$r.Type]
     $isEffect = $effectKinds -contains $kind
     # an effect mechanic's only condition is that the log has effect data
-    $enables = if ($isEffect) { '1' } else { '0' }
+    $enables = if ($isEffect -or $kind -eq 'EnemySrcMissile') { '1' } else { '0' }
     if ($r.Enables -ne $enables -or $r.Minions -ne '0') { continue }
     # a mechanic that is ignored only shows through its sub mechanics
     if ($stab -eq 'none' -and $r.Ignored -ne '0') { continue }

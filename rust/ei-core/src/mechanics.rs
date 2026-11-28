@@ -655,6 +655,7 @@ pub fn encounter_mechanics(
             | Kind::EnemyDstBuffRemoveSingle
             | Kind::EnemyCastStart
             | Kind::EnemyCastEnd
+            | Kind::EnemySrcMissile
             | Kind::EnemySrcEffect
             | Kind::Spawn => MechanicRow {
                 name: m.name,
@@ -1143,6 +1144,7 @@ fn enemy_events(
             .collect(),
         Kind::EnemyDstBuffRemoveSingle => enemy_stack_removals(kept, m, fight, lookup),
         Kind::EnemySrcEffect => enemy_effect_events(m, fight, lookup),
+        Kind::EnemySrcMissile => enemy_missile_events(kept, m, fight, lookup),
         Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
             enemy_buff_events(kept, m, fight, lookup)
         }
@@ -1198,6 +1200,65 @@ fn enemy_stack_removals(
         .filter_map(|e| Some((e, lookup.names.get(&redirect(e.src_agent))?)))
         .flat_map(|(e, name)| {
             std::iter::repeat_n((e.time - fight.offset, name.clone()), removed_stacks(e))
+        })
+        .collect()
+}
+
+/// The missiles of an enemy (`MissileEvent`s): the time a missile of one of the skills is
+/// created and the name of its source. A launch belongs to the last missile with its tracking id
+/// created before it; a missile is reflected if one of its launches but the first goes to its
+/// own source.
+fn enemy_missile_events(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    fight: Fight,
+    lookup: &Lookup<'_>,
+) -> Vec<(i64, String)> {
+    use ei_data::mechanics::Filter;
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let creates: Vec<&evtc_ingest::CombatRecord> = kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::MISSILE_CREATE)
+        .collect();
+    let mut by_tracking: HashMap<u32, Vec<usize>> = HashMap::new();
+    for (i, c) in creates.iter().enumerate() {
+        by_tracking.entry(c.pad).or_default().push(i);
+    }
+    let mut launches: HashMap<usize, Vec<&evtc_ingest::CombatRecord>> = HashMap::new();
+    for l in kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::MISSILE_LAUNCH)
+    {
+        let owner = by_tracking
+            .get(&l.pad)
+            .and_then(|all| all.iter().rev().find(|&&i| creates[i].time <= l.time));
+        if let Some(&i) = owner {
+            launches.entry(i).or_default().push(l);
+        }
+    }
+    creates
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| m.ids.contains(&i64::from(c.skill_id)))
+        .filter(|(i, c)| {
+            let reflected = launches.get(i).is_some_and(|all| {
+                all.iter().enumerate().any(|(j, l)| {
+                    let first = j == 0 && l.is_flanking > 0;
+                    l.dst_agent != 0 && redirect(l.dst_agent) == redirect(c.src_agent) && !first
+                })
+            });
+            match m.filter {
+                Filter::Reflected => reflected,
+                Filter::NotReflected => !reflected,
+                _ => true,
+            }
+        })
+        .filter(|(_, c)| species_ok(m.filter, lookup.species, |_| redirect(c.src_agent)))
+        .filter_map(|(_, c)| {
+            let name = lookup.names.get(&redirect(c.src_agent))?;
+            Some((c.time - fight.offset, name.clone()))
         })
         .collect()
 }

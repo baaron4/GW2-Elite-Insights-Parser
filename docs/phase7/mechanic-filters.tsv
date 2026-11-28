@@ -19,6 +19,7 @@ BanditTrio	PlayerSrcHealthDamageHitMechanic	Beehive.H.B	species:to=16088
 Boneskinner	EnemyCastEndMechanic	D.Darkness	notinterrupted
 Boneskinner	EnemyCastEndMechanic	D.Torch	notinterrupted
 Boneskinner	EnemyCastEndMechanic	D.Wind	notinterrupted
+Cairn	EnemySrcMissileMechanic	Refl.KB	reflected
 Cairn	SubMechanic	Green.C	sub:Std.Green:nostab
 Cairn	SubMechanic	Stab.Green.C	sub:Std.Green:stab
 ConjuredAmalgamate	PlayerDstHealthDamageHitMechanic	Ground	damage
@@ -111,6 +112,7 @@ KeepConstruct	PlayerDstHealthDamageHitMechanic	GR.Orb	buff:35091,has,0,0
 KeepConstruct	PlayerDstHealthDamageHitMechanic	GW.Orb	buff:35109,has,0,0
 KeepConstruct	PlayerSrcAllHealthDamageHitsMechanic	Core Hit	species:to=16261&direct
 Matthias	EnemyDstBuffApplyMechanic	Bubble	nobuffs:34518,34376:100
+Matthias	EnemySrcMissileMechanic	N.Refl.Shards	notreflected
 MursaatOverseer	PlayerDstBuffApplyMechanic	Protect	applied=1000
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.K	kept
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.L	lost

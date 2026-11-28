@@ -70,6 +70,9 @@ function speciesIds(list) {
 }
 
 function classify(chain) {
+  // missile mechanics: the flags of the helper methods stand for a checker
+  if (chain.length === 1 && chain[0][0] === 'UsingReflected') return 'reflected';
+  if (chain.length === 1 && chain[0][0] === 'UsingNotReflected') return 'notreflected';
   const checkers = chain.filter(x => x[0] === 'UsingChecker' || x[0] === 'UsingBuffChecker');
   if (checkers.length !== 1) return null;
   const [name, a] = checkers[0];
@@ -173,7 +176,7 @@ for (const file of walk(root)) {
     }
     // only a checker, build ranges, the ignoring of the mechanic itself and sub mechanics that
     // split the events by stability may be added
-    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic'].includes(x[0]))) continue;
+    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored|Reflected|NotReflected)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic'].includes(x[0]))) continue;
     for (const [name, a] of chain) {
       if (name !== 'WithStabilitySubMechanic') continue;
       const sub = /^new SubMechanic[(].*? new *[(] *"([^"]*)".*, *(true|false)$/.exec(a);
