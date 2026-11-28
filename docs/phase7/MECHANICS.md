@@ -82,7 +82,7 @@ Encounter-Mechaniken auf Spielern aus Daten: 1.703 Vergleiche (je Mechanik sorti
 
 Mechaniken auf Gegnern: 235 Vergleiche der Zeiten, **keine Abweichung**; bei den Grün-Effekten der Drachenleere (`S.Green`, 2 Logs) benennt C# die Quellen nach Drache und Himmelsrichtung ("Jormag Green E"), Rust nennt sie "Environment" (nur die Namen, `mechanics (enemy names)`). Die Namen der Gegner entsprechen denen von C# (`enemy_names` in `mechanics.rs`): Gleichnamige Ziele werden wie `NumericallyRenameSpecies` mit einer Zahl versehen; danach folgen die Umbenennungen der Logiken, die sich aus dem Log ergeben (Cerus: "Empowered …" bei dem Buff beim Auftauchen und "… (Permanent)" für Verkörperungen, die mit Cerus auftauchen und eine eigene Zählung haben; Deimos: Dieb, Trunkenbold, Spieler; Greer: "Godspoil Greer" mit Ereg; Ura: "Ura, the Steamshrieker" oder "Godscream Ura" nach den Lebenspunkten, vor arcdps 2026-09-29 "Elite/Champion/Legendary" für die Adds; Ai: "Elemental Ai, Keeper of the Peak") und zuletzt der Rang aus den Agenten-Informationen ("Veteran ", "Elite ", "Champion ", "Legendary "; arcdps ab 2026-09-29). Nicht portiert: die dunkle Ai, die Instanz Sunqua Peak, die Namen der übrigen Logiken (Splitter, Herzen, Phasen-Ziele, Xera und andere) und die Gemeinschaftsfarben der Trash-Mobs.
 
-Abdeckung (`mechanics (not produced)`): 69 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
+Abdeckung (`mechanics (not produced)`): 65 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 69, davor 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
 
 Neu seit der Zielliste und den Statistiken (alle ohne Abweichung gemessen):
 
@@ -99,7 +99,9 @@ Gelöst ist die "ist tot"-Prüfung (`!To.IsDead(t - 10, t + 10)`: ein Totsegment
 
 Gelöst sind die Geschoss-Mechaniken (`EnemySrcMissile`: Erzeugung, Starts über die Verfolgungsnummer, `UsingReflected` und `UsingNotReflected` als Start auf die eigene Quelle außer dem ersten; Matthias `N.Refl.Shards`, Vloxx `Asp.OrbGen`, Cairn `Refl.KB`; 250 Gegner-Vergleiche ohne Abweichung).
 
-Nicht gelöst und deshalb weiter in der Abdeckungsliste: die Atemgeysire von Ura (Spezies -62 und -93 über Marker- und Effekt-GUIDs, `FindGeysers`), Geschossen mit Zusatz (Matthias `Refl.Jump Shards`), mit Zusatzcode im Lambda (Dhuum `Mess Fix`, Echos) und Achievement-Mechaniken ohne Regel (Qadim, Sabir).
+Gelöst sind die Geysire von Ura (`FindGeysers`: Gadgets mit der Marker-GUID werden -93, mit dem Spawn-Effekt -62, mit dem Buff Verhärtete Kruste -63, übrige mit 448.200 Leben und Hitbox über 100 -62; jeder Schritt nimmt nur Gadgets ohne Spezies), dazu die Artenprüfung beim Entfernen aller Stapel (`Dispel.Sulf`, `Dispel.Titn`, `Dispel.Toxc`) und der Atempunkt-Schaden des Spielers (`Titn.BrkDmg`, `Toxc.BrkDmg`); 1.740 Encounter-Vergleiche ohne Abweichung.
+
+Nicht gelöst und deshalb weiter in der Abdeckungsliste: Geschossen mit Zusatz (Matthias `Refl.Jump Shards`), mit Zusatzcode im Lambda (Dhuum `Mess Fix`, Echos) und Achievement-Mechaniken ohne Regel (Qadim, Sabir).
 
 Allgemeine Mechaniken:
 
