@@ -45,7 +45,7 @@ $effectKinds = @('PlayerDstEffect', 'PlayerSrcEffect', 'EnemySrcEffect')
 $allowed = @{
     'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff')
     'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp')
-    'PlayerSrcBuffApply' = @('', 'species')
+    'PlayerSrcBuffApply' = @('', 'species', 'pickedecho', 'firstonly')
     'PlayerSrcBuffRemoveSingleFrom' = @('', 'alive')
     'PlayerSrcBuffRemoveFrom' = @('', 'toplayer', 'species')
     'EnemyDstBuffRemoveSingle' = @('', 'byplayer', 'alive')
@@ -53,7 +53,7 @@ $allowed = @{
     'Spawn' = @('')
     'EnemySrcMissile' = @('', 'species', 'reflected', 'notreflected')
     'EnemyDstBuffRemove' = @('', 'species')
-    'PlayerDstBuffRemove' = @('', 'species')
+    'PlayerDstBuffRemove' = @('', 'species', 'nodead')
     'PlayerSrcHit' = @('', 'species')
     'PlayerCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
@@ -66,7 +66,7 @@ $allowed = @{
     'EnemySrcEffect' = @('')
     'EnemySrcEnemyDstBuffApply' = @('', 'species')
     'PlayerSrcDamage' = @('', 'species')
-    'PlayerBreakbarDamage' = @('', 'species')
+    'PlayerBreakbarDamage' = @('', 'species', 'pickedecho')
     'PlayerSrcPlayerDstBuffApply' = @('')
 }
 $filterOf = @{}
@@ -93,6 +93,9 @@ function Get-FilterExpr([string]$code) {
         '^alive$' { return 'Filter::TargetAlive' }
         '^reflected$' { return 'Filter::Reflected' }
         '^notreflected$' { return 'Filter::NotReflected' }
+        '^pickedecho:(\d+),(\d+),(\d+)$' { return "Filter::SpeciesPlayerBuff { species: $($Matches[1]), buff: $($Matches[2]), window: $($Matches[3]) }" }
+        '^nodead:(\d+)$' { return "Filter::NoDeathNear { window: $($Matches[1]) }" }
+        '^firstonly:(\d+):(\d+)$' { return "Filter::FirstApplication { buff: $($Matches[1]), delay: $($Matches[2]) }" }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -239,6 +242,27 @@ L '    /// The missile was launched back at its source (`UsingReflected`).'
 L '    Reflected,'
 L '    /// The missile was not launched back at its source (`UsingNotReflected`).'
 L '    NotReflected,'
+L '    /// The target is of the species and a player has the buff within `window` ms (Dhuum, picked up by an echo).'
+L '    SpeciesPlayerBuff {'
+L '        /// Species id.'
+L '        species: i64,'
+L '        /// Buff id.'
+L '        buff: i64,'
+L '        /// Window around the event, in ms.'
+L '        window: i64,'
+L '    },'
+L '    /// The affected player has no death record within `window` ms of the event.'
+L '    NoDeathNear {'
+L '        /// Window around the event, in ms.'
+L '        window: i64,'
+L '    },'
+L '    /// An initial application more than `delay` ms after the first event of the buff on the target does not count.'
+L '    FirstApplication {'
+L '        /// Buff id.'
+L '        buff: i64,'
+L '        /// Tolerance in ms.'
+L '        delay: i64,'
+L '    },'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -319,7 +343,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     if ($r.Clamper -ne '0') {
         if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
     if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }

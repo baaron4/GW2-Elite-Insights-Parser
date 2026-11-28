@@ -595,6 +595,11 @@ pub fn encounter_mechanics(
     let buff_times = BuffLookup::new(buffs);
     let has_buff = |address: u64, buff: i64, time: i64| buff_times.has(address, buff, time, time);
     let health = |address: u64, time: i64| health_percent(kept, address, time + offset);
+    let any_has = |buff: i64, from: i64, to: i64| {
+        players
+            .iter()
+            .any(|p| buff_times.has(p.address, buff, from, to))
+    };
     let achievements = achievement_events(kept, players, &spans, &active, fight, trigger_id, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
     let species = species_of_agents(kept, table, &enemy_names);
@@ -645,7 +650,7 @@ pub fn encounter_mechanics(
             | Kind::PlayerSrcPlayerDstBuffApply
             | Kind::PlayerSrcBuffApply => MechanicRow {
                 name: m.name,
-                events: player_source_events(kept, m, fight, &casts, &species, &index_of),
+                events: player_source_events(kept, m, fight, &casts, &species, &index_of, &any_has),
                 enemies: Vec::new(),
             },
             Kind::Achievement => MechanicRow {
@@ -911,6 +916,29 @@ fn is_dead_between(kept: &Kept, address: u64, start: i64, end: i64) -> bool {
     })
 }
 
+/// `FirstApplication`: an initial application later than the first record of the buff on the same
+/// target (by `delay` ms) does not count.
+fn first_application_ok(
+    kept: &Kept,
+    filter: ei_data::mechanics::Filter,
+    e: &evtc_ingest::CombatRecord,
+) -> bool {
+    let ei_data::mechanics::Filter::FirstApplication { buff, delay } = filter else {
+        return true;
+    };
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let target = redirect(e.dst_agent);
+    let first = kept.events.iter().find(|f| {
+        i64::from(f.skill_id) == buff
+            && match f.state_change {
+                sc::BUFF_APPLY | sc::BUFF_INITIAL => redirect(f.dst_agent) == target,
+                sc::BUFF_REMOVE_ALL | sc::BUFF_REMOVE_SINGLE => redirect(f.src_agent) == target,
+                _ => false,
+            }
+    });
+    !(e.state_change == sc::BUFF_INITIAL && first.is_some_and(|f| e.time > f.time + delay))
+}
+
 /// What the mechanics on enemies look up.
 struct Lookup<'a> {
     /// The players of the squad.
@@ -1119,8 +1147,21 @@ fn player_source_events(
     casts: &[EnemyCast],
     species: &HashMap<u64, i64>,
     index_of: &dyn Fn(u64) -> Option<usize>,
+    any_has: &dyn Fn(i64, i64, i64) -> bool,
 ) -> Vec<(i64, usize)> {
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let picked = |target: u64, time: i64| {
+        let ei_data::mechanics::Filter::SpeciesPlayerBuff {
+            species: wanted,
+            buff,
+            window,
+        } = m.filter
+        else {
+            return true;
+        };
+        species.get(&redirect(target)) == Some(&wanted)
+            && any_has(buff, time - window, time + window)
+    };
     let mut events: Vec<(i64, usize)> = if matches!(
         m.kind,
         ei_data::mechanics::Kind::PlayerSrcBuffApply
@@ -1145,9 +1186,16 @@ fn player_source_events(
                 m.kind != ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
                     || index_of(e.dst_agent).is_some()
             })
+            .filter(|e| picked(e.dst_agent, e.time - fight.offset))
+            .filter(|e| first_application_ok(kept, m.filter, e))
             .flat_map(|e| {
                 let mut events = Vec::new();
-                if let Some(src) = index_of(e.src_agent) {
+                if let Some(src) = index_of(
+                    *kept
+                        .minions
+                        .get(&redirect(e.src_agent))
+                        .unwrap_or(&e.src_agent),
+                ) {
                     events.push((e.time - fight.offset, src));
                     // the application belongs to the player that gets it, too
                     if m.kind == ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
@@ -1168,6 +1216,7 @@ fn player_source_events(
                     && e.src_agent != 0
                     && e.result == BREAKBAR_DAMAGE
                     && species_ok(m.filter, species, |_| redirect(e.dst_agent))
+                    && picked(e.dst_agent, e.time - fight.offset)
             })
             .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
             .collect()
@@ -1928,6 +1977,14 @@ fn player_events(
                 }
             }
             Filter::AppliedDuration(n) => i64::from(e.value) == n,
+            Filter::NoDeathNear { window } => {
+                let player = redirect(affected(e));
+                !kept.events.iter().any(|d| {
+                    d.state_change == sc::CHANGE_DEAD
+                        && redirect(d.src_agent) == player
+                        && (d.time - e.time).abs() <= window
+                })
+            }
             Filter::Killed => e.result == KILLING_BLOW,
             Filter::Downed => e.result == DOWNED,
             Filter::DownedOrKilled => e.result == KILLING_BLOW || e.result == DOWNED,

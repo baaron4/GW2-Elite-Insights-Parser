@@ -45,11 +45,16 @@ Deimos	EnemyCastEndMechanic	TP CCed	dur<2200
 Deimos	EnemyCastEndMechanic	Thief CC Fail	dur>=4400
 Deimos	EnemyCastEndMechanic	Thief CCed	dur<4400
 Deimos	PlayerDstHealthDamageHitMechanic	Mind Crush	damage
+Dhuum	PlayerBreakbarDamageMechanic	Echo.BrkDmg	pickedecho:19628,49125,10
 Dhuum	PlayerCastEndMechanic	Eth.Seal.F	interrupted
 Dhuum	PlayerCastEndMechanic	Eth.Seal.I	notinterrupted
 Dhuum	PlayerCastStartMechanic	Eth.Seal.S	notinterrupted
 Dhuum	PlayerDstBuffApplyMechanic	SupSpeed.Orb	species:by=19481
+Dhuum	PlayerDstBuffRemoveMechanic	F Echo	nodead:150
 Dhuum	PlayerDstHealthDamageHitMechanic	Shackles dmg	damage
+Dhuum	PlayerSrcBuffApplyMechanic	Echo.BrkCndApp1	pickedecho:19628,49125,10
+Dhuum	PlayerSrcBuffApplyMechanic	Echo.BrkCndApp2	pickedecho:19628,49125,10
+Dhuum	PlayerSrcBuffApplyMechanic	Mess Fix	firstonly:47702:10
 Ensolyss	EnemyCastEndMechanic	CC.E Fail	dur>=15260
 Ensolyss	EnemyCastEndMechanic	CCed	dur<15260
 Escort	PlayerDstHealthDamageMechanic	Mine.H	species:by=-35

@@ -130,6 +130,27 @@ pub enum Filter {
     Reflected,
     /// The missile was not launched back at its source (`UsingNotReflected`).
     NotReflected,
+    /// The target is of the species and a player has the buff within `window` ms (Dhuum, picked up by an echo).
+    SpeciesPlayerBuff {
+        /// Species id.
+        species: i64,
+        /// Buff id.
+        buff: i64,
+        /// Window around the event, in ms.
+        window: i64,
+    },
+    /// The affected player has no death record within `window` ms of the event.
+    NoDeathNear {
+        /// Window around the event, in ms.
+        window: i64,
+    },
+    /// An initial application more than `delay` ms after the first event of the buff on the target does not count.
+    FirstApplication {
+        /// Buff id.
+        buff: i64,
+        /// Tolerance in ms.
+        delay: i64,
+    },
     /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
     TargetNoBuffs {
         /// Buff ids.
@@ -501,6 +522,11 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 19450, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[48531], guids: &[], name: "Enf.Swipe", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 19450, kind: Kind::PlayerSrcPlayerDstBuffApply, filter: Filter::None, ids: &[47335], guids: &[], name: "Shackles", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 19450, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[49125], guids: &[], name: "Echo PU", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 19450, kind: Kind::PlayerSrcBuffApply, filter: Filter::SpeciesPlayerBuff { species: 19628, buff: 49125, window: 10 }, ids: &[722,720,742,721], guids: &[], name: "Echo.BrkCndApp2", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 19450, kind: Kind::PlayerSrcBuffApply, filter: Filter::FirstApplication { buff: 47702, delay: 10 }, ids: &[47702], guids: &[], name: "Mess Fix", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 19450, kind: Kind::PlayerSrcBuffApply, filter: Filter::SpeciesPlayerBuff { species: 19628, buff: 49125, window: 10 }, ids: &[791,27705,727,26766], guids: &[], name: "Echo.BrkCndApp1", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 19450, kind: Kind::PlayerDstBuffRemove, filter: Filter::NoDeathNear { window: 150 }, ids: &[49125], guids: &[], name: "F Echo", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 19450, kind: Kind::PlayerBreakbarDamage, filter: Filter::SpeciesPlayerBuff { species: 19628, buff: 49125, window: 10 }, ids: &[], guids: &[], name: "Echo.BrkDmg", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 19450, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[48210], guids: &[], name: "KB dmg", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 19450, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[48121], guids: &[], name: "Bomb dmg", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 19450, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[47646], guids: &[], name: "Bomb", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

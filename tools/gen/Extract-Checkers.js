@@ -90,6 +90,11 @@ function classify(chain) {
   }
   // the holder is not dead around the event: !X.To.IsDead(log, t - ServerDelayConstant, t + ServerDelayConstant)
   if (/^[(][A-Za-z0-9_]+, *log[)] *=> *![A-Za-z0-9_]+[.]To[.]IsDead[(]log, *([A-Za-z0-9_]+)[.]Time *- *(?:ParserHelper[.])?ServerDelayConstant, *\1[.]Time *[+] *(?:ParserHelper[.])?ServerDelayConstant[)]$/.test(a)) return "alive";
+  // Dhuum: the target is of the species while a player is picked up by an echo; the player was not dead around the event
+  if ((m = /^[(]\w+, *log[)] *=> *\w+[.]To[.]IsSpecies[(]TargetID[.](\w+)[)] *&& *EchoBreakbarMechanicChecker[(]log, *\w+[.]Time[)]$/.exec(a)) && targetIds.has(m[1]) && skillIds.has("EchosPickup")) return "pickedecho:" + targetIds.get(m[1]) + "," + skillIds.get("EchosPickup") + ",10";
+  if ((m = /^[(](\w+), *log[)] *=> *![A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => Math[.]Abs[(]x[.]Time - \1[.]Time[)] <= ([0-9]+)[)]$/.exec(a))) return "nodead:" + m[2];
+  // the application is skipped when it is an initial one after the first event of the buff on the target
+  if ((m = /GetBuffDataByIDByDst[(](\w+), *\w+[.]To[)][.]FirstOrDefault[(][)]/.exec(a)) && /[.]Time [+] ServerDelayConstant && \w+[.]Initial/.test(a) && skillIds.has(m[1])) return "firstonly:" + skillIds.get(m[1]) + ":10";
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";
