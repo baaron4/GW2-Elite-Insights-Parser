@@ -18,6 +18,8 @@ const PHASE_TIME_LIMIT: i64 = 1000;
 /// `ParserHelper.ServerDelayConstant`.
 const SERVER_DELAY: i64 = 10;
 
+mod balrior;
+
 /// A sub phase of the fight.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SubPhase {
@@ -34,9 +36,69 @@ struct Fight<'a> {
     targets: &'a [Target],
     offset: i64,
     duration: i64,
+    /// Whether the fight is in the challenge mode.
+    challenge: bool,
+}
+
+/// An animated cast of a target, relative to the start of the fight.
+struct CastSpan {
+    start: i64,
+    end: i64,
+    skill: i64,
+    /// The stop record is missing; the end is the start plus the expected duration.
+    unknown: bool,
 }
 
 impl Fight<'_> {
+    /// The animated casts of skills (all if empty) by a target, by start, with the cast that has no
+    /// stop record (`AnimatedCastEvent`).
+    fn cast_spans(&self, target: &Target, skill_ids: &[i64]) -> Vec<CastSpan> {
+        /// `ArcDPSBuilds.AnimWithScaledDurations`.
+        const SCALED_DURATIONS: i32 = 20_191_107;
+        let events: Vec<&CombatRecord> = self
+            .of_target(target, &[sc::ANIMATION_START, sc::ANIMATION_STOP])
+            .filter(|e| skill_ids.is_empty() || skill_ids.contains(&i64::from(e.skill_id)))
+            .collect();
+        let mut casts = Vec::new();
+        for (i, e) in events.iter().enumerate() {
+            if e.state_change != sc::ANIMATION_START {
+                continue;
+            }
+            let start = e.time - self.offset;
+            let stop = events[i + 1..]
+                .iter()
+                .find(|n| n.state_change == sc::ANIMATION_STOP && n.skill_id == e.skill_id);
+            let (end, unknown) = if let Some(n) = stop {
+                let real = n.time - e.time;
+                let stated = i64::from(n.value);
+                (
+                    start
+                        + if (stated - real).abs() > 10 {
+                            real
+                        } else {
+                            stated
+                        },
+                    false,
+                )
+            } else {
+                let expected = if self.kept.version.build >= SCALED_DURATIONS {
+                    e.buff_dmg
+                } else {
+                    e.value
+                };
+                ((start + i64::from(expected)).min(self.duration), true)
+            };
+            if (0..=self.duration).contains(&start) {
+                casts.push(CastSpan {
+                    start,
+                    end,
+                    skill: i64::from(e.skill_id),
+                    unknown,
+                });
+            }
+        }
+        casts
+    }
     fn redirect(&self, a: u64) -> u64 {
         *self.kept.agent_redirection.get(&a).unwrap_or(&a)
     }
@@ -1962,6 +2024,8 @@ pub struct Extras {
     /// Agents of volatile species that are no regular targets (the lamps of Qadim, the hands of
     /// Adina).
     pub extra_targets: Vec<Target>,
+    /// Whether the fight is in the challenge mode.
+    pub challenge: bool,
 }
 
 /// The sub phases of an encounter, or `None` if its phases are not ported. Times are relative to
@@ -1986,6 +2050,7 @@ pub fn encounter_phases(
         targets,
         offset,
         duration,
+        challenge: extras.challenge,
     };
     let trigger = i32::from(kept.trigger_id);
     let main = targets.iter().position(|t| t.species == trigger)?;
@@ -2099,6 +2164,8 @@ pub fn encounter_phases(
         ),
         species::URA => fight.ura(main)?,
         species::DECIMA => fight.decima(main),
+        species::DECIMA_CM => fight.decima_cm(main),
+        species::GREER => fight.greer(main),
         species::MURSAAT_OVERSEER => fight.by_health(main, &[75.0, 50.0, 25.0, 0.0], (0, duration)),
         16_169 | 16_202 | 16_178 | 16_198 | 16_177 | 16_199 | 19_676 | 19_645 | 16_174 | 16_176 => {
             fight.golem(main)
