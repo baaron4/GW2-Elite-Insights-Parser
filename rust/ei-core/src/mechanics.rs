@@ -578,9 +578,7 @@ pub fn encounter_mechanics(
     buffs: &dyn Fn(u64, i64) -> Vec<(i64, i64)>,
 ) -> Vec<MechanicRow> {
     use ei_data::mechanics::Kind;
-    let Fight {
-        offset, duration, ..
-    } = fight;
+    let (offset, duration) = (fight.offset, fight.duration);
     let trigger_id = i32::from(kept.trigger_id);
     let defs = mechanics_of_log(kept);
     if defs.is_empty() {
@@ -604,7 +602,16 @@ pub fn encounter_mechanics(
         buffs: &buff_times,
         offset,
     };
-    let achievements = achievement_events(kept, players, &spans, &active, fight, trigger_id, &defs);
+    let input = AchievementInput {
+        kept,
+        players,
+        spans: &spans,
+        active: &active,
+        fight,
+        trigger_id,
+        table,
+    };
+    let achievements = achievement_events(&input, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
     let species = species_of_agents(kept, table, &enemy_names);
     let (casts, effects) = casts_and_effects(kept, players, &defs, &enemy_names);
@@ -1610,6 +1617,18 @@ fn enemy_buff_events(
         .collect()
 }
 
+/// What the achievement rules look at.
+#[derive(Clone, Copy)]
+struct AchievementInput<'a> {
+    kept: &'a Kept,
+    players: &'a [Player],
+    spans: &'a HashMap<u64, (i64, i64)>,
+    active: &'a [bool],
+    fight: Fight,
+    trigger_id: i32,
+    table: evtc_ingest::AgentTable<'a>,
+}
+
 /// Achievement events (time, player index, lost) per (trigger id, achievement id).
 type Achievements = HashMap<(i32, i64), Vec<(i64, usize, bool)>>;
 
@@ -1625,6 +1644,8 @@ enum Loss {
     Febe,
     /// Decima: fulgent fence, exposed under fluxlance or thunder, death or disconnect.
     Decima,
+    /// Qadim, Taking Turns: death, or a player that entered a lamp twice.
+    Qadim,
 }
 
 /// The loss of an achievement that follows the usual template (`InsertAchievementEligibityEventAndRemovePhase`
@@ -1645,6 +1666,20 @@ struct Rule {
 }
 
 const RULES: &[Rule] = &[
+    Rule {
+        logic: "Sabir",
+        id: 12,
+        challenge: false,
+        inverted: false,
+        loss: Loss::Hit(&[skill::ELECTROSPARK]),
+    },
+    Rule {
+        logic: "Qadim",
+        id: 15,
+        challenge: false,
+        inverted: false,
+        loss: Loss::Qadim,
+    },
     Rule {
         logic: "TempleOfFebe",
         id: 9,
@@ -1774,14 +1809,18 @@ fn achievement_rule(trigger_id: i32, id: i64) -> Option<&'static Rule> {
 /// id). The fight is the one encounter of the log: a player takes part if the fight and the
 /// time the player is known intersect.
 fn achievement_events(
-    kept: &Kept,
-    players: &[Player],
-    spans: &HashMap<u64, (i64, i64)>,
-    active: &[bool],
-    fight: Fight,
-    trigger_id: i32,
+    input: &AchievementInput<'_>,
     defs: &[&ei_data::mechanics::Mechanic],
 ) -> Achievements {
+    let AchievementInput {
+        kept,
+        players,
+        spans,
+        active,
+        fight,
+        trigger_id,
+        table,
+    } = *input;
     let mut out = HashMap::new();
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
     let special = SpecialData::new(kept, players);
@@ -1794,6 +1833,8 @@ fn achievement_events(
             continue;
         };
         let mut events = Vec::new();
+        let qadim_ok =
+            !matches!(rule.loss, Loss::Qadim) || qadim_turns_ok(kept, players, spans, table, fight);
         if !rule.challenge || fight.challenge {
             for (i, player) in players.iter().enumerate().filter(|(i, _)| active[*i]) {
                 let Some(&(first, last)) = spans.get(&player.address) else {
@@ -1804,7 +1845,7 @@ fn achievement_events(
                     continue;
                 }
                 let loss = match rule.loss {
-                    Loss::Febe | Loss::Decima => {
+                    Loss::Febe | Loss::Decima | Loss::Qadim => {
                         let status = special.status(kept, players, spans, i);
                         let ctx = Special {
                             kept,
@@ -1813,11 +1854,12 @@ fn achievement_events(
                             index: i,
                             owner: &*special.owner,
                             status: &status,
+                            qadim_ok,
                         };
-                        if matches!(rule.loss, Loss::Febe) {
-                            ctx.febe()
-                        } else {
-                            ctx.decima()
+                        match rule.loss {
+                            Loss::Febe => ctx.febe(),
+                            Loss::Qadim => ctx.qadim(),
+                            _ => ctx.decima(),
                         }
                     }
                     _ => kept
@@ -1848,6 +1890,73 @@ fn achievement_events(
     out
 }
 
+/// `Qadim.CustomCheckTakingTurns`: no player entered a lamp (a position above the height threshold
+/// while the lamp exists) a second time before leaving the first one (the buff Power of the Lamp).
+fn qadim_turns_ok(
+    kept: &Kept,
+    players: &[Player],
+    spans: &HashMap<u64, (i64, i64)>,
+    table: evtc_ingest::AgentTable<'_>,
+    fight: Fight,
+) -> bool {
+    const LAMP_HEIGHT: f32 = -250.0;
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut lamps: Vec<(i64, i64)> = crate::encounter::qadim_lamps(kept, table, fight.offset)
+        .iter()
+        .filter(|t| t.first <= fight.duration && t.last >= 0)
+        .map(|t| (t.first, t.last))
+        .collect();
+    lamps.sort_unstable();
+    for player in players {
+        let Some(&(first, last)) = spans.get(&player.address) else {
+            continue;
+        };
+        if first - fight.offset > fight.duration || last - fight.offset < 0 {
+            continue;
+        }
+        let positions: Vec<(i64, f32)> = kept
+            .events
+            .iter()
+            .filter(|e| e.state_change == sc::POSITION && redirect(e.src_agent) == player.address)
+            .map(|e| {
+                (
+                    e.time - fight.offset,
+                    f32::from_bits(e.value.cast_unsigned()),
+                )
+            })
+            .collect();
+        let exits: Vec<i64> = kept
+            .events
+            .iter()
+            .filter(|e| {
+                matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
+                    && i64::from(e.skill_id) == skill::POWER_OF_THE_LAMP
+                    && redirect(e.dst_agent) == player.address
+            })
+            .map(|e| e.time - fight.offset)
+            .filter(|t| (0..=fight.duration).contains(t))
+            .collect();
+        let (mut entered, mut exited) = (0, 0);
+        for (i, &(lamp_first, lamp_last)) in lamps.iter().enumerate() {
+            if positions
+                .iter()
+                .any(|&(t, z)| z > LAMP_HEIGHT && (lamp_first..=lamp_last).contains(&t))
+                && entered == exited
+            {
+                entered += 1;
+            }
+            let end = lamps.get(i + 1).map_or(i64::MAX, |l| l.0);
+            if exits.iter().any(|t| (lamp_last..=end).contains(t)) {
+                exited += 1;
+            }
+            if entered > 1 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
 /// Whether a record is the loss the rule names (`Hit`, `AnyHit`, `Buff`).
 fn standard_loss(rule: &Rule, e: &evtc_ingest::CombatRecord) -> bool {
     match rule.loss {
@@ -1865,7 +1974,7 @@ fn standard_loss(rule: &Rule, e: &evtc_ingest::CombatRecord) -> bool {
             matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
                 && i64::from(e.skill_id) == buff
         }
-        Loss::Febe | Loss::Decima => false,
+        Loss::Febe | Loss::Decima | Loss::Qadim => false,
     }
 }
 
@@ -1904,6 +2013,8 @@ struct Special<'a> {
     fight: Fight,
     owner: &'a dyn Fn(&evtc_ingest::CombatRecord) -> Option<usize>,
     status: &'a Status,
+    /// Qadim: no player entered a lamp twice.
+    qadim_ok: bool,
 }
 
 impl Special<'_> {
@@ -1957,6 +2068,21 @@ impl Special<'_> {
                 .any(|&(s, e)| !(self.fight.duration < shift(s) || shift(e) < 0))
         };
         meets(&self.status.dead) || meets(&self.status.dc)
+    }
+
+    /// Qadim, Taking Turns: the first death, a death over the whole fight, or a player that entered a
+    /// lamp twice (at the end of the fight).
+    fn qadim(&self) -> Option<i64> {
+        if let Some(t) = self.first(self.own(sc::CHANGE_DEAD)) {
+            return Some(t);
+        }
+        let shift = |t: i64| t.saturating_sub(self.fight.offset);
+        let dead = self
+            .status
+            .dead
+            .iter()
+            .any(|&(s, e)| !(self.fight.duration < shift(s) || shift(e) < 0));
+        (dead || !self.qadim_ok).then_some(self.fight.duration)
     }
 
     /// Temple of Febe, Unbounded Optimism.
