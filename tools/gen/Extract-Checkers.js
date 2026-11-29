@@ -110,6 +110,8 @@ function classify(chain) {
   if (/^\(\w+,\s*log\)\s*=>\s*(\w+)\.HasHit \|\| \1\.IsNotADamageEvent$/.test(a)) return 'anyhit';
   // the skill, or the encounter is in the mode
   if ((m = /^\(\w+,\s*log\)\s*=>\s*\w+\.SkillID == (\w+) \|\| log\.LogData\.EncounterIs(CM|NM)\(log, LogID, \w+\.Time\)$/.exec(a)) && skillIds.has(m[1])) return 'modeskill:' + skillIds.get(m[1]) + ':' + m[2].toLowerCase();
+  // the removed duration of the buff
+  if ((m = /^\((\w+),\s*log\)\s*=>\s*\1\.RemovedDuration (>|<=) (\d+|ServerDelayConstant)$/.exec(a))) return 'removed:' + (m[2] === '>' ? 'gt' : 'le') + ':' + (m[3] === 'ServerDelayConstant' ? 10 : m[3]);
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";

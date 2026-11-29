@@ -26,6 +26,7 @@ $kinds = @{
     'SpawnMechanic' = 'Spawn'
     'EnemyDstBuffRemoveMechanic' = 'EnemyDstBuffRemove'
     'PlayerDstBuffRemoveMechanic' = 'PlayerDstBuffRemove'
+    'PlayerDstBuffRemoveSingleMechanic' = 'PlayerDstBuffRemoveSingle'
     'PlayerSrcHealthDamageHitMechanic' = 'PlayerSrcHit'
     'PlayerCastStartMechanic' = 'PlayerCastStart'
     'PlayerCastEndMechanic' = 'PlayerCastEnd'
@@ -57,8 +58,9 @@ $allowed = @{
     'EnemySrcMissile' = @('', 'species', 'reflected', 'notreflected')
     'EnemySrcDamage' = @('species', 'toplayer')
     'EnemySrcHit' = @('species', 'toplayer')
-    'EnemyDstBuffRemove' = @('', 'species')
-    'PlayerDstBuffRemove' = @('', 'species', 'nodead', 'nostab&removed', 'sacrificed')
+    'EnemyDstBuffRemove' = @('', 'species', 'removed')
+    'PlayerDstBuffRemoveSingle' = @('')
+    'PlayerDstBuffRemove' = @('', 'species', 'removed', 'nodead', 'nostab&removed', 'sacrificed')
     'PlayerSrcHit' = @('', 'species', 'minions')
     'PlayerCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'PlayerCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
@@ -110,6 +112,7 @@ function Get-FilterExpr([string]$code) {
         '^notfirstbee$' { return 'Filter::FirstBee(false)' }
         '^minions$' { return 'Filter::WithMinions' }
         '^anyhit$' { return 'Filter::None' }
+        '^removed:(gt|le):(\d+)$' { return $(if ($Matches[1] -eq 'gt') { "Filter::RemovedAbove($($Matches[2]))" } else { "Filter::RemovedAtMost($($Matches[2]))" }) }
         '^modeskill:(\d+):(cm|nm)$' { return "Filter::SkillOrMode { skill: $($Matches[1]), challenge: $(if ($Matches[2] -eq 'cm') { 'true' } else { 'false' }) }" }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
@@ -135,6 +138,8 @@ L '    /// A hit (`HasHit`) of one of the skills on a player (`PlayerDstHealthDa
 L '    PlayerDstHit,'
 L '    /// One of the buffs applied to a player (`PlayerDstBuffApplyMechanic`).'
 L '    PlayerDstBuffApply,'
+L '    /// One stack of the buff removed from a player (`PlayerDstBuffRemoveSingleMechanic`).'
+L '    PlayerDstBuffRemoveSingle,'
 L '    /// Any damage event with one of the skills on a player (`PlayerDstHealthDamageMechanic`).'
 L '    PlayerDstDamage,'
 L '    /// Damage of one of the skills by an enemy (`EnemySrcHealthDamageMechanic`).'
@@ -302,6 +307,10 @@ L '    /// Whether no other player had the biting swarm shortly before (`true`: 
 L '    FirstBee(bool),'
 L '    /// A hit by a minion of a player counts for the player.'
 L '    WithMinions,'
+L '    /// The buff was removed with a duration above the value in ms (`RemovedDuration >`).'
+L '    RemovedAbove(i64),'
+L '    /// The buff was removed with a duration of at most the value in ms (`RemovedDuration <=`).'
+L '    RemovedAtMost(i64),'
 L '    /// The skill is the one, or the encounter is (not) in challenge mode.'
 L '    SkillOrMode {'
 L '        /// Skill id.'
@@ -396,9 +405,9 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     if ($r.Clamper -ne '0') {
         if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^modeskill:') { 'modeskill' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nostab&applied=') { 'nostab&applied' } elseif ($code -match '^sacrificed:') { 'sacrificed' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^removed:') { 'removed' } elseif ($code -match '^modeskill:') { 'modeskill' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nostab&applied=') { 'nostab&applied' } elseif ($code -match '^sacrificed:') { 'sacrificed' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
-    if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
+    if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -35 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }
     # the hits of all skills only count direct damage, which only that check says
     if (($kind -eq 'PlayerSrcAllHit') -ne ($code -match '&direct')) { continue }

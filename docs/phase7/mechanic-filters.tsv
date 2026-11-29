@@ -138,6 +138,7 @@ NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.Sp	species:by=28033
 NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.St	species:by=28017
 NexusOfEternity	EnemySrcEnemyDstBuffApplyMechanic	Emp.Sw	species:by=28107
 NexusOfEternity	EnemySrcMissileMechanic	Asp.OrbGen	species:by=28106,28017,28033,28107
+NexusOfEternity	PlayerDstBuffRemoveMechanic	Fixate.L	removed:gt:10
 NexusOfEternity	PlayerDstHealthDamageMechanic	WorldpierV.K	killed
 NexusOfEternity	PlayerSrcBuffRemoveSingleFromMechanic	Emp.R	alive
 NexusOfEternity	SubMechanic	AnnOrb.Shck.KD	sub:AnnOrb.Shck.H:nostab
@@ -183,6 +184,8 @@ Samarog	PlayerDstHealthDamageMechanic	CC.Sam Fail	killed
 ShatteredObservatory	PlayerDstBuffApplyMechanic	Eye	applied=3000
 Siax	EnemyCastEndMechanic	CC.S Fail	dur>=15232
 Siax	EnemyCastEndMechanic	Phase Fail	dur>=20649
+Slothasor	EnemyDstBuffRemoveMechanic	CC.Slth Fail	removed:gt:120000
+Slothasor	EnemyDstBuffRemoveMechanic	CCed.Slth	removed:le:120000
 Slothasor	PlayerDstBuffApplyMechanic	Fear	applied=8000
 SooWon	EnemyDstBuffApplyMechanic	CCed	speciesbuff:35552,67763,no,10
 SooWon	PlayerDstHealthDamageMechanic	Failed Green	killed

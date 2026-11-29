@@ -624,57 +624,53 @@ pub fn encounter_mechanics(
         health: &|address, time| health_percent(kept, address, time + offset),
     };
     defs.iter()
-        .map(|m| match m.kind {
-            Kind::PlayerDstHit
-            | Kind::PlayerDstBuffApply
-            | Kind::PlayerDstDamage
-            | Kind::PlayerDstBuffRemove => MechanicRow {
+        .map(|m| {
+            let row = |events| MechanicRow {
                 name: m.name,
-                events: player_events(kept, m, offset, duration, &species, &index_of, &squad),
+                events,
                 enemies: Vec::new(),
-            },
-            Kind::PlayerDstEffect | Kind::PlayerSrcEffect => MechanicRow {
-                name: m.name,
-                events: player_effect_events(m, &effects, fight, &index_of),
-                enemies: Vec::new(),
-            },
-            Kind::PlayerSrcBuffRemoveSingleFrom | Kind::PlayerSrcBuffRemoveFrom => MechanicRow {
-                name: m.name,
-                events: player_removal_events(kept, m, fight, &species, &index_of),
-                enemies: Vec::new(),
-            },
-            Kind::PlayerSrcHit
-            | Kind::PlayerSrcAllHit
-            | Kind::PlayerCastStart
-            | Kind::PlayerCastEnd
-            | Kind::PlayerSrcDamage
-            | Kind::PlayerBreakbarDamage
-            | Kind::PlayerSrcPlayerDstBuffApply
-            | Kind::PlayerSrcBuffApply => MechanicRow {
-                name: m.name,
-                events: player_source_events(kept, m, fight, &casts, &species, &index_of, &squad),
-                enemies: Vec::new(),
-            },
-            Kind::Achievement => MechanicRow {
-                name: m.name,
-                events: achievement_row(m, &achievements),
-                enemies: Vec::new(),
-            },
-            Kind::EnemyDstBuffApply
-            | Kind::EnemySrcEnemyDstBuffApply
-            | Kind::EnemyDstBuffRemove
-            | Kind::EnemyDstBuffRemoveSingle
-            | Kind::EnemyCastStart
-            | Kind::EnemyCastEnd
-            | Kind::EnemySrcMissile
-            | Kind::EnemySrcDamage
-            | Kind::EnemySrcHit
-            | Kind::EnemySrcEffect
-            | Kind::Spawn => MechanicRow {
-                name: m.name,
-                events: Vec::new(),
-                enemies: enemy_events(kept, table, m, fight, &lookup),
-            },
+            };
+            match m.kind {
+                Kind::PlayerDstHit
+                | Kind::PlayerDstBuffApply
+                | Kind::PlayerDstDamage
+                | Kind::PlayerDstBuffRemove
+                | Kind::PlayerDstBuffRemoveSingle => row(player_events(
+                    kept, m, offset, duration, &species, &index_of, &squad,
+                )),
+                Kind::PlayerDstEffect | Kind::PlayerSrcEffect => {
+                    row(player_effect_events(m, &effects, fight, &index_of))
+                }
+                Kind::PlayerSrcBuffRemoveSingleFrom | Kind::PlayerSrcBuffRemoveFrom => {
+                    row(player_removal_events(kept, m, fight, &species, &index_of))
+                }
+                Kind::PlayerSrcHit
+                | Kind::PlayerSrcAllHit
+                | Kind::PlayerCastStart
+                | Kind::PlayerCastEnd
+                | Kind::PlayerSrcDamage
+                | Kind::PlayerBreakbarDamage
+                | Kind::PlayerSrcPlayerDstBuffApply
+                | Kind::PlayerSrcBuffApply => row(player_source_events(
+                    kept, m, fight, &casts, &species, &index_of, &squad,
+                )),
+                Kind::Achievement => row(achievement_row(m, &achievements)),
+                Kind::EnemyDstBuffApply
+                | Kind::EnemySrcEnemyDstBuffApply
+                | Kind::EnemyDstBuffRemove
+                | Kind::EnemyDstBuffRemoveSingle
+                | Kind::EnemyCastStart
+                | Kind::EnemyCastEnd
+                | Kind::EnemySrcMissile
+                | Kind::EnemySrcDamage
+                | Kind::EnemySrcHit
+                | Kind::EnemySrcEffect
+                | Kind::Spawn => MechanicRow {
+                    name: m.name,
+                    events: Vec::new(),
+                    enemies: enemy_events(kept, table, m, fight, &lookup),
+                },
+            }
         })
         .collect()
 }
@@ -995,6 +991,11 @@ struct Lookup<'a> {
     health: &'a dyn Fn(u64, i64) -> f64,
 }
 
+/// `TargetID.McLeodTheSilent`'s encounter, the mines (`TargetID.Mine`) and their health.
+const ESCORT: u16 = 16_253;
+const MINE: i64 = -35;
+const MINE_HEALTH: u64 = 1494;
+
 /// `TargetID.HarvestTemple`, `TargetID.VoidAmalgamate` and its pushable variant, and `VoidShell`.
 const HARVEST_TEMPLE: u16 = 43_488;
 const VOID_AMALGAMATE: i64 = 24_375;
@@ -1021,6 +1022,21 @@ fn species_of_agents(
                 _ => None,
             });
             species.insert(*address, permanent.unwrap_or(0));
+        }
+    }
+    // `Escort.FindMines`: the agents with 1494 health and a hitbox width of 100 are mines
+    if kept.trigger_id == ESCORT {
+        let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+        let mines: std::collections::HashSet<u64> = kept
+            .events
+            .iter()
+            .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent == MINE_HEALTH)
+            .map(|e| redirect(e.src_agent))
+            .collect();
+        for agent in table.iter().filter(|a| a.hitbox_width() == 100) {
+            if mines.contains(&agent.address()) {
+                species.insert(agent.address(), MINE);
+            }
         }
     }
     // `HarvestTemple.EIEvtcParse`: a void amalgamate that applies Void Shell is the pushable one
@@ -1580,6 +1596,12 @@ fn enemy_buff_events(
                 redirect(if side == Side::To { agent } else { other })
             }) {
                 return Vec::new();
+            }
+            let removed = i64::from(e.value);
+            match m.filter {
+                Filter::RemovedAbove(n) if removed <= n => return Vec::new(),
+                Filter::RemovedAtMost(n) if removed > n => return Vec::new(),
+                _ => {}
             }
             if let Filter::TargetNoBuffs { buffs, delay } = m.filter {
                 let target = redirect(agent);
@@ -2169,12 +2191,11 @@ fn player_events(
     use ei_data::mechanics::{Filter, Kind};
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
     // the agent that lost the buffs is the source of a removal, the target of the other records
+    let removal = |e: &evtc_ingest::CombatRecord| {
+        matches!(e.state_change, sc::BUFF_REMOVE_ALL | sc::BUFF_REMOVE_SINGLE)
+    };
     let affected = |e: &evtc_ingest::CombatRecord| {
-        if e.state_change == sc::BUFF_REMOVE_ALL {
-            e.src_agent
-        } else {
-            e.dst_agent
-        }
+        if removal(e) { e.src_agent } else { e.dst_agent }
     };
     kept.events
         .iter()
@@ -2190,6 +2211,7 @@ fn player_events(
             }
             Kind::PlayerDstDamage => e.state_change == sc::COMBAT,
             Kind::PlayerDstBuffRemove => e.state_change == sc::BUFF_REMOVE_ALL,
+            Kind::PlayerDstBuffRemoveSingle => e.state_change == sc::BUFF_REMOVE_SINGLE,
             _ => matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL),
         })
         .filter(|e| match m.filter {
@@ -2202,6 +2224,8 @@ fn player_events(
             }
             Filter::AppliedDuration(n) | Filter::NoStabilityApplied(n) => i64::from(e.value) == n,
             Filter::NoStabilityRemoved => e.value > 0,
+            Filter::RemovedAbove(n) => i64::from(e.value) > n,
+            Filter::RemovedAtMost(n) => i64::from(e.value) <= n,
             Filter::RemovedAlive { min } => {
                 i64::from(e.value) > min && !died_at(kept, redirect(affected(e)), e.time)
             }
@@ -2226,11 +2250,7 @@ fn player_events(
         })
         .filter(|e| {
             // a removal reports the remover in the target of the record
-            let other = if e.state_change == sc::BUFF_REMOVE_ALL {
-                e.dst_agent
-            } else {
-                e.src_agent
-            };
+            let other = if removal(e) { e.dst_agent } else { e.src_agent };
             species_ok(m.filter, species, |side| {
                 redirect(if side == Side::To { affected(e) } else { other })
             })
