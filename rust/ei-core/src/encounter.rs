@@ -2200,6 +2200,9 @@ pub fn deimos_facts(
     ))
 }
 
+mod harvest;
+pub use harvest::{HarvestFacts, harvest_targets};
+
 /// The ferrous bombs of the Aetherblade Hideout (`FindFerrousBombsAndCleanMaiTrins`) as targets: the
 /// gadgets with a maximum health of 89,640.
 #[must_use]

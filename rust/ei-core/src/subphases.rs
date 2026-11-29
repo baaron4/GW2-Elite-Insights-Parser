@@ -24,6 +24,7 @@ mod arkk;
 mod balrior;
 mod deimos;
 mod escort;
+mod harvest;
 mod kaineng;
 mod peerless;
 mod xera;
@@ -2037,6 +2038,8 @@ pub struct Extras {
     pub challenge: bool,
     /// What the phases of Deimos need (`None` for the other encounters).
     pub deimos: Option<crate::encounter::DeimosFacts>,
+    /// The facts about the dragons of the Harvest Temple.
+    pub harvest: crate::encounter::HarvestFacts,
     /// The trash mobs of the Aetherblade Hideout.
     pub aetherblade: AetherbladeTrash,
     /// The solar blooms of Arkk as (first, last, end).
@@ -2070,6 +2073,11 @@ pub fn encounter_phases(
         challenge: extras.challenge,
     };
     let trigger = i32::from(kept.trigger_id);
+    if trigger == 43_488 {
+        let mut phases = fight.harvest_temple(&extras.harvest);
+        finish(&mut phases);
+        return Some(phases);
+    }
     let main = targets.iter().position(|t| t.species == trigger)?;
     let mut phases = match trigger {
         species::GORSEVAL => fight.alternating(

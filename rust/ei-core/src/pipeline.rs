@@ -506,7 +506,9 @@ fn phase_extras(
         Some((facts, targets)) => (Some(facts), targets),
         None => (None, Vec::new()),
     };
+    let (harvest_targets, harvest) = enc::harvest_targets(kept, agents, offset);
     let mut extra_targets = enc::qadim_lamps(kept, agents, offset);
+    extra_targets.extend(harvest_targets);
     extra_targets.extend(enc::adina_hands(kept, offset));
     extra_targets.extend(enc::xera_bloodstones(kept, agents, offset, duration));
     extra_targets.extend(deimos_targets);
@@ -516,6 +518,7 @@ fn phase_extras(
         tormented: enc::species_lifetimes(kept, agents, offset, &[25_829, 26_000, 25_623]),
         challenge: enc::challenge_mode(kept, agents),
         deimos,
+        harvest,
         aetherblade: crate::subphases::AetherbladeTrash {
             phantoms: enc::species_lifetimes(kept, agents, offset, &[24_404]),
             beams: enc::species_lifetimes(kept, agents, offset, &[25_284, 25_287]),
