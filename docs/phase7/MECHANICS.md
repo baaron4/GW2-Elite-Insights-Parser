@@ -82,7 +82,7 @@ Encounter-Mechaniken auf Spielern aus Daten: 1.703 Vergleiche (je Mechanik sorti
 
 Mechaniken auf Gegnern: 235 Vergleiche der Zeiten, **keine Abweichung**; bei den Grün-Effekten der Drachenleere (`S.Green`, 2 Logs) benennt C# die Quellen nach Drache und Himmelsrichtung ("Jormag Green E"), Rust nennt sie "Environment" (nur die Namen, `mechanics (enemy names)`). Die Namen der Gegner entsprechen denen von C# (`enemy_names` in `mechanics.rs`): Gleichnamige Ziele werden wie `NumericallyRenameSpecies` mit einer Zahl versehen; danach folgen die Umbenennungen der Logiken, die sich aus dem Log ergeben (Cerus: "Empowered …" bei dem Buff beim Auftauchen und "… (Permanent)" für Verkörperungen, die mit Cerus auftauchen und eine eigene Zählung haben; Deimos: Dieb, Trunkenbold, Spieler; Greer: "Godspoil Greer" mit Ereg; Ura: "Ura, the Steamshrieker" oder "Godscream Ura" nach den Lebenspunkten, vor arcdps 2026-09-29 "Elite/Champion/Legendary" für die Adds; Ai: "Elemental Ai, Keeper of the Peak") und zuletzt der Rang aus den Agenten-Informationen ("Veteran ", "Elite ", "Champion ", "Legendary "; arcdps ab 2026-09-29). Nicht portiert: die dunkle Ai, die Instanz Sunqua Peak, die Namen der übrigen Logiken (Splitter, Herzen, Phasen-Ziele, Xera und andere) und die Gemeinschaftsfarben der Trash-Mobs.
 
-Abdeckung (`mechanics (not produced)`): 43 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 59, davor 65, davor 69, davor 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
+Abdeckung (`mechanics (not produced)`): 37 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 43, davor 59, davor 65, davor 69, davor 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
 
 Neu seit der Zielliste und den Statistiken (alle ohne Abweichung gemessen):
 
@@ -105,7 +105,9 @@ Gelöst sind drei Lambda-Formen: die Spezies des Ziels, solange ein Spieler vom 
 
 Gelöst sind außerdem: Kela (Untermechaniken `Bee.First` und `Bee.Cntmntd` über `IsFirstBee`, Fressen von Krokodil, Artefakt und Spielern über `EnemySrcHealthDamage` mit `ArcDPSGenericKill`, dazu `Player Eaten`; die Tötung ohne Quelle gehört wie in `OverrideGenericKillAmbushKillingBlows` der Kela, die zur gleichen Zeit da ist), Matthias (`Icy KD` und `KD` mit fehlender Stabilität plus Dauer, `CC.End` und `CC.Fail` über die Opferung ohne Tod des Spielers, `Refl.Jump Shards` mit Dienern); 1.768 Encounter- und 254 Gegner-Vergleiche ohne Abweichung.
 
-Nicht gelöst und deshalb weiter in der Abdeckungsliste: Geschossen mit Zusatz (Matthias `Refl.Jump Shards`), mit Zusatzcode im Lambda (Dhuum `Mess Fix`, Echos) und Achievement-Mechaniken ohne Regel (Qadim, Sabir).
+Gelöst sind zwei Achievements ohne Standardregel: Sabir, Charged Winds (Treffer durch Electrospark) und Qadim, Taking Turns (Tod des Spielers, Tod über den ganzen Kampf oder : ein Spieler, der eine Lampe zweimal betritt, bevor er sie über die Kraft der Lampe verlässt; Betreten heißt eine Position über -250 in der Lebenszeit der Lampe; die Lampen kommen aus dem Marker, der Test gilt für alle Spieler und trifft dann alle); 1.776 Encounter-Vergleiche ohne Abweichung.
+
+Nicht gelöst und deshalb weiter in der Abdeckungsliste: Geschossen mit Zusatz (Matthias `Refl.Jump Shards`), mit Zusatzcode im Lambda (Dhuum `Mess Fix`, Echos) und die Entschlossenheit von Qadim, die als Statusmechanik läuft (`Pyre.*.K`).
 
 Allgemeine Mechaniken:
 
