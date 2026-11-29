@@ -98,8 +98,11 @@ GuardiansGlade	SubMechanic	Tornado.CC	sub:Tornado.H:nostab
 HarvestTemple	AchievementEligibilityMechanic	NopeRopes.Achiv.K	kept
 HarvestTemple	AchievementEligibilityMechanic	NopeRopes.Achiv.L	lost
 HarvestTemple	PlayerDstHealthDamageHitMechanic	Kick.H	nostab
+HarvestTemple	PlayerDstHealthDamageHitMechanic	Red.H	anyhit
 HarvestTemple	PlayerDstHealthDamageHitMechanic	Scream.G.CC	nostab
 HarvestTemple	PlayerDstHealthDamageHitMechanic	Stomp.CC	nostab
+HarvestTemple	PlayerDstHealthDamageHitMechanic	VoidExp.Champ.H	modeskill:64585:nm
+HarvestTemple	PlayerDstHealthDamageHitMechanic	VoidExp.H	modeskill:65595:cm
 HarvestTemple	PlayerSrcAllHealthDamageHitsMechanic	Orb Push	species:to=-23,23956&direct
 HarvestTemple	SubMechanic	Charge.CC	sub:Charge.H:nostab
 HarvestTemple	SubMechanic	GlaSlam.CC	sub:GlaSlam.H:nostab

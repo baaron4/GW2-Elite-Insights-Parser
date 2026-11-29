@@ -598,7 +598,7 @@ pub fn encounter_mechanics(
         players,
         spans: &spans,
         buffs: &buff_times,
-        offset,
+        fight,
     };
     let input = AchievementInput {
         kept,
@@ -2216,6 +2216,9 @@ fn player_events(
                         && (d.time - e.time).abs() <= window
                 })
             }
+            Filter::SkillOrMode { skill, challenge } => {
+                i64::from(e.skill_id) == skill || squad.fight.challenge == challenge
+            }
             Filter::Killed => e.result == KILLING_BLOW,
             Filter::Downed => e.result == DOWNED,
             Filter::DownedOrKilled => e.result == KILLING_BLOW || e.result == DOWNED,
@@ -2293,7 +2296,7 @@ struct SquadBuffs<'a> {
     players: &'a [Player],
     spans: &'a HashMap<u64, (i64, i64)>,
     buffs: &'a BuffLookup<'a>,
-    offset: i64,
+    fight: Fight,
 }
 
 impl SquadBuffs<'_> {
@@ -2314,7 +2317,7 @@ impl SquadBuffs<'_> {
         self.players.iter().enumerate().any(|(j, p)| {
             j != index
                 && self.spans.get(&p.address).is_some_and(|&(first, last)| {
-                    first <= time + self.offset && time + self.offset <= last
+                    first <= time + self.fight.offset && time + self.fight.offset <= last
                 })
                 && self.buffs.has(
                     p.address,

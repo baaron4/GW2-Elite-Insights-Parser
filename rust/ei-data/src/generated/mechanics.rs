@@ -175,6 +175,13 @@ pub enum Filter {
     FirstBee(bool),
     /// A hit by a minion of a player counts for the player.
     WithMinions,
+    /// The skill is the one, or the encounter is (not) in challenge mode.
+    SkillOrMode {
+        /// Skill id.
+        skill: i64,
+        /// Whether the other records need challenge mode.
+        challenge: bool,
+    },
     /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).
     TargetNoBuffs {
         /// Buff ids.
@@ -373,6 +380,7 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 16253, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[35014], guids: &[], name: "Crim.A", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16253, kind: Kind::EnemyCastStart, filter: Filter::None, ids: &[35116], guids: &[], name: "Tel.C", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16253, kind: Kind::EnemyDstBuffApply, filter: Filter::None, ids: &[757], guids: &[], name: "Inv.A", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 16253, kind: Kind::PlayerDstDamage, filter: Filter::None, ids: &[35100], guids: &[], name: "Bomb.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16253, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[34992], guids: &[], name: "Rad.A", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16253, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[35171], guids: &[], name: "Shrd.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 16948, kind: Kind::EnemyCastEnd, filter: Filter::DurationBelow(15260), ids: &[37096], guids: &[], name: "CCed", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
@@ -401,6 +409,7 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 17021, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37185], guids: &[], name: "Knight Jump", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17021, kind: Kind::PlayerSrcHit, filter: Filter::None, ids: &[37180,37172], guids: &[], name: "Barrage Rfl.", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17021, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37315], guids: &[], name: "Daze", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 17021, kind: Kind::PlayerDstDamage, filter: Filter::None, ids: &[37523,37357,37492], guids: &[], name: "Bubble.M", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17021, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[36887,37269], guids: &[], name: "Grenades", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17021, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[37173,37450], guids: &[], name: "Ball", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 17021, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[36903], guids: &[], name: "Pull.K", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
@@ -1044,12 +1053,16 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[66566], guids: &[], name: "Void.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::Achievement, filter: Filter::Kept, ids: &[2], guids: &[], name: "NopeRopes.Achiv.K", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65488], guids: &[], name: "MagicDisc.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::SkillOrMode { skill: 64585, challenge: false }, ids: &[64557,64585], guids: &[], name: "VoidExp.Champ.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::SkillOrMode { skill: 65595, challenge: true }, ids: &[65595,64557], guids: &[], name: "VoidExp.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[64524], guids: &[], name: "Void.D", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[67965], guids: &[], name: "Infirmity", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[67972], guids: &[], name: "Debilitated", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[64936], guids: &[], name: "Exposed", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstEffect, filter: Filter::None, ids: &[], guids: &[[0xF3, 0x99, 0x33, 0xB1, 0x90, 0x10, 0x0B, 0x4C, 0x87, 0xE8, 0x08, 0xEF, 0x8E, 0x6C, 0x65, 0x4A], [0xBD, 0xF7, 0x08, 0x22, 0x52, 0x24, 0xC6, 0x41, 0x83, 0xBA, 0x3C, 0xE2, 0xA6, 0x09, 0xD3, 0x7F]], name: "Spread.B", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65578,63910], guids: &[], name: "Red.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstEffect, filter: Filter::None, ids: &[], guids: &[[0x0C, 0xD6, 0xF7, 0x6C, 0x1B, 0xF9, 0xC0, 0x49, 0xA2, 0xFC, 0xE4, 0xD8, 0x6C, 0xB4, 0x64, 0x75], [0x61, 0xC1, 0xCD, 0x7E, 0x89, 0x34, 0x68, 0x43, 0xB0, 0x4F, 0xCE, 0x61, 0x3E, 0xC4, 0x87, 0xAA]], name: "Red.B", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 24375, kind: Kind::PlayerDstDamage, filter: Filter::None, ids: &[66025,65680], guids: &[], name: "Spread.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::EnemySrcEffect, filter: Filter::None, ids: &[], guids: &[[0x72, 0xEE, 0x47, 0xDE, 0x4F, 0x63, 0xD3, 0x43, 0x8E, 0x19, 0x35, 0x78, 0x01, 0x1F, 0xBC, 0xBF]], name: "S.Green", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65017], guids: &[], name: "Beam.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 24375, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[66790], guids: &[], name: "Barrage.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
@@ -1729,12 +1742,16 @@ pub const MECHANICS: &[Mechanic] = &[
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[66566], guids: &[], name: "Void.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::Achievement, filter: Filter::Kept, ids: &[2], guids: &[], name: "NopeRopes.Achiv.K", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65488], guids: &[], name: "MagicDisc.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::SkillOrMode { skill: 64585, challenge: false }, ids: &[64557,64585], guids: &[], name: "VoidExp.Champ.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::SkillOrMode { skill: 65595, challenge: true }, ids: &[65595,64557], guids: &[], name: "VoidExp.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[64524], guids: &[], name: "Void.D", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[67965], guids: &[], name: "Infirmity", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[67972], guids: &[], name: "Debilitated", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstBuffApply, filter: Filter::None, ids: &[64936], guids: &[], name: "Exposed", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstEffect, filter: Filter::None, ids: &[], guids: &[[0xF3, 0x99, 0x33, 0xB1, 0x90, 0x10, 0x0B, 0x4C, 0x87, 0xE8, 0x08, 0xEF, 0x8E, 0x6C, 0x65, 0x4A], [0xBD, 0xF7, 0x08, 0x22, 0x52, 0x24, 0xC6, 0x41, 0x83, 0xBA, 0x3C, 0xE2, 0xA6, 0x09, 0xD3, 0x7F]], name: "Spread.B", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65578,63910], guids: &[], name: "Red.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstEffect, filter: Filter::None, ids: &[], guids: &[[0x0C, 0xD6, 0xF7, 0x6C, 0x1B, 0xF9, 0xC0, 0x49, 0xA2, 0xFC, 0xE4, 0xD8, 0x6C, 0xB4, 0x64, 0x75], [0x61, 0xC1, 0xCD, 0x7E, 0x89, 0x34, 0x68, 0x43, 0xB0, 0x4F, 0xCE, 0x61, 0x3E, 0xC4, 0x87, 0xAA]], name: "Red.B", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
+    Mechanic { trigger_id: 43488, kind: Kind::PlayerDstDamage, filter: Filter::None, ids: &[66025,65680], guids: &[], name: "Spread.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::EnemySrcEffect, filter: Filter::None, ids: &[], guids: &[[0x72, 0xEE, 0x47, 0xDE, 0x4F, 0x63, 0xD3, 0x43, 0x8E, 0x19, 0x35, 0x78, 0x01, 0x1F, 0xBC, 0xBF]], name: "S.Green", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[65017], guids: &[], name: "Beam.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },
     Mechanic { trigger_id: 43488, kind: Kind::PlayerDstHit, filter: Filter::None, ids: &[66790], guids: &[], name: "Barrage.H", builds: (0, 18446744073709551615), evtc_builds: (-2147483648, 2147483647), stability: None },

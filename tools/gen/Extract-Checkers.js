@@ -106,6 +106,10 @@ function classify(chain) {
   // Matthias: the sacrifice ended (long enough, the player alive) or failed
   if ((m = /^[(](\w+), *log[)] *=> *\1[.]RemovedDuration > ([0-9]+) && ![A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => \1[.]IsAtTime[(]x[)][)]$/.exec(a))) return "sacrificed:ended:" + m[2];
   if ((m = /^[(](\w+), *log[)] *=> *\1[.]RemovedDuration <= ([0-9]+) [|][|] [A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => \1[.]IsAtTime[(]x[)][)]$/.exec(a))) return "sacrificed:failed:" + m[2];
+  // a hit (or not a damage event) is a hit for the hit mechanics
+  if (/^\(\w+,\s*log\)\s*=>\s*(\w+)\.HasHit \|\| \1\.IsNotADamageEvent$/.test(a)) return 'anyhit';
+  // the skill, or the encounter is in the mode
+  if ((m = /^\(\w+,\s*log\)\s*=>\s*\w+\.SkillID == (\w+) \|\| log\.LogData\.EncounterIs(CM|NM)\(log, LogID, \w+\.Time\)$/.exec(a)) && skillIds.has(m[1])) return 'modeskill:' + skillIds.get(m[1]) + ':' + m[2].toLowerCase();
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";

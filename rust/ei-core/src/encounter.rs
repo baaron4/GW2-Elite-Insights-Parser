@@ -1757,8 +1757,47 @@ pub fn challenge_mode(kept: &Kept, table: AgentTable<'_>) -> bool {
             });
             !removed || timer
         }
+        43_488 => harvest_temple_cm(&c),
         _ => false,
     }
+}
+
+/// `HarvestTemple.GetLogMode`: challenge mode when more than five void melters appear at once, or,
+/// as the fallback for late logs, when the green success effect, a void goliath or the buff Void
+/// Empowerment exist. The check on the health of the void dragons is not ported (they are made
+/// up from a gadget).
+fn harvest_temple_cm(c: &Ctx<'_>) -> bool {
+    const VOID_MELTER: u32 = 24_223;
+    const VOID_GOLIATH: u32 = 24_761;
+    const VOID_EMPOWERMENT: u32 = 68_083;
+    // `EffectGUIDs.HarvestTempleSuccessGreen`
+    const SUCCESS_GREEN: [u8; 16] = [
+        0x72, 0xEE, 0x47, 0xDE, 0x4F, 0x63, 0xD3, 0x43, 0x8E, 0x19, 0x35, 0x78, 0x01, 0x1F, 0xBC,
+        0xBF,
+    ];
+    let melters = species_agents(c.table, c.spans, VOID_MELTER);
+    if let Some(first) = melters.first().map(|m| m.first)
+        && melters.len() > 5
+        && melters
+            .iter()
+            .filter(|m| (m.first - first).abs() < SERVER_DELAY)
+            .count()
+            > 5
+    {
+        return true;
+    }
+    !species_agents(c.table, c.spans, VOID_GOLIATH).is_empty()
+        || c.kept.events.iter().any(|e| {
+            (e.state_change == sc::ID_TO_GUID && record_guid(e) == SUCCESS_GREEN)
+                || (e.skill_id == VOID_EMPOWERMENT
+                    && matches!(
+                        e.state_change,
+                        sc::BUFF_APPLY
+                            | sc::BUFF_INITIAL
+                            | sc::BUFF_REMOVE_ALL
+                            | sc::BUFF_REMOVE_SINGLE
+                    ))
+        })
 }
 
 /// The positions of the recording player (`RegroupSameAgentsAndDetermineTeams`): when they are

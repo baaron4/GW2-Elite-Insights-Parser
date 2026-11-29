@@ -46,7 +46,7 @@ $kinds = @{
 $effectKinds = @('PlayerDstEffect', 'PlayerSrcEffect', 'EnemySrcEffect')
 # the filters each kind can evaluate ('dur' stands for the duration comparisons)
 $allowed = @{
-    'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff')
+    'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff', 'anyhit', 'modeskill')
     'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp', 'nostab&applied', 'firstbee', 'notfirstbee')
     'PlayerSrcBuffApply' = @('', 'species', 'pickedecho', 'firstonly')
     'PlayerSrcBuffRemoveSingleFrom' = @('', 'alive')
@@ -62,7 +62,7 @@ $allowed = @{
     'PlayerSrcHit' = @('', 'species', 'minions')
     'PlayerCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'PlayerCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
-    'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
+    'PlayerDstDamage' = @('', 'killed', 'downed', 'downedorkilled', 'species')
     'EnemyCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'EnemyCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
     'EnemyDstBuffApply' = @('', 'species', 'speciesbuff', 'nobuffs', 'hp')
@@ -109,6 +109,8 @@ function Get-FilterExpr([string]$code) {
         '^firstbee$' { return 'Filter::FirstBee(true)' }
         '^notfirstbee$' { return 'Filter::FirstBee(false)' }
         '^minions$' { return 'Filter::WithMinions' }
+        '^anyhit$' { return 'Filter::None' }
+        '^modeskill:(\d+):(cm|nm)$' { return "Filter::SkillOrMode { skill: $($Matches[1]), challenge: $(if ($Matches[2] -eq 'cm') { 'true' } else { 'false' }) }" }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -300,6 +302,13 @@ L '    /// Whether no other player had the biting swarm shortly before (`true`: 
 L '    FirstBee(bool),'
 L '    /// A hit by a minion of a player counts for the player.'
 L '    WithMinions,'
+L '    /// The skill is the one, or the encounter is (not) in challenge mode.'
+L '    SkillOrMode {'
+L '        /// Skill id.'
+L '        skill: i64,'
+L '        /// Whether the other records need challenge mode.'
+L '        challenge: bool,'
+L '    },'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -387,7 +396,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     if ($r.Clamper -ne '0') {
         if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nostab&applied=') { 'nostab&applied' } elseif ($code -match '^sacrificed:') { 'sacrificed' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^modeskill:') { 'modeskill' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nostab&applied=') { 'nostab&applied' } elseif ($code -match '^sacrificed:') { 'sacrificed' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
     if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }
