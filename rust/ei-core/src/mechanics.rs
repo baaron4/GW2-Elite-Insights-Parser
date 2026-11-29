@@ -792,16 +792,16 @@ fn achievement_row(
 
 /// An effect record: when it starts, who created it, the agent it is located at (if it follows
 /// one) and which effect it is.
-struct Effect {
-    time: i64,
+pub(crate) struct Effect {
+    pub(crate) time: i64,
     src: u64,
     dst: Option<u64>,
-    guid: [u8; 16],
+    pub(crate) guid: [u8; 16],
 }
 
 /// The effects of the log (`EffectEvent`s): the records that start an effect, with the GUID the
 /// log assigns to the effect id. Effects on a moving platform are dropped like in C#.
-fn effect_records(kept: &Kept) -> Vec<Effect> {
+pub(crate) fn effect_records(kept: &Kept) -> Vec<Effect> {
     let guids: HashMap<u32, [u8; 16]> = kept
         .events
         .iter()

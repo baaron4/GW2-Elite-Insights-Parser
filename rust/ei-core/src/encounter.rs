@@ -2200,6 +2200,38 @@ pub fn deimos_facts(
     ))
 }
 
+/// The ferrous bombs of the Aetherblade Hideout (`FindFerrousBombsAndCleanMaiTrins`) as targets: the
+/// gadgets with a maximum health of 89,640.
+#[must_use]
+pub fn ferrous_bombs(kept: &Kept, table: AgentTable<'_>, offset: i64) -> Vec<Target> {
+    if i32::from(kept.trigger_id) != species::target_id::MAI_TRIN_RAID {
+        return Vec::new();
+    }
+    let spans = spans(kept);
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut out: Vec<Target> = Vec::new();
+    for e in kept.events.iter().filter(|e| {
+        e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent == 89_640 && e.src_agent != 0
+    }) {
+        let address = redirect(e.src_agent);
+        if !out.iter().any(|t| t.address == address)
+            && table
+                .iter()
+                .any(|x| x.address() == address && agent_kind(x) == AgentKind::Gadget)
+            && let Some(&(first, last)) = spans.get(&address)
+        {
+            out.push(Target {
+                address,
+                addresses: vec![address],
+                species: species::target_id::FERROUS_BOMB,
+                first: first - offset,
+                last: last - offset,
+            });
+        }
+    }
+    out
+}
+
 /// The intervals in which an attack target is targetable, with the agent that owns it
 /// (`AttackTargetEvent.GetTargetableEvents`): (owner, attack target, start, end). Times have the
 /// offset applied.
