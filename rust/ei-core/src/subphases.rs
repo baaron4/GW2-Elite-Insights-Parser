@@ -20,6 +20,7 @@ const SERVER_DELAY: i64 = 10;
 
 mod balrior;
 mod kaineng;
+mod peerless;
 mod xunlai;
 
 /// A sub phase of the fight.
@@ -2168,6 +2169,7 @@ pub fn encounter_phases(
         species::DECIMA => fight.decima(main),
         species::DECIMA_CM => fight.decima_cm(main),
         species::GREER => fight.greer(main),
+        species::QADIM_THE_PEERLESS => fight.peerless_qadim(main),
         species::ANKKA => fight.ankka(main),
         species::MINISTER_LI | species::MINISTER_LI_CM => fight.minister_li(main, &extras.players),
         species::MURSAAT_OVERSEER => fight.by_health(main, &[75.0, 50.0, 25.0, 0.0], (0, duration)),
