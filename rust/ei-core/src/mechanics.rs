@@ -579,7 +579,6 @@ pub fn encounter_mechanics(
 ) -> Vec<MechanicRow> {
     use ei_data::mechanics::Kind;
     let (offset, duration) = (fight.offset, fight.duration);
-    let trigger_id = i32::from(kept.trigger_id);
     let defs = mechanics_of_log(kept);
     if defs.is_empty() {
         return Vec::new();
@@ -595,7 +594,6 @@ pub fn encounter_mechanics(
     };
     let buff_times = BuffLookup::new(buffs);
     let has_buff = |address: u64, buff: i64, time: i64| buff_times.has(address, buff, time, time);
-    let health = |address: u64, time: i64| health_percent(kept, address, time + offset);
     let squad = SquadBuffs {
         players,
         spans: &spans,
@@ -608,7 +606,7 @@ pub fn encounter_mechanics(
         spans: &spans,
         active: &active,
         fight,
-        trigger_id,
+        trigger_id: i32::from(kept.trigger_id),
         table,
     };
     let achievements = achievement_events(&input, &defs);
@@ -623,7 +621,7 @@ pub fn encounter_mechanics(
         casts: &casts,
         species: &species,
         has_buff: &has_buff,
-        health: &health,
+        health: &|address, time| health_percent(kept, address, time + offset),
     };
     defs.iter()
         .map(|m| match m.kind {
@@ -648,6 +646,7 @@ pub fn encounter_mechanics(
             Kind::PlayerSrcHit
             | Kind::PlayerSrcAllHit
             | Kind::PlayerCastStart
+            | Kind::PlayerCastEnd
             | Kind::PlayerSrcDamage
             | Kind::PlayerBreakbarDamage
             | Kind::PlayerSrcPlayerDstBuffApply
@@ -669,6 +668,7 @@ pub fn encounter_mechanics(
             | Kind::EnemyCastEnd
             | Kind::EnemySrcMissile
             | Kind::EnemySrcDamage
+            | Kind::EnemySrcHit
             | Kind::EnemySrcEffect
             | Kind::Spawn => MechanicRow {
                 name: m.name,
@@ -1137,6 +1137,7 @@ fn casts_and_effects(
         Kind::EnemyCastStart,
         Kind::EnemyCastEnd,
         Kind::PlayerCastStart,
+        Kind::PlayerCastEnd,
     ]) {
         all_casts(kept, players, enemy_names)
     } else {
@@ -1270,11 +1271,18 @@ fn player_source_events(
             })
             .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
             .collect()
-    } else if m.kind == ei_data::mechanics::Kind::PlayerCastStart {
+    } else if matches!(
+        m.kind,
+        ei_data::mechanics::Kind::PlayerCastStart | ei_data::mechanics::Kind::PlayerCastEnd
+    ) {
+        let end = m.kind == ei_data::mechanics::Kind::PlayerCastEnd;
         casts
             .iter()
             .filter(|c| m.ids.contains(&c.skill) && cast_filter(m.filter, c))
-            .filter_map(|c| Some((c.start - fight.offset, index_of(c.address)?)))
+            .filter_map(|c| {
+                let time = if end { c.start + c.duration } else { c.start };
+                Some((time - fight.offset, index_of(c.address)?))
+            })
             .collect()
     } else {
         kept.events
@@ -1336,7 +1344,7 @@ fn enemy_events(
         Kind::EnemyDstBuffRemoveSingle => enemy_stack_removals(kept, m, fight, lookup),
         Kind::EnemySrcEffect => enemy_effect_events(m, fight, lookup),
         Kind::EnemySrcMissile => enemy_missile_events(kept, m, fight, lookup),
-        Kind::EnemySrcDamage => enemy_damage_events(kept, m, fight, lookup),
+        Kind::EnemySrcDamage | Kind::EnemySrcHit => enemy_damage_events(kept, m, fight, lookup),
         Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
             enemy_buff_events(kept, m, fight, lookup)
         }
@@ -1484,6 +1492,12 @@ fn enemy_damage_events(
                 && e.src_agent != 0
                 && e.dst_agent != 0
                 && m.ids.contains(&i64::from(e.skill_id))
+                && (m.kind != ei_data::mechanics::Kind::EnemySrcHit
+                    || if e.is_buff == 0 {
+                        DIRECT_HIT_RESULTS.contains(&e.result)
+                    } else {
+                        BUFF_HIT_RESULTS.contains(&e.result)
+                    })
                 && species_ok(m.filter, lookup.species, |_| redirect(e.dst_agent))
                 && (m.filter != Filter::ToPlayer
                     || lookup

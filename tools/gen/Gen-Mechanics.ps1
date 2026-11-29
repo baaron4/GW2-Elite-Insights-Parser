@@ -19,6 +19,7 @@ $kinds = @{
     'EnemyCastStartMechanic' = 'EnemyCastStart'
     'EnemySrcMissileMechanic' = 'EnemySrcMissile'
     'EnemySrcHealthDamageMechanic' = 'EnemySrcDamage'
+    'EnemySrcHealthDamageHitMechanic' = 'EnemySrcHit'
     'EnemyCastEndMechanic' = 'EnemyCastEnd'
     'EnemyDstBuffApplyMechanic' = 'EnemyDstBuffApply'
     'AchievementEligibilityMechanic' = 'Achievement'
@@ -27,6 +28,7 @@ $kinds = @{
     'PlayerDstBuffRemoveMechanic' = 'PlayerDstBuffRemove'
     'PlayerSrcHealthDamageHitMechanic' = 'PlayerSrcHit'
     'PlayerCastStartMechanic' = 'PlayerCastStart'
+    'PlayerCastEndMechanic' = 'PlayerCastEnd'
     'PlayerSrcBuffApplyMechanic' = 'PlayerSrcBuffApply'
     'PlayerSrcBuffRemoveSingleFromMechanic' = 'PlayerSrcBuffRemoveSingleFrom'
     'PlayerSrcBuffRemoveFromMechanic' = 'PlayerSrcBuffRemoveFrom'
@@ -54,10 +56,12 @@ $allowed = @{
     'Spawn' = @('')
     'EnemySrcMissile' = @('', 'species', 'reflected', 'notreflected')
     'EnemySrcDamage' = @('species', 'toplayer')
+    'EnemySrcHit' = @('species', 'toplayer')
     'EnemyDstBuffRemove' = @('', 'species')
     'PlayerDstBuffRemove' = @('', 'species', 'nodead', 'nostab&removed', 'sacrificed')
     'PlayerSrcHit' = @('', 'species', 'minions')
     'PlayerCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
+    'PlayerCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
     'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
     'EnemyCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'EnemyCastEnd' = @('', 'dur', 'interrupted', 'notinterrupted')
@@ -133,6 +137,8 @@ L '    /// Any damage event with one of the skills on a player (`PlayerDstHealth
 L '    PlayerDstDamage,'
 L '    /// Damage of one of the skills by an enemy (`EnemySrcHealthDamageMechanic`).'
 L '    EnemySrcDamage,'
+L '    /// Hit of one of the skills by an enemy (`EnemySrcHealthDamageHitMechanic`).'
+L '    EnemySrcHit,'
 L '    /// A missile of one of the skills an enemy created (`EnemySrcMissileMechanic`).'
 L '    EnemySrcMissile,'
 L '    /// The start of an animated cast of one of the skills by an enemy (`EnemyCastStartMechanic`).'
@@ -161,6 +167,8 @@ L '    /// A hit of a player with one of the skills (`PlayerSrcHealthDamageHitMe
 L '    PlayerSrcHit,'
 L '    /// The start of an animated cast of one of the skills by a player (`PlayerCastStartMechanic`).'
 L '    PlayerCastStart,'
+L '    /// The end of an animated cast of one of the skills by a player (`PlayerCastEndMechanic`).'
+L '    PlayerCastEnd,'
 L '    /// One of the buffs a player applied (`PlayerSrcBuffApplyMechanic`).'
 L '    PlayerSrcBuffApply,'
 L '    /// An effect located at a player (`PlayerDstEffectMechanic`).'
@@ -386,7 +394,7 @@ foreach ($item in ($items | Sort-Object Trigger)) {
     # the hits of all skills only count direct damage, which only that check says
     if (($kind -eq 'PlayerSrcAllHit') -ne ($code -match '&direct')) { continue }
     # negative ids are gadget interactions and emotes, no animated casts
-    if ($kind -eq 'PlayerCastStart' -and $r.Ids -match '-') { continue }
+    if ($kind -in @('PlayerCastStart', 'PlayerCastEnd') -and $r.Ids -match '-') { continue }
     $name = $item.Name.Replace('\', '\\').Replace('"', '\"')
     $ids = $r.Ids
     $guids = ''
