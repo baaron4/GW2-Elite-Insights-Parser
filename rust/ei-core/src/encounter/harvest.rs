@@ -290,3 +290,40 @@ fn complete_dragons(dragons: &mut Vec<Target>) {
         index += 1;
     }
 }
+
+/// `HarvestTemple.IdentifyGreens`: the name of the agent C# creates for a green effect, from the
+/// direction of the effect seen from the middle of the arena.
+#[must_use]
+pub fn harvest_green(guid: [u8; 16], position: Option<[f32; 3]>) -> Option<&'static str> {
+    const CENTER: [f32; 2] = [600.0, -20_400.0];
+    const THRESHOLD: f32 = 0.01;
+    const GREENS: [(f32, &str); 12] = [
+        (0.0, "Jormag Green E"),
+        (std::f32::consts::PI, "Jormag Green W"),
+        (-1.279_339_5, "Jormag Green SE"),
+        (0.399_781_1, "Primordus Green NE"),
+        (2.731_465_3, "Primordus Green NW"),
+        (1.314_088, "Primordus Green N"),
+        (0.631_690_6, "Zhaitan Green NE"),
+        (2.485_897, "Zhaitan Green NW"),
+        (-1.554_131_1, "Zhaitan Green S"),
+        (0.37, "Soo-Won Green NE"),
+        (-0.572_966_1, "Soo-Won Green SE"),
+        (-1.449_177_3, "Soo-Won Green S"),
+    ];
+    if ![
+        guid::HARVEST_TEMPLE_GREEN,
+        guid::HARVEST_TEMPLE_SUCCESS_GREEN,
+        guid::HARVEST_TEMPLE_FAILED_GREEN,
+    ]
+    .contains(&guid)
+    {
+        return None;
+    }
+    let [x, y, _] = position?;
+    let angle = (y - CENTER[1]).atan2(x - CENTER[0]);
+    GREENS
+        .iter()
+        .find(|(a, _)| (angle - a).abs() < THRESHOLD)
+        .map(|g| g.1)
+}

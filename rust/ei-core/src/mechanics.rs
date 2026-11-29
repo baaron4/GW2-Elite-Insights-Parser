@@ -797,6 +797,8 @@ pub(crate) struct Effect {
     src: u64,
     dst: Option<u64>,
     pub(crate) guid: [u8; 16],
+    /// Where the effect is, if it is not around an agent.
+    pub(crate) position: Option<[f32; 3]>,
 }
 
 /// The effects of the log (`EffectEvent`s): the records that start an effect, with the GUID the
@@ -823,11 +825,28 @@ pub(crate) fn effect_records(kept: &Kept) -> Vec<Effect> {
             if platform || e.skill_id == 0 {
                 return None;
             }
+            let position = match e.state_change {
+                sc::EFFECT_45 | sc::EFFECT_51 if e.dst_agent == 0 => Some([
+                    f32::from_bits(e.value.cast_unsigned()),
+                    f32::from_bits(e.buff_dmg.cast_unsigned()),
+                    f32::from_bits(e.overstack_value),
+                ]),
+                sc::EFFECT_GROUND_CREATE => {
+                    let mut bytes = [0u8; 12];
+                    bytes[..8].copy_from_slice(&e.dst_agent.to_le_bytes());
+                    bytes[8..].copy_from_slice(&e.value.to_le_bytes());
+                    let short =
+                        |i: usize| f32::from(i16::from_le_bytes([bytes[2 * i], bytes[2 * i + 1]]));
+                    Some([short(0) * 10.0, short(1) * 10.0, short(2) * 10.0])
+                }
+                _ => None,
+            };
             Some(Effect {
                 time: e.time,
                 src: redirect(e.src_agent),
                 dst,
                 guid: *guids.get(&e.skill_id)?,
+                position,
             })
         })
         .collect()
@@ -1611,15 +1630,20 @@ fn enemy_effect_events(
         .iter()
         .filter(|f| m.guids.contains(&f.guid))
         .filter_map(|f| {
-            let name = lookup.names.get(&f.src).cloned().or_else(|| {
-                // agents without a name stand for the environment
-                let unnamed = lookup
-                    .table
-                    .iter()
-                    .find(|a| a.address() == f.src)
-                    .is_none_or(|a| a.name().starts_with('\0') || a.name().is_empty());
-                unnamed.then(|| ENVIRONMENT.to_owned())
-            })?;
+            // the greens of the Harvest Temple belong to agents C# creates for them
+            let green = crate::encounter::harvest_green(f.guid, f.position);
+            let name = green
+                .map(str::to_owned)
+                .or_else(|| lookup.names.get(&f.src).cloned())
+                .or_else(|| {
+                    // agents without a name stand for the environment
+                    let unnamed = lookup
+                        .table
+                        .iter()
+                        .find(|a| a.address() == f.src)
+                        .is_none_or(|a| a.name().starts_with('\0') || a.name().is_empty());
+                    unnamed.then(|| ENVIRONMENT.to_owned())
+                })?;
             Some((f.time - fight.offset, name))
         })
         .collect()
