@@ -19,6 +19,7 @@ const PHASE_TIME_LIMIT: i64 = 1000;
 const SERVER_DELAY: i64 = 10;
 
 mod balrior;
+mod kaineng;
 
 /// A sub phase of the fight.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2166,6 +2167,7 @@ pub fn encounter_phases(
         species::DECIMA => fight.decima(main),
         species::DECIMA_CM => fight.decima_cm(main),
         species::GREER => fight.greer(main),
+        species::MINISTER_LI | species::MINISTER_LI_CM => fight.minister_li(main, &extras.players),
         species::MURSAAT_OVERSEER => fight.by_health(main, &[75.0, 50.0, 25.0, 0.0], (0, duration)),
         16_169 | 16_202 | 16_178 | 16_198 | 16_177 | 16_199 | 19_676 | 19_645 | 16_174 | 16_176 => {
             fight.golem(main)
