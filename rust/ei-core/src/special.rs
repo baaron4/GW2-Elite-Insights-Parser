@@ -107,13 +107,70 @@ pub fn find_minions(kept: &mut Kept, players: &[u64], swarms: &[u64]) {
 
 /// Applies the rewrites of the encounter to the kept records; `players` are the addresses of the
 /// squad players.
-pub fn process(kept: &mut Kept, players: &[u64]) {
+pub fn process(kept: &mut Kept, players: &[u64], table: evtc_ingest::AgentTable<'_>) {
     match kept.trigger_id {
         SAMAROG => fanatical_resilience(kept),
         SLOTHASOR => redirect_incoming_damage(kept, MAGIC_TRANSFORMATION, players),
         MATTHIAS => redirect_incoming_damage(kept, MATTHIAS_SACRIFICE, players),
         CONJURED_AMALGAMATE => conjured_sword(kept),
+        GUARDIANS_GLADE => kela_ambush_kills(kept, players, table),
         _ => {}
+    }
+}
+
+/// Trigger id of Kela and the species of what she eats.
+const GUARDIANS_GLADE: u16 = 27_124;
+const KELA: i64 = 27_124;
+const DOWNED_CROCODILIAN: i64 = 27_658;
+const CURSED_ARTIFACT: i64 = 27_663;
+/// `ArcDPSGenericKill`.
+const GENERIC_KILL: u32 = 23_288;
+
+/// `GuardiansGlade.OverrideGenericKillAmbushKillingBlows`: a killing blow without a source on a
+/// downed crocodilian, or on the artifact or a player that is a foe, comes from the Kela that is
+/// around at the same time.
+fn kela_ambush_kills(kept: &mut Kept, players: &[u64], table: evtc_ingest::AgentTable<'_>) {
+    let species = crate::encounter::species_by_address(table);
+    let spans = crate::encounter::spans(kept);
+    let mut kelas: Vec<u64> = species
+        .iter()
+        .filter(|(_, s)| **s == KELA)
+        .map(|(a, _)| *a)
+        .filter(|a| spans.contains_key(a))
+        .collect();
+    kelas.sort_unstable();
+    let redirect = |kept: &Kept, a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut rewrites: Vec<(usize, u64)> = Vec::new();
+    for (i, e) in kept.events.iter().enumerate() {
+        if e.state_change != sc::COMBAT
+            || e.skill_id != GENERIC_KILL
+            || e.is_buff != 0
+            || e.src_instid != 0
+            || e.dst_agent == 0
+        {
+            continue;
+        }
+        let dst = redirect(kept, e.dst_agent);
+        let croc = species.get(&dst) == Some(&DOWNED_CROCODILIAN);
+        let eatable =
+            (species.get(&dst) == Some(&CURSED_ARTIFACT) || players.contains(&dst)) && e.iff == 1;
+        if !(croc || eatable) {
+            continue;
+        }
+        let Some(&(first, last)) = spans.get(&dst) else {
+            continue;
+        };
+        let kela = kelas.iter().copied().find(|k| {
+            spans
+                .get(k)
+                .is_some_and(|&(kf, kl)| !(last < kf || kl < first))
+        });
+        if let Some(kela) = kela {
+            rewrites.push((i, kela));
+        }
+    }
+    for (i, kela) in rewrites {
+        kept.events[i].src_agent = kela;
     }
 }
 

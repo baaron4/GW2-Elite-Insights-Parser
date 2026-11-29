@@ -324,7 +324,7 @@ pub fn analyze_damage(
     crate::encounter::resolve_orphans(&mut kept);
     let players = find_players(evtc.agents(), &kept, &api.specs, false);
     let player_addresses: Vec<u64> = players.iter().map(|p| p.address).collect();
-    crate::special::process(&mut kept, &player_addresses);
+    crate::special::process(&mut kept, &player_addresses, evtc.agents());
     // the insect swarms of the bandit trio and of Matthias
     let swarms: Vec<u64> = if matches!(header.trigger_id(), 16_088 | 16_115) {
         evtc.agents()

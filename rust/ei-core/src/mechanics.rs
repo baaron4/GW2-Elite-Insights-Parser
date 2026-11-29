@@ -539,6 +539,9 @@ const DOWNED: u8 = 9;
 /// `ParserHelper.ServerDelayConstant`.
 const SERVER_DELAY: i64 = 10;
 
+/// The window of `IsFirstBee`.
+const BEE_WINDOW: i64 = 2_800;
+
 /// `DamageResult.BreakbarDamage`.
 const BREAKBAR_DAMAGE: u8 = 10;
 /// Buff id of stability.
@@ -595,10 +598,11 @@ pub fn encounter_mechanics(
     let buff_times = BuffLookup::new(buffs);
     let has_buff = |address: u64, buff: i64, time: i64| buff_times.has(address, buff, time, time);
     let health = |address: u64, time: i64| health_percent(kept, address, time + offset);
-    let any_has = |buff: i64, from: i64, to: i64| {
-        players
-            .iter()
-            .any(|p| buff_times.has(p.address, buff, from, to))
+    let squad = SquadBuffs {
+        players,
+        spans: &spans,
+        buffs: &buff_times,
+        offset,
     };
     let achievements = achievement_events(kept, players, &spans, &active, fight, trigger_id, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
@@ -621,15 +625,7 @@ pub fn encounter_mechanics(
             | Kind::PlayerDstDamage
             | Kind::PlayerDstBuffRemove => MechanicRow {
                 name: m.name,
-                events: player_events(
-                    kept,
-                    m,
-                    offset,
-                    duration,
-                    &species,
-                    &index_of,
-                    &mut |i, buff, from, to| buff_times.has(players[i].address, buff, from, to),
-                ),
+                events: player_events(kept, m, offset, duration, &species, &index_of, &squad),
                 enemies: Vec::new(),
             },
             Kind::PlayerDstEffect | Kind::PlayerSrcEffect => MechanicRow {
@@ -650,7 +646,7 @@ pub fn encounter_mechanics(
             | Kind::PlayerSrcPlayerDstBuffApply
             | Kind::PlayerSrcBuffApply => MechanicRow {
                 name: m.name,
-                events: player_source_events(kept, m, fight, &casts, &species, &index_of, &any_has),
+                events: player_source_events(kept, m, fight, &casts, &species, &index_of, &squad),
                 enemies: Vec::new(),
             },
             Kind::Achievement => MechanicRow {
@@ -665,6 +661,7 @@ pub fn encounter_mechanics(
             | Kind::EnemyCastStart
             | Kind::EnemyCastEnd
             | Kind::EnemySrcMissile
+            | Kind::EnemySrcDamage
             | Kind::EnemySrcEffect
             | Kind::Spawn => MechanicRow {
                 name: m.name,
@@ -1171,6 +1168,60 @@ fn species_ok(
     species.get(&agent(side)).is_some_and(|s| ids.contains(s))
 }
 
+/// The events of the mechanics on the buffs a player applied (to anyone, or to players only): the
+/// player that gets the credit (its master for a minion) and, for players as targets, the one that
+/// got the buff.
+fn player_applied_events(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    fight: Fight,
+    species: &HashMap<u64, i64>,
+    index_of: &dyn Fn(u64) -> Option<usize>,
+    picked: &dyn Fn(u64, i64) -> bool,
+) -> Vec<(i64, usize)> {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    kept.events
+        .iter()
+        .filter(|e| {
+            e.src_agent != 0
+                && e.dst_agent != 0
+                && m.ids.contains(&i64::from(e.skill_id))
+                && matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
+                && species_ok(m.filter, species, |side| {
+                    redirect(if side == Side::To {
+                        e.dst_agent
+                    } else {
+                        e.src_agent
+                    })
+                })
+        })
+        .filter(|e| {
+            m.kind != ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
+                || index_of(e.dst_agent).is_some()
+        })
+        .filter(|e| picked(e.dst_agent, e.time - fight.offset))
+        .filter(|e| first_application_ok(kept, m.filter, e))
+        .flat_map(|e| {
+            let mut events = Vec::new();
+            if let Some(src) = index_of(
+                *kept
+                    .minions
+                    .get(&redirect(e.src_agent))
+                    .unwrap_or(&e.src_agent),
+            ) {
+                events.push((e.time - fight.offset, src));
+                // the application belongs to the player that gets it, too
+                if m.kind == ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
+                    && let Some(dst) = index_of(e.dst_agent)
+                {
+                    events.push((e.time - fight.offset, dst));
+                }
+            }
+            events
+        })
+        .collect()
+}
+
 /// The events of the mechanics that look at what players do: hits and the start of casts.
 fn player_source_events(
     kept: &Kept,
@@ -1179,56 +1230,18 @@ fn player_source_events(
     casts: &[EnemyCast],
     species: &HashMap<u64, i64>,
     index_of: &dyn Fn(u64) -> Option<usize>,
-    any_has: &dyn Fn(i64, i64, i64) -> bool,
+    squad: &SquadBuffs<'_>,
 ) -> Vec<(i64, usize)> {
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let any_has = |buff: i64, from: i64, to: i64| squad.any_has(buff, from, to);
     let picked =
-        |target: u64, time: i64| picked_ok(m.filter, species, redirect(target), time, any_has);
+        |target: u64, time: i64| picked_ok(m.filter, species, redirect(target), time, &any_has);
     let mut events: Vec<(i64, usize)> = if matches!(
         m.kind,
         ei_data::mechanics::Kind::PlayerSrcBuffApply
             | ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
     ) {
-        kept.events
-            .iter()
-            .filter(|e| {
-                e.src_agent != 0
-                    && e.dst_agent != 0
-                    && m.ids.contains(&i64::from(e.skill_id))
-                    && matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
-                    && species_ok(m.filter, species, |side| {
-                        redirect(if side == Side::To {
-                            e.dst_agent
-                        } else {
-                            e.src_agent
-                        })
-                    })
-            })
-            .filter(|e| {
-                m.kind != ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
-                    || index_of(e.dst_agent).is_some()
-            })
-            .filter(|e| picked(e.dst_agent, e.time - fight.offset))
-            .filter(|e| first_application_ok(kept, m.filter, e))
-            .flat_map(|e| {
-                let mut events = Vec::new();
-                if let Some(src) = index_of(
-                    *kept
-                        .minions
-                        .get(&redirect(e.src_agent))
-                        .unwrap_or(&e.src_agent),
-                ) {
-                    events.push((e.time - fight.offset, src));
-                    // the application belongs to the player that gets it, too
-                    if m.kind == ei_data::mechanics::Kind::PlayerSrcPlayerDstBuffApply
-                        && let Some(dst) = index_of(e.dst_agent)
-                    {
-                        events.push((e.time - fight.offset, dst));
-                    }
-                }
-                events
-            })
-            .collect()
+        player_applied_events(kept, m, fight, species, index_of, &picked)
     } else if m.kind == ei_data::mechanics::Kind::PlayerBreakbarDamage {
         // the breakbar damage of the player themself
         kept.events
@@ -1277,7 +1290,17 @@ fn player_source_events(
                         })
                     })
             })
-            .filter_map(|e| Some((e.time - fight.offset, index_of(e.src_agent)?)))
+            .filter_map(|e| {
+                let src = if m.filter == ei_data::mechanics::Filter::WithMinions {
+                    *kept
+                        .minions
+                        .get(&redirect(e.src_agent))
+                        .unwrap_or(&e.src_agent)
+                } else {
+                    e.src_agent
+                };
+                Some((e.time - fight.offset, index_of(src)?))
+            })
             .collect()
     };
     events.retain(|(time, _)| (0..=fight.duration).contains(time));
@@ -1306,6 +1329,7 @@ fn enemy_events(
         Kind::EnemyDstBuffRemoveSingle => enemy_stack_removals(kept, m, fight, lookup),
         Kind::EnemySrcEffect => enemy_effect_events(m, fight, lookup),
         Kind::EnemySrcMissile => enemy_missile_events(kept, m, fight, lookup),
+        Kind::EnemySrcDamage => enemy_damage_events(kept, m, fight, lookup),
         Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
             enemy_buff_events(kept, m, fight, lookup)
         }
@@ -1420,6 +1444,49 @@ fn enemy_missile_events(
         .filter_map(|(_, c)| {
             let name = lookup.names.get(&redirect(c.src_agent))?;
             Some((c.time - fight.offset, name.clone()))
+        })
+        .collect()
+}
+
+/// Whether the agent died within `SERVER_DELAY` of the time (`GetDeadEvents(..).Any(x => IsAtTime(x))`).
+fn died_at(kept: &Kept, address: u64, time: i64) -> bool {
+    kept.events.iter().any(|d| {
+        d.state_change == sc::CHANGE_DEAD
+            && *kept
+                .agent_redirection
+                .get(&d.src_agent)
+                .unwrap_or(&d.src_agent)
+                == address
+            && (d.time - time).abs() < SERVER_DELAY
+    })
+}
+
+/// Damage records of an enemy (`EnemySrcHealthDamageMechanic`): the time and the name of the enemy.
+fn enemy_damage_events(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    fight: Fight,
+    lookup: &Lookup<'_>,
+) -> Vec<(i64, String)> {
+    use ei_data::mechanics::Filter;
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    kept.events
+        .iter()
+        .filter(|e| {
+            e.state_change == sc::COMBAT
+                && e.src_agent != 0
+                && e.dst_agent != 0
+                && m.ids.contains(&i64::from(e.skill_id))
+                && species_ok(m.filter, lookup.species, |_| redirect(e.dst_agent))
+                && (m.filter != Filter::ToPlayer
+                    || lookup
+                        .players
+                        .iter()
+                        .any(|p| p.address == redirect(e.dst_agent)))
+        })
+        .filter_map(|e| {
+            let name = lookup.names.get(&redirect(e.src_agent))?;
+            Some((e.time - fight.offset, name.clone()))
         })
         .collect()
 }
@@ -1957,7 +2024,7 @@ fn player_events(
     duration: i64,
     species: &HashMap<u64, i64>,
     index_of: &dyn Fn(u64) -> Option<usize>,
-    has_buff: &mut dyn FnMut(usize, i64, i64, i64) -> bool,
+    squad: &SquadBuffs<'_>,
 ) -> Vec<(i64, usize)> {
     use ei_data::mechanics::{Filter, Kind};
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
@@ -1993,7 +2060,14 @@ fn player_events(
                     e.buff_dmg > 0
                 }
             }
-            Filter::AppliedDuration(n) => i64::from(e.value) == n,
+            Filter::AppliedDuration(n) | Filter::NoStabilityApplied(n) => i64::from(e.value) == n,
+            Filter::NoStabilityRemoved => e.value > 0,
+            Filter::RemovedAlive { min } => {
+                i64::from(e.value) > min && !died_at(kept, redirect(affected(e)), e.time)
+            }
+            Filter::RemovedShortOrDead { min } => {
+                i64::from(e.value) <= min || died_at(kept, redirect(affected(e)), e.time)
+            }
             Filter::NoDeathNear { window } => {
                 let player = redirect(affected(e));
                 !kept.events.iter().any(|d| {
@@ -2019,27 +2093,7 @@ fn player_events(
             })
         })
         .filter_map(|e| Some((e, index_of(affected(e))?)))
-        .filter(|(e, i)| {
-            let time = e.time - offset;
-            let mut stable = || has_buff(*i, STABILITY, time - SERVER_DELAY, time - SERVER_DELAY);
-            if m.filter == Filter::NoStability && stable() {
-                return false;
-            }
-            if m.stability.is_some_and(|want| stable() != want) {
-                return false;
-            }
-            if let Filter::TargetBuff {
-                buff,
-                present,
-                delay,
-                window,
-            } = m.filter
-            {
-                let at = time - delay;
-                return has_buff(*i, buff, at - window, at + window) == present;
-            }
-            true
-        })
+        .filter(|(e, i)| buff_checks_ok(m, e.time - offset, *i, squad))
         .map(|(e, i)| {
             let time = e.time - offset;
             // events before the fight count at its start
@@ -2054,6 +2108,82 @@ fn player_events(
         })
         .filter(|(time, _)| (0..=duration).contains(time))
         .collect()
+}
+
+/// The checks of a mechanic that look at the buffs of the squad around an event of the player
+/// with the index `i` (stability, the first biting swarm, a buff of the player).
+fn buff_checks_ok(
+    m: &ei_data::mechanics::Mechanic,
+    time: i64,
+    i: usize,
+    squad: &SquadBuffs<'_>,
+) -> bool {
+    use ei_data::mechanics::Filter;
+    let stable = || squad.has(i, STABILITY, time - SERVER_DELAY, time - SERVER_DELAY);
+    if matches!(
+        m.filter,
+        Filter::NoStability | Filter::NoStabilityApplied(_) | Filter::NoStabilityRemoved
+    ) && stable()
+    {
+        return false;
+    }
+    if let Filter::FirstBee(want) = m.filter
+        && squad.others_have(i, time) == want
+    {
+        return false;
+    }
+    if m.stability.is_some_and(|want| stable() != want) {
+        return false;
+    }
+    if let Filter::TargetBuff {
+        buff,
+        present,
+        delay,
+        window,
+    } = m.filter
+    {
+        let at = time - delay;
+        return squad.has(i, buff, at - window, at + window) == present;
+    }
+    true
+}
+
+/// The buff queries about the players of the squad.
+struct SquadBuffs<'a> {
+    players: &'a [Player],
+    spans: &'a HashMap<u64, (i64, i64)>,
+    buffs: &'a BuffLookup<'a>,
+    offset: i64,
+}
+
+impl SquadBuffs<'_> {
+    /// Whether the player with the index has the buff in the window.
+    fn has(&self, index: usize, buff: i64, from: i64, to: i64) -> bool {
+        self.buffs.has(self.players[index].address, buff, from, to)
+    }
+
+    /// Whether any player has the buff in the window.
+    fn any_has(&self, buff: i64, from: i64, to: i64) -> bool {
+        self.players
+            .iter()
+            .any(|p| self.buffs.has(p.address, buff, from, to))
+    }
+
+    /// `IsFirstBee`: another player of the squad has the biting swarm in the 5.6 s before.
+    fn others_have(&self, index: usize, time: i64) -> bool {
+        self.players.iter().enumerate().any(|(j, p)| {
+            j != index
+                && self.spans.get(&p.address).is_some_and(|&(first, last)| {
+                    first <= time + self.offset && time + self.offset <= last
+                })
+                && self.buffs.has(
+                    p.address,
+                    ei_data::skill_ids::BITING_SWARM,
+                    time - 2 * BEE_WINDOW,
+                    time,
+                )
+        })
+    }
 }
 
 /// The enemies of the encounter that mechanics report: address of each agent and its name.

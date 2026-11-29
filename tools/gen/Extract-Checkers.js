@@ -70,7 +70,15 @@ function speciesIds(list) {
 }
 
 function classify(chain) {
+  // no stability plus a second checker
+  if (chain.length === 2 && chain[0][0] === 'UsingBuffChecker' && chain[0][1] === 'Stability, false' && chain[1][0] === 'UsingChecker') {
+    const inner = classify([chain[1]]);
+    if (inner && /^applied=/.test(inner)) return 'nostab&' + inner;
+    if (/^[(]\w+, *log[)] *=> *\w+[.]RemovedDuration > 0$/.test(chain[1][1])) return 'nostab&removed';
+    return null;
+  }
   // missile mechanics: the flags of the helper methods stand for a checker
+  if (chain.length === 1 && chain[0][0] === 'WithMinions') return 'minions';
   if (chain.length === 1 && chain[0][0] === 'UsingReflected') return 'reflected';
   if (chain.length === 1 && chain[0][0] === 'UsingNotReflected') return 'notreflected';
   const checkers = chain.filter(x => x[0] === 'UsingChecker' || x[0] === 'UsingBuffChecker');
@@ -95,6 +103,9 @@ function classify(chain) {
   if ((m = /^[(](\w+), *log[)] *=> *![A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => Math[.]Abs[(]x[.]Time - \1[.]Time[)] <= ([0-9]+)[)]$/.exec(a))) return "nodead:" + m[2];
   // the application is skipped when it is an initial one after the first event of the buff on the target
   if ((m = /GetBuffDataByIDByDst[(](\w+), *\w+[.]To[)][.]FirstOrDefault[(][)]/.exec(a)) && /[.]Time [+] ServerDelayConstant && \w+[.]Initial/.test(a) && skillIds.has(m[1])) return "firstonly:" + skillIds.get(m[1]) + ":10";
+  // Matthias: the sacrifice ended (long enough, the player alive) or failed
+  if ((m = /^[(](\w+), *log[)] *=> *\1[.]RemovedDuration > ([0-9]+) && ![A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => \1[.]IsAtTime[(]x[)][)]$/.exec(a))) return "sacrificed:ended:" + m[2];
+  if ((m = /^[(](\w+), *log[)] *=> *\1[.]RemovedDuration <= ([0-9]+) [|][|] [A-Za-z.]*log[.]CombatData[.]GetDeadEvents[(]\1[.]To[)][.]Any[(]x => \1[.]IsAtTime[(]x[)][)]$/.exec(a))) return "sacrificed:failed:" + m[2];
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";
@@ -181,8 +192,18 @@ for (const file of walk(root)) {
     }
     // only a checker, build ranges, the ignoring of the mechanic itself and sub mechanics that
     // split the events by stability may be added
-    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored|Reflected|NotReflected|Weight)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic'].includes(x[0]))) continue;
+    if (chain.some(x => !/^Using(Checker|BuffChecker|Ignored|Reflected|NotReflected|Weight)$/.test(x[0]) && !['WithBuilds', 'WithStabilitySubMechanic', 'WithSubMechanic', 'WithMinions'].includes(x[0]))) continue;
     for (const [name, a] of chain) {
+      if (name === 'WithSubMechanic') {
+        const bee = /new *[(] *"([^"]*)".*[)], *[(]time, actor, log[)] => (!?)IsFirstBee[(]time, actor[.]AgentItem, log[)]$/.exec(a);
+        const subName = bee && /new SubMechanic[(].*? new *[(] *"([^"]*)"/.exec(a);
+        if (bee && subName) {
+          const subKey = [path.basename(file, '.cs'), 'SubMechanic', subName[1]].join('\t');
+          if (!seen.has(subKey)) seen.set(subKey, new Set());
+          seen.get(subKey).add('sub:' + short[1] + ':' + (bee[2] ? 'notfirstbee' : 'firstbee'));
+        }
+        continue;
+      }
       if (name !== 'WithStabilitySubMechanic') continue;
       const sub = /^new SubMechanic[(].*? new *[(] *"([^"]*)".*, *(true|false)$/.exec(a);
       if (!sub) continue;

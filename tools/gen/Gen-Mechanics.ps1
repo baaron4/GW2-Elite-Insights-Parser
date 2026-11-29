@@ -18,6 +18,7 @@ $kinds = @{
     'PlayerDstHealthDamageMechanic' = 'PlayerDstDamage'
     'EnemyCastStartMechanic' = 'EnemyCastStart'
     'EnemySrcMissileMechanic' = 'EnemySrcMissile'
+    'EnemySrcHealthDamageMechanic' = 'EnemySrcDamage'
     'EnemyCastEndMechanic' = 'EnemyCastEnd'
     'EnemyDstBuffApplyMechanic' = 'EnemyDstBuffApply'
     'AchievementEligibilityMechanic' = 'Achievement'
@@ -44,7 +45,7 @@ $effectKinds = @('PlayerDstEffect', 'PlayerSrcEffect', 'EnemySrcEffect')
 # the filters each kind can evaluate ('dur' stands for the duration comparisons)
 $allowed = @{
     'PlayerDstHit' = @('', 'nostab', 'damage', 'species', 'buff')
-    'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp')
+    'PlayerDstBuffApply' = @('', 'applied', 'species', 'clamp', 'nostab&applied', 'firstbee', 'notfirstbee')
     'PlayerSrcBuffApply' = @('', 'species', 'pickedecho', 'firstonly')
     'PlayerSrcBuffRemoveSingleFrom' = @('', 'alive')
     'PlayerSrcBuffRemoveFrom' = @('', 'toplayer', 'species')
@@ -52,9 +53,10 @@ $allowed = @{
     'PlayerSrcAllHit' = @('species')
     'Spawn' = @('')
     'EnemySrcMissile' = @('', 'species', 'reflected', 'notreflected')
+    'EnemySrcDamage' = @('species', 'toplayer')
     'EnemyDstBuffRemove' = @('', 'species')
-    'PlayerDstBuffRemove' = @('', 'species', 'nodead')
-    'PlayerSrcHit' = @('', 'species')
+    'PlayerDstBuffRemove' = @('', 'species', 'nodead', 'nostab&removed', 'sacrificed')
+    'PlayerSrcHit' = @('', 'species', 'minions')
     'PlayerCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
     'PlayerDstDamage' = @('killed', 'downed', 'downedorkilled', 'species')
     'EnemyCastStart' = @('', 'dur', 'interrupted', 'notinterrupted')
@@ -96,6 +98,13 @@ function Get-FilterExpr([string]$code) {
         '^pickedecho:(\d+),(\d+),(\d+)$' { return "Filter::SpeciesPlayerBuff { species: $($Matches[1]), buff: $($Matches[2]), window: $($Matches[3]) }" }
         '^nodead:(\d+)$' { return "Filter::NoDeathNear { window: $($Matches[1]) }" }
         '^firstonly:(\d+):(\d+)$' { return "Filter::FirstApplication { buff: $($Matches[1]), delay: $($Matches[2]) }" }
+        '^nostab&applied=(\d+)$' { return "Filter::NoStabilityApplied($($Matches[1]))" }
+        '^nostab&removed$' { return 'Filter::NoStabilityRemoved' }
+        '^sacrificed:ended:(\d+)$' { return "Filter::RemovedAlive { min: $($Matches[1]) }" }
+        '^sacrificed:failed:(\d+)$' { return "Filter::RemovedShortOrDead { min: $($Matches[1]) }" }
+        '^firstbee$' { return 'Filter::FirstBee(true)' }
+        '^notfirstbee$' { return 'Filter::FirstBee(false)' }
+        '^minions$' { return 'Filter::WithMinions' }
         '^byplayer$' { return 'Filter::ByPlayer' }
         '^toplayer$' { return 'Filter::ToPlayer' }
         '^interrupted$' { return 'Filter::Interrupted' }
@@ -122,6 +131,8 @@ L '    /// One of the buffs applied to a player (`PlayerDstBuffApplyMechanic`).'
 L '    PlayerDstBuffApply,'
 L '    /// Any damage event with one of the skills on a player (`PlayerDstHealthDamageMechanic`).'
 L '    PlayerDstDamage,'
+L '    /// Damage of one of the skills by an enemy (`EnemySrcHealthDamageMechanic`).'
+L '    EnemySrcDamage,'
 L '    /// A missile of one of the skills an enemy created (`EnemySrcMissileMechanic`).'
 L '    EnemySrcMissile,'
 L '    /// The start of an animated cast of one of the skills by an enemy (`EnemyCastStartMechanic`).'
@@ -263,6 +274,24 @@ L '        buff: i64,'
 L '        /// Tolerance in ms.'
 L '        delay: i64,'
 L '    },'
+L '    /// The player has no stability 10 ms before and the buff is applied for exactly this long.'
+L '    NoStabilityApplied(i64),'
+L '    /// The player has no stability 10 ms before and the removal took some duration.'
+L '    NoStabilityRemoved,'
+L '    /// The buff removal took more than `min` ms and the player did not die at the time (Matthias).'
+L '    RemovedAlive {'
+L '        /// Longest removed duration that still counts as failed, in ms.'
+L '        min: i64,'
+L '    },'
+L '    /// The buff removal took up to `min` ms or the player died at the time (Matthias).'
+L '    RemovedShortOrDead {'
+L '        /// Longest removed duration that counts as failed, in ms.'
+L '        min: i64,'
+L '    },'
+L '    /// Whether no other player had the biting swarm shortly before (`true`: the first application).'
+L '    FirstBee(bool),'
+L '    /// A hit by a minion of a player counts for the player.'
+L '    WithMinions,'
 L '    /// The target has none of the buffs `delay` ms before the event (`!To.HasBuff` for each).'
 L '    TargetNoBuffs {'
 L '        /// Buff ids.'
@@ -316,7 +345,7 @@ foreach ($r in $rows) {
         [void]$items.Add([pscustomobject]@{ Row = $r; Name = $r.Short; Stab = 'none'; Trigger = [int]$r.Trigger })
     } elseif ($r.Type -eq 'SubMechanic') {
         $info = $filterOf["$($r.Logic)|SubMechanic|$($r.Short)"]
-        if ($info -notmatch '^sub:(.*):(stab|nostab)$') { continue }
+        if ($info -notmatch '^sub:(.*):(stab|nostab|firstbee|notfirstbee)$') { continue }
         $parent = $rows | Where-Object { $_.Trigger -eq $r.Trigger -and $_.Logic -eq $r.Logic -and $_.Short -eq $Matches[1] -and $kinds.ContainsKey($_.Type) } | Select-Object -First 1
         if ($parent) {
             [void]$items.Add([pscustomobject]@{ Row = $parent; Name = $r.Short; Stab = $Matches[2]; Trigger = [int]$r.Trigger })
@@ -326,24 +355,31 @@ foreach ($r in $rows) {
 foreach ($item in ($items | Sort-Object Trigger)) {
     $r = $item.Row
     $stab = $item.Stab
+    $subCode = ''
+    if ($stab -eq 'firstbee' -or $stab -eq 'notfirstbee') { $subCode = $stab; $stab = 'sub' }
     $kind = $kinds[$r.Type]
     $isEffect = $effectKinds -contains $kind
     # an effect mechanic's only condition is that the log has effect data
     $enables = if ($isEffect -or $kind -eq 'EnemySrcMissile') { '1' } else { '0' }
-    if ($r.Enables -ne $enables -or $r.Minions -ne '0') { continue }
+    if ($r.Enables -ne $enables) { continue }
+    # the minions of a player count for a hit by the player
+    if ($r.Minions -ne '0' -and $kind -ne 'PlayerSrcHit') { continue }
     # a mechanic that is ignored only shows through its sub mechanics
     if ($stab -eq 'none' -and $r.Ignored -ne '0') { continue }
     $code = ''
     if ($r.Checkers -ne '0') {
-        if ($r.Checkers -ne '1') { continue }
+        if ($r.Checkers -ne '1' -and $r.Checkers -ne '2') { continue }
         $code = $filterOf["$($r.Logic)|$($r.Type)|$($r.Short)"]
         if (-not $code) { continue }
+        if ($r.Checkers -eq '2' -and $code -notmatch '^nostab&') { continue }
     }
+    if ($subCode) { if ($code) { continue } else { $code = $subCode } }
+    if ($r.Minions -ne '0') { if ($code) { continue } else { $code = 'minions' } }
     # the time clamper `Math.Max(encounterPhase.Start, time)` of the buff applications to players
     if ($r.Clamper -ne '0') {
         if ($code -eq '' -and $kind -eq 'PlayerDstBuffApply') { $code = 'clamp' } else { continue }
     }
-    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
+    $base = if ($code -match '^dur') { 'dur' } elseif ($code -match '^applied=') { 'applied' } elseif ($code -match '^species:') { 'species' } elseif ($code -match '^speciesbuff:') { 'speciesbuff' } elseif ($code -match '^buff:') { 'buff' } elseif ($code -match '^nobuffs:') { 'nobuffs' } elseif ($code -match '^hp:') { 'hp' } elseif ($code -match '^pickedecho:') { 'pickedecho' } elseif ($code -match '^nostab&applied=') { 'nostab&applied' } elseif ($code -match '^sacrificed:') { 'sacrificed' } elseif ($code -match '^nodead:') { 'nodead' } elseif ($code -match '^firstonly:') { 'firstonly' } else { $code }
     # the stable species with negative ids (gadgets) are not known here, only the permanent embodiments and the pushable void amalgamate (-23)
     if ($code -match '^species:' -and (((($code -split '=')[1] -replace '&direct', '') -split ',') | Where-Object { [int]$_ -lt 0 -and [int]$_ -ne -23 -and [int]$_ -ne -62 -and [int]$_ -ne -63 -and [int]$_ -ne -93 -and ([int]$_ -gt -53 -or [int]$_ -lt -58) })) { continue }
     if ($allowed[$kind] -notcontains $base) { continue }

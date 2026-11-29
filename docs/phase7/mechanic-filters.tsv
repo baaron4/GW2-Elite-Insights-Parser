@@ -87,6 +87,9 @@ GuardiansGlade	AchievementEligibilityMechanic	Achiv.Sand.L	lost
 GuardiansGlade	EnemySrcHealthDamageMechanic	Ate Artifact	species:to=27663
 GuardiansGlade	EnemySrcHealthDamageMechanic	Ate Croc	species:to=27658
 GuardiansGlade	EnemySrcHealthDamageMechanic	Ate Player	toplayer
+GuardiansGlade	PlayerDstHealthDamageMechanic	Player Eaten	species:by=27124
+GuardiansGlade	SubMechanic	Bee.Cntmntd	sub:Bee:notfirstbee
+GuardiansGlade	SubMechanic	Bee.First	sub:Bee:firstbee
 GuardiansGlade	SubMechanic	ClawSlam.CC	sub:ClawSlam.H:nostab
 GuardiansGlade	SubMechanic	CrocTackle.CC	sub:CrocTackle.H:nostab
 GuardiansGlade	SubMechanic	LightStk.CC	sub:LightStk.H:nostab
@@ -118,6 +121,11 @@ KeepConstruct	PlayerDstHealthDamageHitMechanic	GW.Orb	buff:35109,has,0,0
 KeepConstruct	PlayerSrcAllHealthDamageHitsMechanic	Core Hit	species:to=16261&direct
 Matthias	EnemyDstBuffApplyMechanic	Bubble	nobuffs:34518,34376:100
 Matthias	EnemySrcMissileMechanic	N.Refl.Shards	notreflected
+Matthias	PlayerDstBuffApplyMechanic	Icy KD	nostab&applied=10000
+Matthias	PlayerDstBuffRemoveMechanic	CC.End	sacrificed:ended:25
+Matthias	PlayerDstBuffRemoveMechanic	CC.Fail	sacrificed:failed:25
+Matthias	PlayerDstBuffRemoveMechanic	KD	nostab&removed
+Matthias	PlayerSrcHealthDamageHitMechanic	Refl.Jump Shards	minions
 MursaatOverseer	PlayerDstBuffApplyMechanic	Protect	applied=1000
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.K	kept
 NexusOfEternity	AchievementEligibilityMechanic	TrueVisionary.Achiv.L	lost
