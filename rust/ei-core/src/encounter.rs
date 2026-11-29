@@ -830,6 +830,11 @@ fn shackled_prisoner(c: &Ctx<'_>) -> Option<Agent> {
 /// `Deimos.GetLogOffset`: the loss of his spawn protection, or the shackled prisoner's first health
 /// update if the pre event ran before.
 fn deimos_offset(c: &Ctx<'_>) -> Result<i64, MissingKeyActors> {
+    deimos_start(c).map(|(start, _)| start)
+}
+
+/// The start of the fight of Deimos and whether the pre event ran before it (`_hasPreEvent`).
+fn deimos_start(c: &Ctx<'_>) -> Result<(i64, bool), MissingKeyActors> {
     /// `PreEventConsiderationConstant`.
     const PRE_EVENT: i64 = 5000;
     let deimos = c.agent(species::target_id::DEIMOS)?;
@@ -838,9 +843,10 @@ fn deimos_offset(c: &Ctx<'_>) -> Result<i64, MissingKeyActors> {
             && i64::from(e.skill_id) == skill::SPAWN_PROTECTION
             && c.dst(e, &deimos)
     }) else {
-        return Ok(0);
+        return Ok((0, false));
     };
     let mut start = remove.time;
+    let mut pre_event = false;
     if start > PRE_EVENT
         && let Some(prisoner) = shackled_prisoner(c)
     {
@@ -854,9 +860,10 @@ fn deimos_offset(c: &Ctx<'_>) -> Result<i64, MissingKeyActors> {
             && health.dst_agent == 10_000
         {
             start = health.time;
+            pre_event = true;
         }
     }
-    Ok(start)
+    Ok((start, pre_event))
 }
 
 /// `BanditTrio.GetLogOffset`: the first appearance of Berg, Zane and Narella. The C# check for
@@ -2102,6 +2109,95 @@ pub fn xera_bloodstones(
         });
     }
     out
+}
+
+/// What the phases of Deimos need that is not in the targets.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DeimosFacts {
+    /// The pre event ran before the fight.
+    pub pre_event: bool,
+    /// The time Deimos' body gadget becomes targetable at 10% of the health (the end of the merge
+    /// of the second agent into Deimos), with the offset applied.
+    pub ten_percent: Option<i64>,
+}
+
+/// The facts about Deimos and his pre event targets: the demonic bonds (gadgets with the maximum
+/// health 239,040, only looked for when the pre event ran), or a dummy target if there are none.
+#[must_use]
+pub fn deimos_facts(
+    kept: &Kept,
+    table: AgentTable<'_>,
+    offset: i64,
+    duration: i64,
+) -> Option<(DeimosFacts, Vec<Target>)> {
+    use species::target_id as id;
+    if i32::from(kept.trigger_id) != id::DEIMOS {
+        return None;
+    }
+    let spans = spans(kept);
+    let c = Ctx {
+        kept,
+        table,
+        spans: &spans,
+        offset: 0,
+    };
+    let (_, pre_event) = deimos_start(&c).ok()?;
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut targets: Vec<Target> = Vec::new();
+    if pre_event {
+        for e in kept
+            .events
+            .iter()
+            .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent == 239_040)
+        {
+            let address = redirect(e.src_agent);
+            if e.src_agent != 0
+                && !targets.iter().any(|t| t.address == address)
+                && table
+                    .iter()
+                    .any(|x| x.address() == address && agent_kind(x) == AgentKind::Gadget)
+                && let Some(&(first, last)) = spans.get(&address)
+            {
+                targets.push(Target {
+                    address,
+                    addresses: vec![address],
+                    species: id::DEMONIC_BOND,
+                    first: first - offset,
+                    last: last - offset,
+                });
+            }
+        }
+        if targets.is_empty() {
+            targets.push(Target {
+                address: 0,
+                addresses: Vec::new(),
+                species: id::DUMMY_TARGET,
+                first: 0,
+                last: duration,
+            });
+        }
+    }
+    // the first time an attack target that belongs to a gadget (not a bond) becomes targetable
+    // after Deimos appeared
+    let deimos_first = c.agent(id::DEIMOS).ok()?.first - offset;
+    let bonds: Vec<u64> = targets.iter().map(|t| t.address).collect();
+    let ten_percent = targetable_intervals(kept, offset)
+        .into_iter()
+        .filter(|&(owner, _, start, _)| start >= deimos_first && !bonds.contains(&owner))
+        .min_by_key(|i| i.2)
+        .filter(|&(owner, ..)| {
+            table
+                .iter()
+                .any(|x| x.address() == owner && agent_kind(x) == AgentKind::Gadget)
+        })
+        .map(|i| i.2);
+    Some((
+        DeimosFacts {
+            pre_event,
+            ten_percent,
+        },
+        targets,
+    ))
 }
 
 /// The intervals in which an attack target is targetable, with the agent that owns it

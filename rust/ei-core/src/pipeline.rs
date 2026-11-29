@@ -518,6 +518,11 @@ pub fn analyze_offset(data: &[u8]) -> Result<OffsetAnalysis, AnalysisError> {
         crate::encounter::log_end(&kept, evtc.agents(), &addresses, offset.unwrap_or(0)).ok();
     let targets = crate::encounter::log_targets(&kept, evtc.agents(), offset.unwrap_or(0));
     let duration = fight_end.map_or(kept.log_end_time, |e| e - offset.unwrap_or(0));
+    let (deimos, deimos_targets) =
+        match crate::encounter::deimos_facts(&kept, evtc.agents(), offset.unwrap_or(0), duration) {
+            Some((facts, targets)) => (Some(facts), targets),
+            None => (None, Vec::new()),
+        };
     Ok(OffsetAnalysis {
         offset,
         fight_end,
@@ -537,6 +542,7 @@ pub fn analyze_offset(data: &[u8]) -> Result<OffsetAnalysis, AnalysisError> {
                     &[25_829, 26_000, 25_623],
                 ),
                 challenge: crate::encounter::challenge_mode(&kept, evtc.agents()),
+                deimos,
                 first_times: [
                     ei_data::species_ids::target_id::XERA2,
                     ei_data::species_ids::target_id::FAKE_XERA,
@@ -564,6 +570,7 @@ pub fn analyze_offset(data: &[u8]) -> Result<OffsetAnalysis, AnalysisError> {
                         offset.unwrap_or(0),
                         duration,
                     ));
+                    extra.extend(deimos_targets);
                     extra
                 },
                 pyre_starts: crate::encounter::species_first_times(

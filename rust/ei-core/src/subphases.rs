@@ -19,6 +19,7 @@ const PHASE_TIME_LIMIT: i64 = 1000;
 const SERVER_DELAY: i64 = 10;
 
 mod balrior;
+mod deimos;
 mod escort;
 mod kaineng;
 mod peerless;
@@ -2031,6 +2032,8 @@ pub struct Extras {
     pub extra_targets: Vec<Target>,
     /// Whether the fight is in the challenge mode.
     pub challenge: bool,
+    /// What the phases of Deimos need (`None` for the other encounters).
+    pub deimos: Option<crate::encounter::DeimosFacts>,
     /// The first times of the agents of some species (the fake Xera and the second Xera).
     pub first_times: std::collections::HashMap<i32, Vec<i64>>,
 }
@@ -2173,6 +2176,7 @@ pub fn encounter_phases(
         species::DECIMA => fight.decima(main),
         species::DECIMA_CM => fight.decima_cm(main),
         species::GREER => fight.greer(main),
+        species::DEIMOS => fight.deimos(main, extras.deimos.unwrap_or_default()),
         species::XERA => fight.xera(
             main,
             extras
