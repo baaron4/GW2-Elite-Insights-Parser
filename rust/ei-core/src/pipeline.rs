@@ -543,6 +543,12 @@ pub fn analyze_offset(data: &[u8]) -> Result<OffsetAnalysis, AnalysisError> {
                 ),
                 challenge: crate::encounter::challenge_mode(&kept, evtc.agents()),
                 deimos,
+                blooms: crate::encounter::species_lifetimes(
+                    &kept,
+                    evtc.agents(),
+                    offset.unwrap_or(0),
+                    &[17_732],
+                ),
                 first_times: [
                     ei_data::species_ids::target_id::XERA2,
                     ei_data::species_ids::target_id::FAKE_XERA,
