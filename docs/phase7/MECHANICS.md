@@ -47,6 +47,14 @@ Zeiten sind relativ zum Kampfbeginn, nur Ereignisse im Kampf zählen.
 | `PlayerDstBuffRemoveSingleMechanic` | 1 | Entfernen eines Stapels eines Buffs von einem Spieler (Vloxx: Aufstieg entfernt) |
 | `removed:gt:N` / `removed:le:N` (2) | Buff-Entfernen von Spielern und Gegnern | `RemovedDuration > N` bzw. `<= N` (Vloxx Fixierung verloren, Faultierion Betäubung gebrochen) |
 | Minen (`TargetID.Mine`, -35) | Spezies | McLeod: Agenten mit 1494 Leben und Hitbox 100 (`Escort.FindMines`) |
+| `EnemyStatusMechanic<DeadEvent>` (`EnemyDead`) | 4 | Tod der Scheiterhaufen-Wächter bei Qadim nach Spezies (Schutz -4, Stabilität -5, Vergeltung -6, Entschlossenheit -13): die Spezies folgt aus der ersten Position (`Qadim.FindPyres`), der Name ist `Protect`/`Stab`/`Retal`/`Resolution` plus Name, bei mehreren mit Nummer. `Pyre.K` (unbekannte Position) bleibt ohne Auswertung |
+| `PlayerDstFirstHealthDamageHitMechanic` | 1 | erster Treffer einer Quelle auf einen Spieler (Deimos, schwarzes Öl) mit der Prüfung, dass das Ziel nicht am Boden liegt |
+| `todowned`, `notdowned` | Schaden/Treffer auf Spieler | das Ziel liegt (nicht) am Boden: Segment vom Boden-Datensatz bis zum nächsten Statuswechsel |
+| `knowncast` | Zauber | nicht unterbrochen und mit bekanntem Ende (Sabetha, Schwere Bombe) |
+| `noapply:buff:ms` | Buff-Anwendung auf Spieler | keine Anwendung des Buffs auf das Ziel im Fenster (Spukende Statue, Beruhigende Wasser) |
+| `dhuumbomb` | Buff-Entfernen von Spielern | Dhuums Bombe von Hand ausgelöst: Entfernungsdauer ≥ 50, kein Großer Todesmarkierungs-Schaden und kein Tod innerhalb 100 ms, kein Sterbliche Windung innerhalb ±10 ms |
+| `incast:species:skill:in/out` | Buff-Anwendung auf Gegner | das Ziel der Spezies ist (nicht) in einem Zauber der Fertigkeit; Ende ist Beginn plus angekündigte Dauer plus 10 ms (Arkk: Breakbar misslungen oder gebrochen) |
+| Ethereal Seals, `DhuumEtherealSealInteract` (-58) | Zauber von Spielern | Gadgets ohne Leben, Hitbox 16, ohne Bewegung, an einer der 7 Positionen (`Dhuum.HandleEtherealSeals`); die Interaktion ist ein Zauber der Fertigkeit -58, unterbrochen bei Abbruch oder bei einem Ende, das weder `Ended` noch `GadgetViaReset` ist |
 | `PlayerCastEndMechanic` | 2 | Ende eines animierten Zaubers eines Spielers (Beginn plus Dauer; Qadim der Unvergleichliche: Flux-Disruptor aktiviert und deaktiviert) |
 | `EnemySrcHealthDamageHitMechanic` | 2 | Treffer (kein Zustandsschaden) von Gegnern auf ein Ziel der Spezies (Desmina: Bombe trifft Desmina) |
 | `PlayerCastStartMechanic` | 8 | Beginn eines animierten Zaubers eines Spielers (Zauber mit höchstens 1 ms fallen weg; negative Ids sind Interaktionen und Gesten, keine Zauber) |
@@ -81,7 +89,7 @@ Nicht portiert, weil sie eigene Berechnungen haben (mehrere Kämpfe, Buffs): Qad
 
 Die Abklingzeit (ICD) gilt nur im HTML, nicht im JSON, und wird deshalb nicht angewendet. Die Spielerliste ist wie in C# auf aktive Spieler beschränkt.
 
-Noch ohne Auswertung: `SubMechanic` mit eigenem Lambda (8), `EnemyStatus` (10), die übrigen Effekt-Typen (`EnemyDstEffect` und andere) und kleinere Typen. Mit anderem Zusatz (Lambda anderer Form, Untermechanik usw.) sind noch rund 400 Einträge aller Typen, darunter die Erfolgsbedingungen ohne Vorlage (siehe oben); sie brauchen je Mechanik Code.
+Noch ohne Auswertung: `SubMechanic` mit eigenem Lambda (8), `EnemyStatus` ohne Pyren (`Pyre.K`), die übrigen Effekt-Typen (`EnemyDstEffect` und andere) und kleinere Typen. Mit anderem Zusatz (Lambda anderer Form, Untermechanik usw.) sind noch rund 400 Einträge aller Typen, darunter die Erfolgsbedingungen ohne Vorlage (siehe oben); sie brauchen je Mechanik Code.
 
 ## Messung (103 Korpus-Logs)
 
@@ -89,7 +97,7 @@ Encounter-Mechaniken auf Spielern aus Daten: 1.703 Vergleiche (je Mechanik sorti
 
 Mechaniken auf Gegnern: 235 Vergleiche der Zeiten, **keine Abweichung**; bei den Grün-Effekten der Drachenleere (`S.Green`, 2 Logs) benennt C# die Quellen nach Drache und Himmelsrichtung ("Jormag Green E"), Rust nennt sie "Environment" (nur die Namen, `mechanics (enemy names)`). Die Namen der Gegner entsprechen denen von C# (`enemy_names` in `mechanics.rs`): Gleichnamige Ziele werden wie `NumericallyRenameSpecies` mit einer Zahl versehen; danach folgen die Umbenennungen der Logiken, die sich aus dem Log ergeben (Cerus: "Empowered …" bei dem Buff beim Auftauchen und "… (Permanent)" für Verkörperungen, die mit Cerus auftauchen und eine eigene Zählung haben; Deimos: Dieb, Trunkenbold, Spieler; Greer: "Godspoil Greer" mit Ereg; Ura: "Ura, the Steamshrieker" oder "Godscream Ura" nach den Lebenspunkten, vor arcdps 2026-09-29 "Elite/Champion/Legendary" für die Adds; Ai: "Elemental Ai, Keeper of the Peak") und zuletzt der Rang aus den Agenten-Informationen ("Veteran ", "Elite ", "Champion ", "Legendary "; arcdps ab 2026-09-29). Nicht portiert: die dunkle Ai, die Instanz Sunqua Peak, die Namen der übrigen Logiken (Splitter, Herzen, Phasen-Ziele, Xera und andere) und die Gemeinschaftsfarben der Trash-Mobs.
 
-Abdeckung (`mechanics (not produced)`): 18 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust noch nicht (vorher 23, davor 31, davor 37, davor 43, davor 59, davor 65, davor 69, davor 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
+Abdeckung (`mechanics (not produced)`): 0 Paare aus Log und Mechanik, die C# mit Ereignissen meldet, erzeugt Rust nicht mehr (vorher 18, davor 23, davor 31, davor 37, davor 43, davor 59, davor 65, davor 69, davor 72, davor 74, davor 78, davor 103, anfangs 264), darunter Untermechaniken mit Lambda, Effekt-Mechaniken mit Zusatz (Lambda, Lebensdauer), Spieler-Buff-Prüfungen, Quellen-Spezies mit Zusatz und Lambdas anderer Form.
 
 Neu seit der Zielliste und den Statistiken (alle ohne Abweichung gemessen):
 
