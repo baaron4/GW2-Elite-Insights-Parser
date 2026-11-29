@@ -19,6 +19,7 @@ const PHASE_TIME_LIMIT: i64 = 1000;
 const SERVER_DELAY: i64 = 10;
 
 mod balrior;
+mod escort;
 mod kaineng;
 mod peerless;
 mod xunlai;
@@ -2169,6 +2170,7 @@ pub fn encounter_phases(
         species::DECIMA => fight.decima(main),
         species::DECIMA_CM => fight.decima_cm(main),
         species::GREER => fight.greer(main),
+        species::MC_LEOD_THE_SILENT => fight.mcleod(main),
         species::QADIM_THE_PEERLESS => fight.peerless_qadim(main),
         species::ANKKA => fight.ankka(main),
         species::MINISTER_LI | species::MINISTER_LI_CM => fight.minister_li(main, &extras.players),
