@@ -2741,9 +2741,13 @@ fn dhuum_seals(kept: &Kept, table: evtc_ingest::AgentTable<'_>) -> std::collecti
         .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent <= 1 && e.src_agent != 0)
         .map(|e| redirect(e.src_agent))
         .filter(|a| {
-            table
-                .iter()
-                .any(|t| t.address() == *a && t.hitbox_width() == 16)
+            // a gadget (`AgentType.VolatileSpecies`) with a hitbox width of 16
+            table.iter().any(|t| {
+                t.address() == *a
+                    && t.is_elite() == u32::MAX
+                    && t.profession() & 0xFFFF_0000 == 0xFFFF_0000
+                    && t.hitbox_width() == 16
+            })
         })
         .collect();
     let mut moving: std::collections::HashSet<u64> = std::collections::HashSet::new();
