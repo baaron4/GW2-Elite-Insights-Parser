@@ -300,10 +300,21 @@ impl Fight<'_> {
                 continue;
             }
             let start = e.time - self.offset;
+            // `AnimatedCastEvent`: the end is the start plus the duration the stop record states,
+            // unless that is more than the server delay off the time between the records
             let end = events[i + 1..]
                 .iter()
                 .find(|n| n.state_change == sc::ANIMATION_STOP && n.skill_id == e.skill_id)
-                .map_or(start, |n| n.time - self.offset);
+                .map_or(start, |n| {
+                    let real = n.time - e.time;
+                    let stated = i64::from(n.value);
+                    start
+                        + if (stated - real).abs() > 10 {
+                            real
+                        } else {
+                            stated
+                        }
+                });
             if (0..=self.duration).contains(&start) {
                 casts.push((start, end, i64::from(e.skill_id)));
             }

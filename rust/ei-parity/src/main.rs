@@ -345,6 +345,13 @@ fn run() -> Result<bool, Box<dyn Error>> {
                 }
             }
         }
+        let missing: usize = offset_stats.values().map(|s| s.sub_missing).sum();
+        println!("sub phases not computed (reference has some): {missing} logs");
+        for (folder, s) in &offset_stats {
+            if s.sub_missing > 0 {
+                println!("  {folder}: {} logs without sub phases", s.sub_missing);
+            }
+        }
         for (folder, s) in &offset_stats {
             if s.sub_ok != s.sub_compared {
                 println!("  {folder}: sub phases {}/{}", s.sub_ok, s.sub_compared);

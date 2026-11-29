@@ -19,6 +19,8 @@ pub struct OffsetStats {
     pub sub_ok: usize,
     pub sub_compared: usize,
     pub sub_examples: Vec<String>,
+    /// Logs whose reference has sub phases but for which the core computes none.
+    pub sub_missing: usize,
     /// Logs whose target list differs from the reference: the times of the phases only.
     pub loose_ok: usize,
     pub loose_compared: usize,
@@ -159,6 +161,20 @@ pub fn compare_log(
                     .push(format!("{label}: rust {mine:?} reference {expected:?}"));
             }
         }
+    } else if reference
+        .get("phases")
+        .and_then(Value::as_array)
+        .is_some_and(|p| {
+            p.iter().any(|x| {
+                x.get("breakbarPhase").and_then(Value::as_bool) != Some(true)
+                    && matches!(
+                        x.get("phaseType").and_then(Value::as_str),
+                        Some("SubPhase" | "TimeFrame")
+                    )
+            })
+        })
+    {
+        s.sub_missing += 1;
     }
     if (!offset_ok || !duration_ok) && s.examples.len() < 3 {
         s.examples.push(format!(
