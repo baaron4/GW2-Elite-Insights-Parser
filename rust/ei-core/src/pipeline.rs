@@ -537,10 +537,33 @@ pub fn analyze_offset(data: &[u8]) -> Result<OffsetAnalysis, AnalysisError> {
                     &[25_829, 26_000, 25_623],
                 ),
                 challenge: crate::encounter::challenge_mode(&kept, evtc.agents()),
+                first_times: [
+                    ei_data::species_ids::target_id::XERA2,
+                    ei_data::species_ids::target_id::FAKE_XERA,
+                ]
+                .into_iter()
+                .map(|id| {
+                    (
+                        id,
+                        crate::encounter::species_first_times(
+                            &kept,
+                            evtc.agents(),
+                            offset.unwrap_or(0),
+                            id.cast_unsigned(),
+                        ),
+                    )
+                })
+                .collect(),
                 extra_targets: {
                     let mut extra =
                         crate::encounter::qadim_lamps(&kept, evtc.agents(), offset.unwrap_or(0));
                     extra.extend(crate::encounter::adina_hands(&kept, offset.unwrap_or(0)));
+                    extra.extend(crate::encounter::xera_bloodstones(
+                        &kept,
+                        evtc.agents(),
+                        offset.unwrap_or(0),
+                        duration,
+                    ));
                     extra
                 },
                 pyre_starts: crate::encounter::species_first_times(

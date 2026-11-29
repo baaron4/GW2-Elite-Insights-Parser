@@ -2038,6 +2038,72 @@ pub fn qadim_lamps(kept: &Kept, table: AgentTable<'_>, offset: i64) -> Vec<Targe
         .collect()
 }
 
+/// The bloodstones of Xera (`Xera.FindBloodstones`) as targets: the gadgets with the health of a shard
+/// of the main fight, of the button or of the rift, and the charged bloodstones that took damage.
+/// The pre event has a dummy target when the fake Xera is around.
+#[must_use]
+pub fn xera_bloodstones(
+    kept: &Kept,
+    table: AgentTable<'_>,
+    offset: i64,
+    duration: i64,
+) -> Vec<Target> {
+    use species::target_id as id;
+    if i32::from(kept.trigger_id) != id::XERA {
+        return Vec::new();
+    }
+    let spans = spans(kept);
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut out: Vec<Target> = Vec::new();
+    for e in kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.src_agent != 0)
+    {
+        let kind = match e.dst_agent {
+            343_620 => id::BLOODSTONE_SHARD_MAIN_FIGHT,
+            597_600 => id::BLOODSTONE_SHARD_BUTTON,
+            747_000 => id::BLOODSTONE_SHARD_RIFT,
+            74_700 => id::CHARGED_BLOODSTONE,
+            _ => continue,
+        };
+        let address = redirect(e.src_agent);
+        if out.iter().any(|t| t.address == address)
+            || !table
+                .iter()
+                .any(|x| x.address() == address && agent_kind(x) == AgentKind::Gadget)
+        {
+            continue;
+        }
+        if kind == id::CHARGED_BLOODSTONE
+            && !kept.events.iter().any(|d| {
+                d.state_change == sc::COMBAT && d.dst_agent != 0 && redirect(d.dst_agent) == address
+            })
+        {
+            continue;
+        }
+        if let Some(&(first, last)) = spans.get(&address) {
+            out.push(Target {
+                address,
+                addresses: vec![address],
+                species: kind,
+                first: first - offset,
+                last: last - offset,
+            });
+        }
+    }
+    if !species_first_times(kept, table, offset, id::FAKE_XERA.cast_unsigned()).is_empty() {
+        out.push(Target {
+            address: 0,
+            addresses: Vec::new(),
+            species: id::DUMMY_TARGET,
+            first: 0,
+            last: duration,
+        });
+    }
+    out
+}
+
 /// The intervals in which an attack target is targetable, with the agent that owns it
 /// (`AttackTargetEvent.GetTargetableEvents`): (owner, attack target, start, end). Times have the
 /// offset applied.

@@ -22,6 +22,7 @@ mod balrior;
 mod escort;
 mod kaineng;
 mod peerless;
+mod xera;
 mod xunlai;
 
 /// A sub phase of the fight.
@@ -2030,6 +2031,8 @@ pub struct Extras {
     pub extra_targets: Vec<Target>,
     /// Whether the fight is in the challenge mode.
     pub challenge: bool,
+    /// The first times of the agents of some species (the fake Xera and the second Xera).
+    pub first_times: std::collections::HashMap<i32, Vec<i64>>,
 }
 
 /// The sub phases of an encounter, or `None` if its phases are not ported. Times are relative to
@@ -2170,6 +2173,17 @@ pub fn encounter_phases(
         species::DECIMA => fight.decima(main),
         species::DECIMA_CM => fight.decima_cm(main),
         species::GREER => fight.greer(main),
+        species::XERA => fight.xera(
+            main,
+            extras
+                .first_times
+                .get(&species::FAKE_XERA)
+                .map_or(&[], Vec::as_slice),
+            extras
+                .first_times
+                .get(&species::XERA2)
+                .map_or(&[], Vec::as_slice),
+        ),
         species::MC_LEOD_THE_SILENT => fight.mcleod(main),
         species::QADIM_THE_PEERLESS => fight.peerless_qadim(main),
         species::ANKKA => fight.ankka(main),
