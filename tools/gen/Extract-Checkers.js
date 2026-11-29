@@ -112,6 +112,18 @@ function classify(chain) {
   if ((m = /^\(\w+,\s*log\)\s*=>\s*\w+\.SkillID == (\w+) \|\| log\.LogData\.EncounterIs(CM|NM)\(log, LogID, \w+\.Time\)$/.exec(a)) && skillIds.has(m[1])) return 'modeskill:' + skillIds.get(m[1]) + ':' + m[2].toLowerCase();
   // the removed duration of the buff
   if ((m = /^\((\w+),\s*log\)\s*=>\s*\1\.RemovedDuration (>|<=) (\d+|ServerDelayConstant)$/.exec(a))) return 'removed:' + (m[2] === '>' ? 'gt' : 'le') + ':' + (m[3] === 'ServerDelayConstant' ? 10 : m[3]);
+  // the target is downed when the event happens
+  if (/^\((\w+),\s*log\)\s*=>\s*\1\.To\.IsDowned\(log, \1\.Time\)$/.test(a)) return 'todowned';
+  // a cast that was not interrupted and has a known end
+  if (/^\((\w+),\s*log\)\s*=>\s*!\1\.IsInterrupted && !\1\.IsUnknown$/.test(a)) return 'knowncast';
+  // no application of the buff on the target within a window of the event
+  if ((m = /^\((\w+),\s*log\)\s*=>\s*!log\.CombatData\.GetBuffDataByIDByDst\((\w+), \1\.To\)\.Any\(x => x is BuffApplyEvent (\w+) && Math\.Abs\(\3\.Time - \1\.Time\) < (\d+)\)$/.exec(a)) && skillIds.has(m[2])) return 'noapply:' + skillIds.get(m[2]) + ':' + m[4];
+  // Deimos: the first hit of the oil on a player that is not downed
+  if (/FindActor\(\w+\.To\)/.test(a) && /downs\.Any\(x => x\.ContainsPoint\(\w+\.Time\)\)/.test(a) && /return !hitInDown/.test(a)) return 'notdowned';
+  // Dhuum: the bomb was triggered by hand (not by death, the death mark or the spirit form)
+  if (/GreaterDeathMark/.test(a) && /MortalCoilDhuum/.test(a) && /RemovedDuration < 50/.test(a)) return 'dhuumbomb';
+  // the target is of the species and is (not) in an animated cast of the skill when the event happens
+  if ((m = /^\((\w+),\s*log\)\s*=>\s*\1\.To\.IsSpecies\(TargetID\.(\w+)\) && (!?)log\.CombatData\.GetAnimatedCastData\((\w+)\)\.Any\(x => \1\.To\.Is\(x\.Caster\) && x\.Time < \1\.Time && \1\.Time < x\.ExpectedEndTime \+ ServerDelayConstant\)$/.exec(a)) && targetIds.has(m[2]) && skillIds.has(m[4])) return 'incast:' + targetIds.get(m[2]) + ':' + skillIds.get(m[4]) + ':' + (m[3] ? 'out' : 'in');
   // the health percent of the target when the event happens lies within a range (no health update counts as -1)
   {
     const get = "[A-Za-z0-9_]+[.]To[.]GetCurrentHealthPercent[(]log, *[A-Za-z0-9_]+[.]Time[)]";

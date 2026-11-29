@@ -11,6 +11,8 @@ AiKeeperOfThePeak	PlayerDstHealthDamageMechanic	Mtr.H	downedorkilled
 AiKeeperOfThePeak	SubMechanic	L.Wnd.Burst	sub:Wnd.Brst.:nostab
 Arkk	EnemyCastEndMechanic	Pull CC Fail	dur>3200
 Arkk	EnemyCastEndMechanic	Pull CCed	dur<3200
+Arkk	EnemyDstBuffApplyMechanic	CC.Fail	incast:17759:39645:out
+Arkk	EnemyDstBuffApplyMechanic	CCed	incast:17759:39645:in
 BanditTrio	PlayerDstBuffApplyMechanic	Blinded	species:by=16137
 BanditTrio	PlayerDstBuffApplyMechanic	Burning	species:by=16125
 BanditTrio	PlayerSrcBuffApplyMechanic	Hit Cage	species:to=-46
@@ -37,6 +39,8 @@ DecimaTheStormsinger	AchievementEligibilityMechanic	BugDance.Achiv.K	kept
 DecimaTheStormsinger	AchievementEligibilityMechanic	BugDance.Achiv.L	lost
 DecimaTheStormsinger	PlayerDstHealthDamageHitMechanic	FluxInc.H	buff:74904,has,0,10
 DecimaTheStormsinger	PlayerDstHealthDamageHitMechanic	SparkAuraInc.H	buff:74659,has,0,10
+DecimaTheStormsinger	PlayerDstHealthDamageMechanic	Earthrend.Dwn	todowned
+DecimaTheStormsinger	PlayerDstHealthDamageMechanic	SeisCrash.Dwn	todowned
 DecimaTheStormsinger	SubMechanic	Earthrend.CC	sub:Earthrend.H:nostab
 DecimaTheStormsinger	SubMechanic	SeisCrash.CC	sub:SeisCrash.H:nostab
 DecimaTheStormsinger	SubMechanic	SeisRepos.CC	sub:SeisRepos.H:nostab
@@ -44,12 +48,14 @@ Deimos	EnemyCastEndMechanic	TP CC Fail	dur>=2200
 Deimos	EnemyCastEndMechanic	TP CCed	dur<2200
 Deimos	EnemyCastEndMechanic	Thief CC Fail	dur>=4400
 Deimos	EnemyCastEndMechanic	Thief CCed	dur<4400
+Deimos	PlayerDstFirstHealthDamageHitMechanic	Oil T.	notdowned
 Deimos	PlayerDstHealthDamageHitMechanic	Mind Crush	damage
 Dhuum	PlayerBreakbarDamageMechanic	Echo.BrkDmg	pickedecho:19628,49125,10
 Dhuum	PlayerCastEndMechanic	Eth.Seal.F	interrupted
 Dhuum	PlayerCastEndMechanic	Eth.Seal.I	notinterrupted
 Dhuum	PlayerCastStartMechanic	Eth.Seal.S	notinterrupted
 Dhuum	PlayerDstBuffApplyMechanic	SupSpeed.Orb	species:by=19481
+Dhuum	PlayerDstBuffRemoveMechanic	Bomb Trig	dhuumbomb
 Dhuum	PlayerDstBuffRemoveMechanic	F Echo	nodead:150
 Dhuum	PlayerDstHealthDamageHitMechanic	Shackles dmg	damage
 Dhuum	PlayerSrcBuffApplyMechanic	Echo.BrkCndApp1	pickedecho:19628,49125,10
@@ -76,6 +82,7 @@ GreerTheBlightbringer	EnemySrcEnemyDstBuffApplyMechanic	Empowered.E	species:to=2
 GreerTheBlightbringer	EnemySrcEnemyDstBuffApplyMechanic	Empowered.Ge	species:to=26771
 GreerTheBlightbringer	EnemySrcEnemyDstBuffApplyMechanic	Empowered.Gr	species:to=26725
 GreerTheBlightbringer	EnemySrcEnemyDstBuffApplyMechanic	Empowered.R	species:to=26742
+GreerTheBlightbringer	PlayerDstBuffApplyMechanic	ErupRot.Dwn	todowned
 GreerTheBlightbringer	PlayerDstBuffRemoveMechanic	BoonCorrupt	species:by=26725,26771,26742,26859
 GreerTheBlightbringer	PlayerDstHealthDamageHitMechanic	Rake.H	nostab
 GreerTheBlightbringer	PlayerDstHealthDamageHitMechanic	Sweep.H	nostab
@@ -167,6 +174,7 @@ River	EnemySrcHealthDamageHitMechanic	Tether Desmina	species:to=19828
 River	PlayerDstHealthDamageHitMechanic	Stun Bomb	nostab
 Sabetha	EnemyCastEndMechanic	CC.K Fail	dur>4400
 Sabetha	EnemyCastEndMechanic	CCed.K	dur<=4400
+Sabetha	PlayerCastStartMechanic	Kick Bomb	knowncast
 Sabetha	PlayerDstHealthDamageHitMechanic	Kick.B	nostab
 Sabetha	PlayerDstHealthDamageMechanic	Flamewall	killed
 Sabetha	PlayerDstHealthDamageMechanic	TimeB Down	downed
@@ -217,6 +225,7 @@ TempleOfFebe	EnemyDstBuffApplyMechanic	Regret.K	speciesbuff:26049,70544,no,0
 TempleOfFebe	PlayerDstBuffRemoveMechanic	EnvGaze.Strip	species:by=25989,25967,-57
 TempleOfFebe	PlayerDstHealthDamageHitMechanic	EnrSmash.D	downed
 TwinLargos	PlayerDstHealthDamageHitMechanic	Wave	nostab
+TwistedCastle	PlayerDstBuffApplyMechanic	Still Waters (Removal)	noapply:34955:500
 UraTheSteamshrieker	AchievementEligibilityMechanic	Achiv.Hop.K	kept
 UraTheSteamshrieker	AchievementEligibilityMechanic	Achiv.Hop.L	lost
 UraTheSteamshrieker	PlayerBreakbarDamageMechanic	Titn.BrkDmg	species:to=26741,-93

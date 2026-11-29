@@ -539,6 +539,10 @@ const DOWNED: u8 = 9;
 /// `ParserHelper.ServerDelayConstant`.
 const SERVER_DELAY: i64 = 10;
 
+/// `Greater Death Mark` and `Mortal Coil` (Dhuum).
+const GREATER_DEATH_MARK: i64 = 48_210;
+const MORTAL_COIL_DHUUM: i64 = 48_281;
+
 /// The window of `IsFirstBee`.
 const BEE_WINDOW: i64 = 2_800;
 
@@ -612,7 +616,7 @@ pub fn encounter_mechanics(
     let achievements = achievement_events(&input, &defs);
     let enemy_names = enemy_names(kept, table, targets, offset);
     let species = species_of_agents(kept, table, &enemy_names);
-    let (casts, effects) = casts_and_effects(kept, players, &defs, &enemy_names);
+    let (casts, effects) = casts_and_effects(kept, players, table, &defs, &enemy_names);
     let lookup = Lookup {
         names: &enemy_names,
         effects: &effects,
@@ -635,7 +639,8 @@ pub fn encounter_mechanics(
                 | Kind::PlayerDstBuffApply
                 | Kind::PlayerDstDamage
                 | Kind::PlayerDstBuffRemove
-                | Kind::PlayerDstBuffRemoveSingle => row(player_events(
+                | Kind::PlayerDstBuffRemoveSingle
+                | Kind::PlayerDstFirstHit => row(player_events(
                     kept, m, offset, duration, &species, &index_of, &squad,
                 )),
                 Kind::PlayerDstEffect | Kind::PlayerSrcEffect => {
@@ -664,6 +669,7 @@ pub fn encounter_mechanics(
                 | Kind::EnemySrcMissile
                 | Kind::EnemySrcDamage
                 | Kind::EnemySrcHit
+                | Kind::EnemyDead
                 | Kind::EnemySrcEffect
                 | Kind::Spawn => MechanicRow {
                     name: m.name,
@@ -993,6 +999,8 @@ struct Lookup<'a> {
 
 /// `TargetID.McLeodTheSilent`'s encounter, the mines (`TargetID.Mine`) and their health.
 const ESCORT: u16 = 16_253;
+/// `TargetID.Dhuum`.
+const DHUUM: u16 = 19_450;
 const MINE: i64 = -35;
 const MINE_HEALTH: u64 = 1494;
 
@@ -1144,6 +1152,7 @@ fn find_geysers(kept: &Kept, table: evtc_ingest::AgentTable<'_>, species: &mut H
 fn casts_and_effects(
     kept: &Kept,
     players: &[Player],
+    table: evtc_ingest::AgentTable<'_>,
     defs: &[&ei_data::mechanics::Mechanic],
     enemy_names: &HashMap<u64, String>,
 ) -> (Vec<EnemyCast>, Vec<Effect>) {
@@ -1155,7 +1164,11 @@ fn casts_and_effects(
         Kind::PlayerCastStart,
         Kind::PlayerCastEnd,
     ]) {
-        all_casts(kept, players, enemy_names)
+        let mut casts = all_casts(kept, players, enemy_names);
+        if kept.trigger_id == DHUUM {
+            casts.extend(dhuum_seal_casts(kept, table));
+        }
+        casts
     } else {
         Vec::new()
     };
@@ -1359,6 +1372,7 @@ fn enemy_events(
             .collect(),
         Kind::EnemyDstBuffRemoveSingle => enemy_stack_removals(kept, m, fight, lookup),
         Kind::EnemySrcEffect => enemy_effect_events(m, fight, lookup),
+        Kind::EnemyDead => qadim_pyre_deaths(kept, m, fight, lookup),
         Kind::EnemySrcMissile => enemy_missile_events(kept, m, fight, lookup),
         Kind::EnemySrcDamage | Kind::EnemySrcHit => enemy_damage_events(kept, m, fight, lookup),
         Kind::EnemyDstBuffApply | Kind::EnemySrcEnemyDstBuffApply | Kind::EnemyDstBuffRemove => {
@@ -1383,6 +1397,64 @@ fn enemy_events(
             .collect(),
     };
     events.retain(|(time, _)| (0..=fight.duration).contains(time));
+    events
+}
+
+/// The deaths of the pyres of Qadim (`EnemyStatusMechanic<DeadEvent>`) of the species in `ids`. The
+/// pyres are targets of their own species, named with a prefix and numbered when there are several
+/// of a species (`Qadim.RenamePyres`).
+fn qadim_pyre_deaths(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    fight: Fight,
+    lookup: &Lookup<'_>,
+) -> Vec<(i64, String)> {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let spans = crate::encounter::spans(kept);
+    let mut pyres: Vec<(i64, u64, i64)> = lookup
+        .table
+        .iter()
+        .filter(|a| {
+            lookup.species.get(&a.address())
+                == Some(&i64::from(ei_data::species_ids::target_id::PYRE_GUARDIAN))
+        })
+        .filter_map(|a| {
+            let species = i64::from(crate::encounter::qadim_pyre_species(kept, a.address())?);
+            Some((spans.get(&a.address())?.0, a.address(), species))
+        })
+        .collect();
+    pyres.sort_unstable();
+    let mut events = Vec::new();
+    for &species in m.ids {
+        let of_species: Vec<&(i64, u64, i64)> = pyres.iter().filter(|p| p.2 == species).collect();
+        let prefix = match species {
+            -4 => "Protect",
+            -5 => "Stab",
+            -6 => "Retal",
+            _ => "Resolution",
+        };
+        for (i, &&(_, address, _)) in of_species.iter().enumerate() {
+            let base = lookup
+                .table
+                .iter()
+                .find(|a| a.address() == address)
+                .map(|a| a.name().split('\0').next().unwrap_or("").to_owned())
+                .unwrap_or_default();
+            let name = if of_species.len() > 1 {
+                format!("{prefix} {base} {}", i + 1)
+            } else {
+                format!("{prefix} {base}")
+            };
+            events.extend(
+                kept.events
+                    .iter()
+                    .filter(|e| {
+                        e.state_change == sc::CHANGE_DEAD && redirect(e.src_agent) == address
+                    })
+                    .map(|e| (e.time - fight.offset, name.clone())),
+            );
+        }
+    }
     events
 }
 
@@ -1560,7 +1632,7 @@ fn enemy_buff_events(
     fight: Fight,
     lookup: &Lookup<'_>,
 ) -> Vec<(i64, String)> {
-    use ei_data::mechanics::{Filter, Kind};
+    use ei_data::mechanics::Kind;
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
     kept.events
         .iter()
@@ -1597,42 +1669,8 @@ fn enemy_buff_events(
             }) {
                 return Vec::new();
             }
-            let removed = i64::from(e.value);
-            match m.filter {
-                Filter::RemovedAbove(n) if removed <= n => return Vec::new(),
-                Filter::RemovedAtMost(n) if removed > n => return Vec::new(),
-                _ => {}
-            }
-            if let Filter::TargetNoBuffs { buffs, delay } = m.filter {
-                let target = redirect(agent);
-                let time = e.time - fight.offset - delay;
-                if buffs
-                    .iter()
-                    .any(|&buff| (lookup.has_buff)(target, buff, time))
-                {
-                    return Vec::new();
-                }
-            }
-            if let Filter::TargetHealth { min, max } = m.filter {
-                let percent = (lookup.health)(redirect(agent), e.time - fight.offset);
-                #[allow(clippy::cast_precision_loss)]
-                if percent < min as f64 || percent > max as f64 {
-                    return Vec::new();
-                }
-            }
-            if let Filter::SpeciesBuff {
-                species: wanted,
-                buff,
-                present,
-                delay,
-            } = m.filter
-            {
-                let target = redirect(agent);
-                let is_species = lookup.species.get(&target).is_some_and(|s| *s == wanted);
-                let time = e.time - fight.offset - delay;
-                if !is_species || (lookup.has_buff)(target, buff, time) != present {
-                    return Vec::new();
-                }
+            if !target_checks_ok(m, fight, lookup, e, redirect(agent)) {
+                return Vec::new();
             }
             let time = e.time - fight.offset;
             let mut events: Vec<(i64, String)> = lookup
@@ -1651,6 +1689,71 @@ fn enemy_buff_events(
             events
         })
         .collect()
+}
+
+/// The checks of an enemy buff mechanic on the target of the record (removed duration, cast, buffs,
+/// health).
+fn target_checks_ok(
+    m: &ei_data::mechanics::Mechanic,
+    fight: Fight,
+    lookup: &Lookup<'_>,
+    e: &evtc_ingest::CombatRecord,
+    target: u64,
+) -> bool {
+    use ei_data::mechanics::Filter;
+    let removed = i64::from(e.value);
+    match m.filter {
+        Filter::RemovedAbove(n) if removed <= n => return false,
+        Filter::RemovedAtMost(n) if removed > n => return false,
+        _ => {}
+    }
+    if let Filter::SpeciesInCast {
+        species: wanted,
+        skill,
+        inside,
+    } = m.filter
+    {
+        let time = e.time;
+        let in_cast = lookup.casts.iter().any(|c| {
+            c.address == target
+                && c.skill == skill
+                && c.start < time
+                && time < c.start + c.expected + SERVER_DELAY
+        });
+        if lookup.species.get(&target) != Some(&wanted) || in_cast != inside {
+            return false;
+        }
+    }
+    if let Filter::TargetNoBuffs { buffs, delay } = m.filter {
+        let time = e.time - fight.offset - delay;
+        if buffs
+            .iter()
+            .any(|&buff| (lookup.has_buff)(target, buff, time))
+        {
+            return false;
+        }
+    }
+    if let Filter::TargetHealth { min, max } = m.filter {
+        let percent = (lookup.health)(target, e.time - fight.offset);
+        #[allow(clippy::cast_precision_loss)]
+        if percent < min as f64 || percent > max as f64 {
+            return false;
+        }
+    }
+    if let Filter::SpeciesBuff {
+        species: wanted,
+        buff,
+        present,
+        delay,
+    } = m.filter
+    {
+        let is_species = lookup.species.get(&target).is_some_and(|s| *s == wanted);
+        let time = e.time - fight.offset - delay;
+        if !is_species || (lookup.has_buff)(target, buff, time) != present {
+            return false;
+        }
+    }
+    true
 }
 
 /// What the achievement rules look at.
@@ -2201,7 +2304,7 @@ fn player_events(
         .iter()
         .filter(|e| affected(e) != 0 && m.ids.contains(&i64::from(e.skill_id)))
         .filter(|e| match m.kind {
-            Kind::PlayerDstHit => {
+            Kind::PlayerDstHit | Kind::PlayerDstFirstHit => {
                 e.state_change == sc::COMBAT
                     && if e.is_buff == 0 {
                         DIRECT_HIT_RESULTS.contains(&e.result)
@@ -2214,40 +2317,8 @@ fn player_events(
             Kind::PlayerDstBuffRemoveSingle => e.state_change == sc::BUFF_REMOVE_SINGLE,
             _ => matches!(e.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL),
         })
-        .filter(|e| match m.filter {
-            Filter::Damage => {
-                if e.is_buff == 0 {
-                    e.value > 0
-                } else {
-                    e.buff_dmg > 0
-                }
-            }
-            Filter::AppliedDuration(n) | Filter::NoStabilityApplied(n) => i64::from(e.value) == n,
-            Filter::NoStabilityRemoved => e.value > 0,
-            Filter::RemovedAbove(n) => i64::from(e.value) > n,
-            Filter::RemovedAtMost(n) => i64::from(e.value) <= n,
-            Filter::RemovedAlive { min } => {
-                i64::from(e.value) > min && !died_at(kept, redirect(affected(e)), e.time)
-            }
-            Filter::RemovedShortOrDead { min } => {
-                i64::from(e.value) <= min || died_at(kept, redirect(affected(e)), e.time)
-            }
-            Filter::NoDeathNear { window } => {
-                let player = redirect(affected(e));
-                !kept.events.iter().any(|d| {
-                    d.state_change == sc::CHANGE_DEAD
-                        && redirect(d.src_agent) == player
-                        && (d.time - e.time).abs() <= window
-                })
-            }
-            Filter::SkillOrMode { skill, challenge } => {
-                i64::from(e.skill_id) == skill || squad.fight.challenge == challenge
-            }
-            Filter::Killed => e.result == KILLING_BLOW,
-            Filter::Downed => e.result == DOWNED,
-            Filter::DownedOrKilled => e.result == KILLING_BLOW || e.result == DOWNED,
-            _ => true,
-        })
+        .filter(|e| m.kind != Kind::PlayerDstFirstHit || first_hit(kept, m, e, index_of))
+        .filter(|e| player_filter_ok(kept, m, e, redirect(affected(e)), squad.fight.challenge))
         .filter(|e| {
             // a removal reports the remover in the target of the record
             let other = if removal(e) { e.dst_agent } else { e.src_agent };
@@ -2273,6 +2344,117 @@ fn player_events(
         .collect()
 }
 
+/// The checks of a mechanic on a player that look at the record, the death and down records and the
+/// applications around it; `player` is the affected one.
+fn player_filter_ok(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    e: &evtc_ingest::CombatRecord,
+    player: u64,
+    in_challenge: bool,
+) -> bool {
+    use ei_data::mechanics::Filter;
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    match m.filter {
+        Filter::TargetDowned => downed_at(kept, player, e.time),
+        Filter::TargetNotDowned => !downed_at(kept, player, e.time),
+        Filter::NoNearApply { buff, window } => !kept.events.iter().any(|a| {
+            matches!(a.state_change, sc::BUFF_APPLY | sc::BUFF_INITIAL)
+                && i64::from(a.skill_id) == buff
+                && redirect(a.dst_agent) == player
+                && (a.time - e.time).abs() < window
+        }),
+        Filter::DhuumBomb => {
+            e.value >= 50
+                && !kept.events.iter().any(|d| {
+                    (d.time - e.time).abs() < 100
+                        && ((d.state_change == sc::COMBAT
+                            && i64::from(d.skill_id) == GREATER_DEATH_MARK
+                            && redirect(d.dst_agent) == player)
+                            || (d.state_change == sc::CHANGE_DEAD
+                                && redirect(d.src_agent) == player))
+                })
+        }
+        Filter::Damage => {
+            if e.is_buff == 0 {
+                e.value > 0
+            } else {
+                e.buff_dmg > 0
+            }
+        }
+        Filter::AppliedDuration(n) | Filter::NoStabilityApplied(n) => i64::from(e.value) == n,
+        Filter::NoStabilityRemoved => e.value > 0,
+        Filter::RemovedAbove(n) => i64::from(e.value) > n,
+        Filter::RemovedAtMost(n) => i64::from(e.value) <= n,
+        Filter::RemovedAlive { min } => i64::from(e.value) > min && !died_at(kept, player, e.time),
+        Filter::RemovedShortOrDead { min } => {
+            i64::from(e.value) <= min || died_at(kept, player, e.time)
+        }
+        Filter::NoDeathNear { window } => !kept.events.iter().any(|d| {
+            d.state_change == sc::CHANGE_DEAD
+                && redirect(d.src_agent) == player
+                && (d.time - e.time).abs() <= window
+        }),
+        Filter::SkillOrMode { skill, challenge } => {
+            i64::from(e.skill_id) == skill || in_challenge == challenge
+        }
+        Filter::Killed => e.result == KILLING_BLOW,
+        Filter::Downed => e.result == DOWNED,
+        Filter::DownedOrKilled => e.result == KILLING_BLOW || e.result == DOWNED,
+        _ => true,
+    }
+}
+
+/// `PlayerDstFirstHealthDamageHitMechanic`: the record is the first hit of one of the skills by its
+/// source on a player.
+fn first_hit(
+    kept: &Kept,
+    m: &ei_data::mechanics::Mechanic,
+    hit: &evtc_ingest::CombatRecord,
+    index_of: &dyn Fn(u64) -> Option<usize>,
+) -> bool {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    hit.src_agent != 0
+        && kept
+            .events
+            .iter()
+            .find(|f| {
+                f.state_change == sc::COMBAT
+                    && f.src_agent != 0
+                    && redirect(f.src_agent) == redirect(hit.src_agent)
+                    && m.ids.contains(&i64::from(f.skill_id))
+                    && if f.is_buff == 0 {
+                        DIRECT_HIT_RESULTS.contains(&f.result)
+                    } else {
+                        BUFF_HIT_RESULTS.contains(&f.result)
+                    }
+                    && index_of(f.dst_agent).is_some()
+            })
+            .is_some_and(|f| std::ptr::eq(f, hit))
+}
+
+/// Whether the agent is downed at the time (a segment from the down record to the next status record).
+fn downed_at(kept: &Kept, address: u64, time: i64) -> bool {
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let status: Vec<(i64, u8)> = kept
+        .events
+        .iter()
+        .filter(|e| {
+            matches!(
+                e.state_change,
+                sc::CHANGE_DOWN | sc::CHANGE_UP | sc::CHANGE_DEAD | sc::SPAWN | sc::DESPAWN
+            ) && e.src_agent != 0
+                && redirect(e.src_agent) == address
+        })
+        .map(|e| (e.time, e.state_change))
+        .collect();
+    status.iter().enumerate().any(|(i, &(start, state))| {
+        state == sc::CHANGE_DOWN
+            && start <= time
+            && time <= status.get(i + 1).map_or(i64::MAX, |n| n.0)
+    })
+}
+
 /// The checks of a mechanic that look at the buffs of the squad around an event of the player
 /// with the index `i` (stability, the first biting swarm, a buff of the player).
 fn buff_checks_ok(
@@ -2287,6 +2469,16 @@ fn buff_checks_ok(
         m.filter,
         Filter::NoStability | Filter::NoStabilityApplied(_) | Filter::NoStabilityRemoved
     ) && stable()
+    {
+        return false;
+    }
+    if m.filter == Filter::DhuumBomb
+        && squad.has(
+            i,
+            MORTAL_COIL_DHUUM,
+            time - SERVER_DELAY,
+            time + SERVER_DELAY,
+        )
     {
         return false;
     }
@@ -2523,6 +2715,121 @@ fn rank_prefixes(kept: &Kept) -> HashMap<u64, &'static str> {
     out
 }
 
+/// `Dhuum.HandleEtherealSeals`: the gadgets without health and with a hitbox width of 16 that do not
+/// move and stand at one of the seal positions.
+fn dhuum_seals(kept: &Kept, table: evtc_ingest::AgentTable<'_>) -> std::collections::HashSet<u64> {
+    const POSITIONS: [[f32; 3]; 7] = [
+        [16_894.21, 1_212.254_5, -6_209.89],
+        [16_844.303, 78.949_524, -6_211.911_6],
+        [15_938.565, -579.997_4, -6_211.426_3],
+        [14_871.911, -256.892_6, -6_211.333],
+        [14_406.419, 766.097_96, -6_211.389_6],
+        [14_923.716, 1_766.715, -6_210.492_7],
+        [16_053.133, 1_966.059_8, -6_207.706],
+    ];
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let point = |e: &evtc_ingest::CombatRecord| {
+        [
+            f32::from_bits((e.dst_agent & 0xFFFF_FFFF) as u32),
+            f32::from_bits((e.dst_agent >> 32) as u32),
+            f32::from_bits(e.value.cast_unsigned()),
+        ]
+    };
+    let candidates: std::collections::HashSet<u64> = kept
+        .events
+        .iter()
+        .filter(|e| e.state_change == sc::MAX_HEALTH_UPDATE && e.dst_agent <= 1 && e.src_agent != 0)
+        .map(|e| redirect(e.src_agent))
+        .filter(|a| {
+            table
+                .iter()
+                .any(|t| t.address() == *a && t.hitbox_width() == 16)
+        })
+        .collect();
+    let mut moving: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let mut standing: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let mut at_seal: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    for e in kept.events.iter().filter(|e| e.src_agent != 0) {
+        let agent = redirect(e.src_agent);
+        if !candidates.contains(&agent) {
+            continue;
+        }
+        let [x, y, z] = point(e);
+        if e.state_change == sc::VELOCITY {
+            standing.insert(agent);
+            if x * x + y * y + z * z > 0.0 {
+                moving.insert(agent);
+            }
+        } else if e.state_change == sc::POSITION
+            && POSITIONS
+                .iter()
+                .any(|p| (p[0] - x).powi(2) + (p[1] - y).powi(2) + (p[2] - z).powi(2) < 1e-4)
+        {
+            at_seal.insert(agent);
+        }
+    }
+    at_seal
+        .into_iter()
+        .filter(|a| standing.contains(a) && !moving.contains(a))
+        .collect()
+}
+
+/// `Dhuum.SpecialCastEventProcess`: the interactions of players with an ethereal seal are casts of the
+/// skill `DhuumEtherealSealInteract` (-58). An interaction is interrupted when it ends with a cancel,
+/// or when it ends in a way other than ended or reset by the gadget.
+fn dhuum_seal_casts(kept: &Kept, table: evtc_ingest::AgentTable<'_>) -> Vec<EnemyCast> {
+    /// `SkillIDs.ArcDPSGenericGadgetInteract`, `Activation.Cancel`, `AnimationStart.GadgetInteract`,
+    /// `AnimationStop.Ended` and `AnimationStop.GadgetViaReset`.
+    const INTERACT: u32 = 23_302;
+    const CANCEL: u8 = 4;
+    const GADGET_INTERACT: u8 = 6;
+    const ENDED: u8 = 5;
+    const VIA_RESET: u8 = 19;
+    let seals = dhuum_seals(kept, table);
+    if seals.is_empty() {
+        return Vec::new();
+    }
+    let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
+    let mut casts = Vec::new();
+    let mut open: HashMap<u64, &evtc_ingest::CombatRecord> = HashMap::new();
+    for e in kept.events.iter().filter(|e| {
+        e.skill_id == INTERACT
+            && e.src_agent != 0
+            && matches!(e.state_change, sc::ANIMATION_START | sc::ANIMATION_STOP)
+    }) {
+        let caster = redirect(e.src_agent);
+        if e.state_change == sc::ANIMATION_START {
+            open.insert(caster, e);
+            continue;
+        }
+        let Some(start) = open.remove(&caster) else {
+            continue;
+        };
+        if !seals.contains(&redirect(start.dst_agent)) {
+            continue;
+        }
+        let mut duration = i64::from(e.value);
+        let real = e.time - start.time;
+        if (duration - real).abs() > SERVER_DELAY {
+            duration = real;
+        }
+        let interrupted = e.is_activation == CANCEL
+            || (start.result == GADGET_INTERACT && !matches!(e.result, ENDED | VIA_RESET));
+        casts.push(EnemyCast {
+            address: caster,
+            caster: String::new(),
+            skill: ei_data::skill_ids::DHUUM_ETHEREAL_SEAL_INTERACT,
+            start: start.time,
+            duration,
+            interrupted,
+            unknown: false,
+            expected: i64::from(start.buff_dmg),
+        });
+    }
+    casts.retain(|c| c.duration > 1);
+    casts
+}
+
 /// An animated cast by an enemy (`AnimatedCastEvent`).
 struct EnemyCast {
     address: u64,
@@ -2531,6 +2838,10 @@ struct EnemyCast {
     start: i64,
     duration: i64,
     interrupted: bool,
+    /// The end of the cast is not known.
+    unknown: bool,
+    /// The duration the game announced (`CastEvent.ExpectedDuration`).
+    expected: i64,
 }
 
 /// The animated casts of the enemies (`CombatEventFactory.CreateCastEvents`): a start pairs with
@@ -2546,8 +2857,8 @@ fn enemy_casts(
     const ANIM_WITH_SCALED_DURATIONS: i32 = 20_191_107;
     type Open<'a> = HashMap<(u64, u32), &'a evtc_ingest::CombatRecord>;
     let redirect = |a: u64| *kept.agent_redirection.get(&a).unwrap_or(&a);
-    // (caster address, skill, start, duration, unknown end, interrupted)
-    let mut casts: Vec<(u64, u32, i64, i64, bool, bool)> = Vec::new();
+    // (caster address, skill, start, duration, unknown end, interrupted, expected duration)
+    let mut casts: Vec<(u64, u32, i64, i64, bool, bool, i64)> = Vec::new();
     let expected = |start: &evtc_ingest::CombatRecord| {
         i64::from(if kept.version.build >= ANIM_WITH_SCALED_DURATIONS {
             start.buff_dmg
@@ -2574,6 +2885,7 @@ fn enemy_casts(
                     expected(previous),
                     true,
                     false,
+                    expected(previous),
                 ));
             }
         } else if let Some(start) = open.remove(&key) {
@@ -2589,6 +2901,7 @@ fn enemy_casts(
                 duration,
                 false,
                 e.is_activation == CANCEL,
+                expected(start),
             ));
         } else {
             let duration = i64::from(e.value);
@@ -2600,12 +2913,21 @@ fn enemy_casts(
                     duration,
                     false,
                     e.is_activation == CANCEL,
+                    duration,
                 ));
             }
         }
     }
     for ((caster, skill), start) in open {
-        casts.push((caster, skill, start.time, expected(start), true, false));
+        casts.push((
+            caster,
+            skill,
+            start.time,
+            expected(start),
+            true,
+            false,
+            expected(start),
+        ));
     }
     casts.sort_by_key(|c| (c.0, c.2));
     // a cast of unknown end stops when the next one of the caster starts
@@ -2622,13 +2944,15 @@ fn enemy_casts(
         // casts of players that last at most 1 ms are dropped
         .filter(|c| !(squad.contains(&c.0) && c.3 <= 1))
         .map(
-            |(caster, skill, start, duration, _, interrupted)| EnemyCast {
+            |(caster, skill, start, duration, unknown, interrupted, expected)| EnemyCast {
                 address: caster,
                 caster: enemies[&caster].clone(),
                 skill: i64::from(skill),
                 start,
                 duration,
                 interrupted,
+                unknown,
+                expected,
             },
         )
         .collect()
@@ -2644,6 +2968,7 @@ fn cast_filter(filter: ei_data::mechanics::Filter, cast: &EnemyCast) -> bool {
         Filter::DurationAtMost(n) => cast.duration <= n,
         Filter::Interrupted => cast.interrupted,
         Filter::NotInterrupted => !cast.interrupted,
+        Filter::CastCompleted => !cast.interrupted && !cast.unknown,
         _ => true,
     }
 }
