@@ -60,7 +60,7 @@ public class HTMLBuilder
         return Convert.ToBase64String(mso.ToArray());
     }
 
-    public HTMLBuilder(ParsedEvtcLog log, HTMLSettings settings, HTMLAssets assets, Version parserVersion, UploadResults uploadResults)
+    public HTMLBuilder(ParsedEvtcLog log, HTMLBuilderSettings settings, HTMLAssets assets, Version parserVersion, UploadResults uploadResults)
     {
         if (settings == null)
         {

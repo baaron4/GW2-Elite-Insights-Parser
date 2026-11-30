@@ -14,7 +14,7 @@ namespace GW2EIBuilders.JsonModels.JsonActors;
 internal static class JsonNPCBuilder
 {
 
-    public static JsonNPC BuildJsonNPC(SingleActor npc, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static JsonNPC BuildJsonNPC(SingleActor npc, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         var jsonNPC = new JsonNPC();
         JsonActorBuilder.FillJsonActor(jsonNPC, npc, log, settings, usedData);
@@ -79,14 +79,14 @@ internal static class JsonNPCBuilder
         jsonNPC.Buffs = GetNPCJsonBuffsUptime(npc, log, settings, usedData, false, false);
         jsonNPC.BuffVolumes = GetNPCJsonBuffVolumes(npc, log, usedData, false, false);
         // Breakbar
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             jsonNPC.BreakbarPercents = npc.GetBreakbarPercentUpdates(log).Select(x => new List<double>() { x.Start, x.Value }).ToList();
         }
         return jsonNPC;
     }
 
-    internal static List<JsonBuffsUptime> GetNPCJsonBuffsUptime(SingleActor npc, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData, bool useActiveTime, bool isMinion)
+    internal static List<JsonBuffsUptime> GetNPCJsonBuffsUptime(SingleActor npc, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData, bool useActiveTime, bool isMinion)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
         var buffs = phases.Select(x => useActiveTime ? npc.GetActiveBuffs(ParserHelper.BuffEnum.Self, log, x.Start, x.End) : npc.GetBuffs(ParserHelper.BuffEnum.Self, log, x.Start, x.End)).ToList();

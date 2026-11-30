@@ -7,11 +7,11 @@ using GW2EIJSON;
 
 namespace GW2EIBuilders;
 
-public class RawFormatBuilder
+public class JSONBuilder
 {
     private readonly JsonLog _jsonLog;
 
-    public RawFormatBuilder(ParsedEvtcLog log, RawFormatSettings settings, Version parserVersion, UploadResults uploadResults)
+    public JSONBuilder(ParsedEvtcLog log, JSONBuilderSettings settings, Version parserVersion, UploadResults uploadResults)
     {
         if (settings == null)
         {

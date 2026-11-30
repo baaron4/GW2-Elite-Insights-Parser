@@ -15,7 +15,7 @@ namespace GW2EIBuilders.JsonModels.JsonActors;
 internal static class JsonActorBuilder
 {
 
-    public static void FillJsonActor(JsonActor jsonActor, SingleActor actor, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static void FillJsonActor(JsonActor jsonActor, SingleActor actor, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
         //
@@ -62,7 +62,7 @@ internal static class JsonActorBuilder
             jsonActor.Rotation = JsonRotationBuilder.BuildJsonRotationList(log, casts.GroupBy(x => x.SkillID), usedData).ToList();
         }
         //
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             var damage1S = new IReadOnlyList<int>[phases.Count];
             var powerDamage1S = new IReadOnlyList<int>[phases.Count];
@@ -89,7 +89,7 @@ internal static class JsonActorBuilder
         jsonActor.TotalDamageDist = BuildDamageDistData(actor, phases, log, usedData);
         jsonActor.TotalDamageTaken = BuildDamageTakenDistData(actor, phases, log, usedData);
         //
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             IReadOnlyDictionary<long, BuffGraph> buffGraphs = actor.GetBuffGraphs(log);
             jsonActor.BoonsStates = JsonBuffsUptimeBuilder.GetBuffStates(buffGraphs[SkillIDs.NumberOfBoons]);

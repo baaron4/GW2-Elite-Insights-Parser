@@ -42,7 +42,7 @@ internal static class JsonBuffsUptimeBuilder
     }
 
 
-    public static JsonBuffsUptime BuildJsonBuffsUptime(SingleActor actor, long buffID, ParsedEvtcLog log, RawFormatSettings settings, List<JsonBuffsUptimeData> buffData, UsedJsonData usedData, bool ignoreGraphs, bool isMinion)
+    public static JsonBuffsUptime BuildJsonBuffsUptime(SingleActor actor, long buffID, ParsedEvtcLog log, JSONBuilderSettings settings, List<JsonBuffsUptimeData> buffData, UsedJsonData usedData, bool ignoreGraphs, bool isMinion)
     {
         var jsonBuffsUptime = new JsonBuffsUptime
         {
@@ -50,7 +50,7 @@ internal static class JsonBuffsUptimeBuilder
             BuffData = isMinion ? buffData.Select(x => x.Uptime > 0 || x.Presence > 0 ? x : null).ToList()! : buffData
         };
         usedData.buffs.TryAdd(buffID, log.Buffs.BuffsByIDs[buffID]);
-        if (settings.RawFormatTimelineArrays && !ignoreGraphs)
+        if (settings.TimelineArrays && !ignoreGraphs)
         {
             jsonBuffsUptime.States = GetBuffStates(actor.GetBuffGraphs(log)[buffID]);
             IReadOnlyDictionary<long, BuffByActorStatistics> buffDicts = actor.GetBuffsDictionary(log, log.LogData.LogStart, log.LogData.LogEnd);

@@ -9,10 +9,10 @@ namespace GW2EIBuilders.JsonModels.JsonActorUtilities.JsonExtensions.EXTHealing;
 internal static class EXTJsonPlayerHealingStatsBuilder
 {
 
-    public static EXTJsonPlayerHealingStats BuildPlayerHealingStats(SingleActor a, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static EXTJsonPlayerHealingStats BuildPlayerHealingStats(SingleActor a, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
-        int phasesCountIfRawFormatRequested = settings.RawFormatTimelineArrays ? phases.Count : 0;
+        int phasesCountIfRawFormatRequested = settings.TimelineArrays ? phases.Count : 0;
 
         var outgoingHealingAllies = new List<List<EXTJsonHealingStatistics.EXTJsonOutgoingHealingStatistics>>(log.Friendlies.Count);
         var outgoingHealing = new List<EXTJsonHealingStatistics.EXTJsonOutgoingHealingStatistics>(phases.Count);
@@ -27,7 +27,7 @@ internal static class EXTJsonPlayerHealingStatsBuilder
         List<IReadOnlyList<int>>? conversionHealingHealing1S;
         List<IReadOnlyList<int>>? hybridHealing1S;
 
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             alliedHealing1S = new(log.Friendlies.Count);
             alliedHealingPowerHealing1S = new(log.Friendlies.Count);
@@ -72,7 +72,7 @@ internal static class EXTJsonPlayerHealingStatsBuilder
             foreach (PhaseData phase in phases)
             {
                 outgoingHealingAlly.Add(EXTJsonHealingStatsBuilderCommons.BuildOutgoingHealingStatistics(a.EXTHealing.GetOutgoingHealStats(friendly, log, phase.Start, phase.End)));
-                if (settings.RawFormatTimelineArrays)
+                if (settings.TimelineArrays)
                 {
                     allyHealing1S.Add(a.EXTHealing.Get1SHealingList(log, phase.Start, phase.End, friendly, HealingStatsExtensionHandler.EXTHealingType.All));
                     allyHealingPowerHealing1S.Add(a.EXTHealing.Get1SHealingList(log, phase.Start, phase.End, friendly, HealingStatsExtensionHandler.EXTHealingType.HealingPower));
@@ -83,7 +83,7 @@ internal static class EXTJsonPlayerHealingStatsBuilder
             }
 
             outgoingHealingAllies.Add(outgoingHealingAlly);
-            if (settings.RawFormatTimelineArrays)
+            if (settings.TimelineArrays)
             {
                 alliedHealing1S!.Add(allyHealing1S);
                 alliedHealingPowerHealing1S!.Add(allyHealingPowerHealing1S);
@@ -97,7 +97,7 @@ internal static class EXTJsonPlayerHealingStatsBuilder
         {
             outgoingHealing.Add(EXTJsonHealingStatsBuilderCommons.BuildOutgoingHealingStatistics(a.EXTHealing.GetOutgoingHealStats(null, log, phase.Start, phase.End)));
             incomingHealing.Add(EXTJsonHealingStatsBuilderCommons.BuildIncomingHealingStatistics(a.EXTHealing.GetIncomingHealStats(null, log, phase.Start, phase.End)));
-            if (settings.RawFormatTimelineArrays)
+            if (settings.TimelineArrays)
             {
                 healing1S!.Add(a.EXTHealing.Get1SHealingList(log, phase.Start, phase.End, null, HealingStatsExtensionHandler.EXTHealingType.All));
                 healingReceived1S.Add(a.EXTHealing.Get1SHealingReceivedList(log, phase.Start, phase.End, null, HealingStatsExtensionHandler.EXTHealingType.All));

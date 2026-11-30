@@ -8,7 +8,7 @@ namespace GW2EIBuilders.JsonModels.JsonActorUtilities.JsonExtensions.EXTBarrier;
 internal static class EXTJsonPlayerBarrierStatsBuilder
 {
 
-    public static EXTJsonPlayerBarrierStats BuildPlayerBarrierStats(SingleActor a, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static EXTJsonPlayerBarrierStats BuildPlayerBarrierStats(SingleActor a, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
         var outgoingBarrierAllies = new List<List<EXTJsonBarrierStatistics.EXTJsonOutgoingBarrierStatistics>>(log.Friendlies.Count);
@@ -30,7 +30,7 @@ internal static class EXTJsonPlayerBarrierStatsBuilder
             foreach (PhaseData phase in phases)
             {
                 outgoingBarrierAlly.Add(EXTJsonBarrierStatsBuilderCommons.BuildOutgoingBarrierStatistics(a.EXTBarrier.GetOutgoingBarrierStats(friendly, log, phase.Start, phase.End)));
-                if (settings.RawFormatTimelineArrays)
+                if (settings.TimelineArrays)
                 {
                     allyBarrier1S.Add(a.EXTBarrier.Get1SBarrierList(log, phase.Start, phase.End, friendly));
                 }
@@ -46,7 +46,7 @@ internal static class EXTJsonPlayerBarrierStatsBuilder
         {
             outgoingBarrier.Add(EXTJsonBarrierStatsBuilderCommons.BuildOutgoingBarrierStatistics(a.EXTBarrier.GetOutgoingBarrierStats(null, log, phase.Start, phase.End)));
             incomingBarrier.Add(EXTJsonBarrierStatsBuilderCommons.BuildIncomingBarrierStatistics(a.EXTBarrier.GetIncomingBarrierStats(null, log, phase.Start, phase.End)));
-            if (settings.RawFormatTimelineArrays)
+            if (settings.TimelineArrays)
             {
                 barrier1S.Add(a.EXTBarrier.Get1SBarrierList(log, phase.Start, phase.End, null));
                 barrierReceived1S.Add(a.EXTBarrier.Get1SBarrierReceivedList(log, phase.Start, phase.End, null));
@@ -55,7 +55,7 @@ internal static class EXTJsonPlayerBarrierStatsBuilder
             totalIncomingBarrierDist.Add(EXTJsonBarrierStatsBuilderCommons.BuildBarrierDistList(a.EXTBarrier.GetIncomingBarrierEvents(null, log, phase.Start, phase.End).GroupBy(x => x.SkillID), log, usedData).ToList());
         }
 
-        if (!settings.RawFormatTimelineArrays)
+        if (!settings.TimelineArrays)
         {
             alliedBarrier1S = null;
             barrier1S = null;

@@ -6,7 +6,7 @@ namespace GW2EIBuilders.JsonModels;
 
 internal static class JsonCombatReplayMetaDataBuilder
 {
-    public static JsonCombatReplayMetaData BuildJsonCombatReplayMetaData(ParsedEvtcLog log, RawFormatSettings settings)
+    public static JsonCombatReplayMetaData BuildJsonCombatReplayMetaData(ParsedEvtcLog log, JSONBuilderSettings settings)
     {
         CombatReplayMap map = log.LogData.Logic.GetCombatReplayMap(log);
         var (actors, decorationRendering, decorationMetadata) = log.GetCombatReplayDescriptions([], [], []);

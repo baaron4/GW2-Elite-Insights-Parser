@@ -12,7 +12,7 @@ namespace GW2EIBuilders.JsonModels.JsonActors;
 internal static class JsonMinionInstanceBuilder
 {
 
-    public static JsonMinionInstance BuildJsonMinionInstance(SingleActor minion, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData, bool friendly)
+    public static JsonMinionInstance BuildJsonMinionInstance(SingleActor minion, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData, bool friendly)
     {
         var jsonMinionInstance = new JsonMinionInstance
         {
@@ -38,7 +38,7 @@ internal static class JsonMinionInstanceBuilder
             jsonMinionInstance.Rotation = JsonRotationBuilder.BuildJsonRotationList(log, minionCastEvents.GroupBy(x => x.SkillID), usedData).ToList();
         }
 
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             IReadOnlyDictionary<long, BuffGraph> buffGraphs = minion.GetBuffGraphs(log);
             jsonMinionInstance.BoonsStates = JsonBuffsUptimeBuilder.GetBuffStates(buffGraphs[SkillIDs.NumberOfBoons]);

@@ -208,7 +208,7 @@ internal partial class SettingsWindow : Window
 
     private async void CreateJSONSchemaButton_Click(object sender, RoutedEventArgs e)
     {
-        RawFormatBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
+        JSONBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
         var messageWindow = new MessageWindow("JSON Schema has been created", _trace);
         await messageWindow.ShowDialog(this);
     }

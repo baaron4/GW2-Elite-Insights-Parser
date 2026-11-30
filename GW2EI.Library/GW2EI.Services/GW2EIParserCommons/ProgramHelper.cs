@@ -431,7 +431,7 @@ public sealed class ProgramHelper : IDisposable
                         var uploadResult = new UploadResults();
                         {
                             var ms = new MemoryStream();
-                            var builder = new RawFormatBuilder(logToUse, new RawFormatSettings(), ParserVersion, uploadResult);
+                            var builder = new JSONBuilder(logToUse, new JSONBuilderSettings(), ParserVersion, uploadResult);
 
                             builder.CreateJSON(ms, false);
 
@@ -442,7 +442,7 @@ public sealed class ProgramHelper : IDisposable
                         {
                             var ms = new MemoryStream();
                             var sw = new StreamWriter(ms, NoBOMEncodingUTF8);
-                            var builder = new HTMLBuilder(logToUse, new HTMLSettings(), htmlAssets, ParserVersion, uploadResult);
+                            var builder = new HTMLBuilder(logToUse, new HTMLBuilderSettings(), htmlAssets, ParserVersion, uploadResult);
 
                             builder.CreateHTML(sw, null);
                             sw.Close();
@@ -731,7 +731,7 @@ public sealed class ProgramHelper : IDisposable
             using (var sw = new StreamWriter(fs))
             {
                 var builder = new HTMLBuilder(log,
-                    new HTMLSettings(
+                    new HTMLBuilderSettings(
                         Settings.HtmlExternalScriptsPath,
                         Settings.HtmlExternalScriptsCdn
                     )
@@ -763,7 +763,7 @@ public sealed class ProgramHelper : IDisposable
         }
         if (Settings.SaveOutJSON)
         {
-            var builder = new RawFormatBuilder(log, new RawFormatSettings() { RawFormatTimelineArrays = Settings.RawTimelineArrays }, ParserVersion, uploadResults);
+            var builder = new JSONBuilder(log, new JSONBuilderSettings() { TimelineArrays = Settings.RawTimelineArrays }, ParserVersion, uploadResults);
             if (Settings.SaveOutJSON)
             {
                 using var _t1 = new AutoTrace("Generate JSON");

@@ -90,7 +90,7 @@ internal static class Program
 
             if (args.Contains("-schema"))
             {
-                RawFormatBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
+                JSONBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
                 parserArgOffset += 1;
             }
 

@@ -21,7 +21,7 @@ namespace GW2EIBuilders.JsonModels.JsonActors;
 internal static class JsonPlayerBuilder
 {
 
-    public static JsonPlayer BuildJsonPlayer(SingleActor player, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static JsonPlayer BuildJsonPlayer(SingleActor player, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         var jsonPlayer = new JsonPlayer();
         JsonActorBuilder.FillJsonActor(jsonPlayer, player, log, settings, usedData);
@@ -66,7 +66,7 @@ internal static class JsonPlayerBuilder
         var statsTargets = new JsonStatistics.JsonGameplayStats[log.LogData.Logic.Targets.Count][];
         var targetDamageDist = new IReadOnlyList<JsonDamageDist>[log.LogData.Logic.Targets.Count][];
 
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             var damageTaken1S = new IReadOnlyList<int>[phases.Count];
             var powerDamageTaken1S = new IReadOnlyList<int>[phases.Count];
@@ -96,7 +96,7 @@ internal static class JsonPlayerBuilder
             for (int i = 0; i < phases.Count; i++)
             {
                 PhaseData phase = phases[i];
-                if (settings.RawFormatTimelineArrays)
+                if (settings.TimelineArrays)
                 {
                     graph1SDamageList[i] = player.GetDamageGraph(log, phase.Start, phase.End, target, DamageType.All).Values;
                     graph1SPowerDamageList[i] = player.GetDamageGraph(log, phase.Start, phase.End, target, DamageType.Power).Values;
@@ -110,7 +110,7 @@ internal static class JsonPlayerBuilder
                     log, usedData
                 );
             }
-            if (settings.RawFormatTimelineArrays)
+            if (settings.TimelineArrays)
             {
                 targetDamage1S[j] = graph1SDamageList;
                 targetPowerDamage1S[j] = graph1SPowerDamageList;
@@ -121,7 +121,7 @@ internal static class JsonPlayerBuilder
             dpsTargets[j] = phases.Select(phase => JsonStatisticsBuilder.BuildJsonDPS(player.GetDamageStats(target, log, phase.Start, phase.End))).ToArray();
             statsTargets[j] = phases.Select(phase => JsonStatisticsBuilder.BuildJsonGameplayStats(player.GetOffensiveStats(target, log, phase.Start, phase.End))).ToArray();
         }
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             jsonPlayer.TargetDamage1S = targetDamage1S;
             jsonPlayer.TargetPowerDamage1S = targetPowerDamage1S;
@@ -246,7 +246,7 @@ internal static class JsonPlayerBuilder
         return uptimes;
     }
 
-    private static List<JsonBuffsUptime> GetPlayerJsonBuffsUptime(SingleActor player, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData, bool useActiveTime)
+    private static List<JsonBuffsUptime> GetPlayerJsonBuffsUptime(SingleActor player, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData, bool useActiveTime)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
         var buffs = phases.Select(phase => useActiveTime ? player.GetActiveBuffs(BuffEnum.Self, log, phase.Start, phase.End) : player.GetBuffs(BuffEnum.Self, log, phase.Start, phase.End)).ToList();
@@ -340,7 +340,7 @@ internal static class JsonPlayerBuilder
         return uptimes;
     }
 
-    private static List<JsonBuffVolumes> GetPlayerJsonBuffVolumes(SingleActor player, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData, bool useActiveTime)
+    private static List<JsonBuffVolumes> GetPlayerJsonBuffVolumes(SingleActor player, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData, bool useActiveTime)
     {
         IReadOnlyList<PhaseData> phases = log.LogData.GetPhases(log);
         var buffVolumes = phases.Select(phase => useActiveTime ? player.GetActiveBuffVolumes(BuffEnum.Self, log, phase.Start, phase.End) : player.GetBuffVolumes(BuffEnum.Self, log, phase.Start, phase.End)).ToList();

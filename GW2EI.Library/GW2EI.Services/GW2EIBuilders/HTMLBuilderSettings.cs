@@ -1,6 +1,6 @@
 ﻿namespace GW2EIBuilders;
 
-public class HTMLSettings
+public class HTMLBuilderSettings
 {
 
     public bool HTMLLightTheme { get; init; } = false;
@@ -12,11 +12,11 @@ public class HTMLSettings
     public readonly string? ExternalHtmlScriptsCdn;
     public bool CompressJson { get; init; } = true;
 
-    public HTMLSettings()
+    public HTMLBuilderSettings()
     {
     }
 
-    public HTMLSettings(string? externalHTMLScriptsPath, string? externalHTMLScriptsCdn)
+    public HTMLBuilderSettings(string? externalHTMLScriptsPath, string? externalHTMLScriptsCdn)
     {
         ExternalHtmlScriptsPath = externalHTMLScriptsPath;
         ExternalHtmlScriptsCdn = externalHTMLScriptsCdn;

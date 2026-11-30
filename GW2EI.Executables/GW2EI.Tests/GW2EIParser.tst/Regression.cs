@@ -23,7 +23,7 @@ sealed class Regression
         var data = GW2EIBuilders.JsonModels.JsonLogBuilder.BuildJsonLog(log!, new(), new Version(), new GW2EIBuilders.UploadResults(""));
         var player = data.Players![0];
         var mightData = player.BuffUptimes!.First(d => d.Id == 740).BuffData;
-        var generationSelf = mightData![0].Generated![player.Name!];
+        var generationSelf = mightData![0]!.Generated![player.Name!];
         Assert.AreEqual(2.383, generationSelf, 0);
     }
 }

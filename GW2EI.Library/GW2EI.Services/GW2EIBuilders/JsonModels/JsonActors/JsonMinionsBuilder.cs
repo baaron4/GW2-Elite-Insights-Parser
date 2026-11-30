@@ -15,7 +15,7 @@ namespace GW2EIBuilders.JsonModels.JsonActors;
 internal static class JsonMinionsBuilder
 {
 
-    public static JsonMinions BuildJsonMinions(Minions minionGroup, ParsedEvtcLog log, RawFormatSettings settings, UsedJsonData usedData)
+    public static JsonMinions BuildJsonMinions(Minions minionGroup, ParsedEvtcLog log, JSONBuilderSettings settings, UsedJsonData usedData)
     {
         var jsonMinions = new JsonMinions
         {

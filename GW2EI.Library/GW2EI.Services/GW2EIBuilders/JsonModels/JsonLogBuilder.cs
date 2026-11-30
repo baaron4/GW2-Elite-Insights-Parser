@@ -138,7 +138,7 @@ internal static class JsonLogBuilder
         public readonly HashSet<ulong> teams = new(5);
     };
 
-    public static JsonLog BuildJsonLog(ParsedEvtcLog log, RawFormatSettings settings, Version parserVersion, UploadResults uploadLinks)
+    public static JsonLog BuildJsonLog(ParsedEvtcLog log, JSONBuilderSettings settings, Version parserVersion, UploadResults uploadLinks)
     {
         var jsonLog = new JsonLog();
         //

@@ -6,7 +6,7 @@ namespace GW2EIBuilders.JsonModels.JsonActorUtilities;
 
 internal static class JsonActorCombatReplayDataBuilder
 {
-    public static JsonActorCombatReplayData BuildJsonActorCombatReplayDataBuilder(SingleActor actor, ParsedEvtcLog log, RawFormatSettings settings)
+    public static JsonActorCombatReplayData BuildJsonActorCombatReplayDataBuilder(SingleActor actor, ParsedEvtcLog log, JSONBuilderSettings settings)
     {
         CombatReplayMap map = log.LogData.Logic.GetCombatReplayMap(log);
         SingleActorCombatReplayDescription description = actor.GetCombatReplayDescription(map, log);
@@ -16,7 +16,7 @@ internal static class JsonActorCombatReplayDataBuilder
             Start = description.Start,
             End = description.End
         };
-        if (settings.RawFormatTimelineArrays)
+        if (settings.TimelineArrays)
         {
             //
             var jsonPositions = new List<IReadOnlyList<float>>(description.Positions.Count / 2);

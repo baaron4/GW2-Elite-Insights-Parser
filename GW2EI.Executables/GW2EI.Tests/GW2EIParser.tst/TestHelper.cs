@@ -15,8 +15,8 @@ internal static class TestHelper
     {
         DetailedWvWParse = true,
     };
-    private static readonly HTMLSettings htmlSettings = new();
-    private static readonly RawFormatSettings rawSettings = new();
+    private static readonly HTMLBuilderSettings htmlSettings = new();
+    private static readonly JSONBuilderSettings jsonSettings = new();
     private static readonly CSVSettings csvSettings = new(",");
     private static readonly HTMLAssets htmlAssets = new();
 
@@ -52,7 +52,7 @@ internal static class TestHelper
     public static void JsonString(ParsedEvtcLog log)
     {
         var ms = new MemoryStream();
-        var builder = new RawFormatBuilder(log, rawSettings, Version, new UploadResults());
+        var builder = new JSONBuilder(log, jsonSettings, Version, new UploadResults());
 
         builder.CreateJSON(ms, false);
     }
@@ -79,7 +79,7 @@ internal static class TestHelper
 
     public static JsonLog JsonLog(ParsedEvtcLog log)
     {
-        var builder = new RawFormatBuilder(log, rawSettings, Version, new UploadResults());
+        var builder = new JSONBuilder(log, jsonSettings, Version, new UploadResults());
         return builder.GetJson();
     }
 
