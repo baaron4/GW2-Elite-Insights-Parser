@@ -95,10 +95,9 @@ internal static class LogIDs
     {
         // leave last byte for future flags 0x00 should mean undetermined path
         public const long Story = 0x000001;
-        public const long P1 = 0x00002;
-        public const long P2 = 0x000003;
-        public const long P3 = 0x000004;
-        public const long P4 = 0x000005;
-        public const long P5 = 0x000006;
+        public const long P1 = 0x000010;
+        public const long P2 = 0x000020;
+        public const long P3 = 0x000040;
+        public const long P4 = 0x000080;
     }
 }
