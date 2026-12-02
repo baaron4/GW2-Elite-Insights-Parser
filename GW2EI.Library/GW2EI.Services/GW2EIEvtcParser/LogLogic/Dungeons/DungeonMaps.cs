@@ -61,7 +61,7 @@ internal static class DungeonMaps
             InstanceIconCrucibleOfEternity,
             CombatReplayCrucibleOfEternity,
             (975, 1178),
-            (-12288, -15360, 12288, 15360)),
+            (-11403, -13110, 13173, 17610)),
             CrucibleOfEternityStory,
             CrucibleOfEternityExplorable);
         Register(new(
