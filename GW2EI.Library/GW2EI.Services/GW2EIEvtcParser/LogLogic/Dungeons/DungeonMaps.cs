@@ -1,5 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using static GW2EIEvtcParser.LogLogic.LogCategories;
+﻿using static GW2EIEvtcParser.LogLogic.LogCategories;
 using static GW2EIEvtcParser.MapIDs;
 using static GW2EIEvtcParser.ParserHelpers.LogImages;
 
@@ -104,8 +103,8 @@ internal static class DungeonMaps
         return dungeons;
     }
 
-    internal static bool TryGetDungeon(int mapID, [NotNullWhen(true)] out DungeonMapInfo? info)
+    internal static DungeonMapInfo GetDungeon(int mapID)
     {
-        return _dungeonsByMapID.TryGetValue(mapID, out info);
+        return _dungeonsByMapID[mapID];
     }
 }
