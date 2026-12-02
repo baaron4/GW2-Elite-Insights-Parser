@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -59,15 +59,33 @@ internal class UnknownInstanceLogic : UnknownEncounterLogic
     internal override LogLogic AdjustLogic(AgentData agentData, List<CombatItem> combatData, EvtcParserSettings parserSettings)
     {
         CombatItem? mapIDEvent = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.MapID);
-        if (mapIDEvent != null && DungeonMaps.TryGetDungeon(MapIDEvent.GetMapID(mapIDEvent), out var dungeonMap))
-        {
-            return new DungeonInstanceLogic(GenericTriggerID, dungeonMap);
-        }
         // Handle potentially wrongly associated logs, we don't officially support pre-effect logs
         if (mapIDEvent != null && combatData.Any(x => x.IsEffect))
         {
-            switch (MapIDEvent.GetMapID(mapIDEvent))
+            int mapID = MapIDEvent.GetMapID(mapIDEvent);
+            switch (mapID)
             {
+                // Dungeons
+                case AscalonianCatacombsStory:
+                case AscalonianCatacombsExplorable:
+                case CaudecusManorStory:
+                case CaudecusManorExplorable:
+                case CitadelOfFlameStory:
+                case CitadelOfFlameExplorable:
+                case CrucibleOfEternityStory:
+                case CrucibleOfEternityExplorable:
+                case HonorOfTheWavesStory:
+                case HonorOfTheWavesExplorable:
+                case RuinedCityOfArah:
+                case SorrowsEmbraceStory:
+                case SorrowsEmbraceExplorable:
+                case TwilightArborStory:
+                case TwilightArborExplorable:
+                    if (!DungeonMaps.TryGetDungeon(mapID, out var dungeonMap))
+                    {
+                        throw new InvalidOperationException($"Dungeon map ID {mapID} is not registered.");
+                    }
+                    return new DungeonInstanceLogic(GenericTriggerID, dungeonMap);
                 // Fractals
                 case NightmareFractal:
                     return new NightmareInstance(GenericTriggerID);
