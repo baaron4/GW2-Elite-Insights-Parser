@@ -5,6 +5,7 @@ public class LogCategories
     internal enum LogCategory
     {
         Fractal,
+        Dungeon,
         RaidEncounter,
         RaidWing,
         WvW,
@@ -37,6 +38,15 @@ public class LogCategories
         LonelyTower,
         Kinfall,
         SolitaryThrone,
+        //Dungeons
+        AscalonianCatacombs,
+        CaudecusManor,
+        CitadelOfFlame,
+        CrucibleOfEternity,
+        HonorOfTheWaves,
+        RuinedCityOfArah,
+        SorrowsEmbrace,
+        TwilightArbor,
         //
         Grothmar,
         Bjora,
@@ -135,6 +145,23 @@ public class LogCategories
                 return "Silent Surf";
             case SubLogCategory.LonelyTower:
                 return "Lonely Tower";
+            //
+            case SubLogCategory.AscalonianCatacombs:
+                return "Ascalonian Catacombs";
+            case SubLogCategory.CaudecusManor:
+                return "Caudecus's Manor";
+            case SubLogCategory.CitadelOfFlame:
+                return "Citadel of Flame";
+            case SubLogCategory.CrucibleOfEternity:
+                return "Crucible of Eternity";
+            case SubLogCategory.HonorOfTheWaves:
+                return "Honor of the Waves";
+            case SubLogCategory.RuinedCityOfArah:
+                return "The Ruined City of Arah";
+            case SubLogCategory.SorrowsEmbrace:
+                return "Sorrow's Embrace";
+            case SubLogCategory.TwilightArbor:
+                return "Twilight Arbor";
             //
             case SubLogCategory.UnknownEncounter:
                 return "Unknown Encounter";

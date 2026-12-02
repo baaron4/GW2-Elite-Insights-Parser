@@ -56,8 +56,31 @@ internal static class LogImages
     internal const string CombatReplayEparch = "https://i.imgur.com/begYkfC.png";
     internal const string CombatReplayKinfall = "https://wiki.guildwars2.com/images/3/31/Kinfall_Fractal_map.jpg";
     internal const string CombatReplaySolitaryThrone = "https://wiki.guildwars2.com/images/5/55/Solitary_Throne_Fractal_map.jpg";
-
     #endregion FRACTALS
+
+    #region DUNGEONS
+
+    // Instance Icons
+    internal const string InstanceIconAscalonianCatacombs = "https://wiki.guildwars2.com/images/d/d5/Ascalonian_Catacombs_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconCaudecusManor = "https://wiki.guildwars2.com/images/e/e4/Caudecus%27s_Manor_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconCitadelOfFlame = "https://wiki.guildwars2.com/images/1/11/Citadel_of_Flame_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconCrucibleOfEternity = "https://wiki.guildwars2.com/images/c/c3/Crucible_of_Eternity_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconHonorOfTheWaves = "https://wiki.guildwars2.com/images/b/bb/Honor_of_the_Waves_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconRuinedCityOfArah = "https://wiki.guildwars2.com/images/b/bb/The_Ruined_City_of_Arah_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconSorrowsEmbrace = "https://wiki.guildwars2.com/images/a/ad/Sorrow%27s_Embrace_%28explorable%29_loading_screen.jpg";
+    internal const string InstanceIconTwilightArbor = "https://wiki.guildwars2.com/images/c/c7/Twilight_Arbor_%28explorable%29_loading_screen_new.jpg";
+
+    // Combat Replay Maps
+    internal const string CombatReplayAscalonianCatacombs = "https://wiki.guildwars2.com/images/7/7c/Ascalonian_Catacombs_map.jpg";
+    internal const string CombatReplayCaudecusManor = "https://wiki.guildwars2.com/images/b/be/Caudecus%27s_Manor_map.jpg";
+    internal const string CombatReplayCitadelOfFlame = "https://wiki.guildwars2.com/images/b/be/Citadel_of_Flame_map.jpg";
+    internal const string CombatReplayCrucibleOfEternity = "https://wiki.guildwars2.com/images/e/e8/Crucible_of_Eternity_map.jpg";
+    internal const string CombatReplayHonorOfTheWaves = "https://wiki.guildwars2.com/images/b/b8/Honor_of_the_Waves_%28Upper_Deck%29_map.jpg";
+    internal const string CombatReplayRuinedCityOfArah = "https://wiki.guildwars2.com/images/8/81/The_Ruined_City_of_Arah_map.jpg";
+    internal const string CombatReplaySorrowsEmbrace = "https://wiki.guildwars2.com/images/d/d3/Sorrow%27s_Embrace_map.jpg";
+    internal const string CombatReplayTwilightArbor = "https://wiki.guildwars2.com/images/e/e4/Twilight_Arbor_map_%28Root_Level%29.jpg";
+
+    #endregion DUNGEONS
 
     #region RAID WINGS
 

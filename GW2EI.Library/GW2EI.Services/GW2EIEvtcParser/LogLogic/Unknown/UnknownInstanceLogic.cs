@@ -59,6 +59,10 @@ internal class UnknownInstanceLogic : UnknownEncounterLogic
     internal override LogLogic AdjustLogic(AgentData agentData, List<CombatItem> combatData, EvtcParserSettings parserSettings)
     {
         CombatItem? mapIDEvent = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.MapID);
+        if (mapIDEvent != null && DungeonMaps.TryGetDungeon(MapIDEvent.GetMapID(mapIDEvent), out var dungeonMap))
+        {
+            return new DungeonInstanceLogic(GenericTriggerID, dungeonMap);
+        }
         // Handle potentially wrongly associated logs, we don't officially support pre-effect logs
         if (mapIDEvent != null && combatData.Any(x => x.IsEffect))
         {
