@@ -1,12 +1,20 @@
 ﻿using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.ParsedData;
+using static GW2EIEvtcParser.LogLogic.LogCategories;
 
 namespace GW2EIEvtcParser.LogLogic;
 
-internal sealed class DungeonInstanceLogic : UnknownInstanceLogic
+internal sealed class DungeonInstanceLogic : LogLogic
 {
 
-    internal DungeonInstanceLogic(int triggerID) : base(triggerID) { }
+    internal DungeonInstanceLogic(int triggerID) : base(triggerID)
+    {
+        ParseMode = ParseModeEnum.Instanced5;
+        SkillMode = SkillModeEnum.PvE;
+        Extension = "_dng";
+        LogID |= LogIDs.LogMasks.DungeonMask;
+        LogCategoryInformation.Category = LogCategory.Dungeon;
+    }
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
@@ -31,7 +39,18 @@ internal sealed class DungeonInstanceLogic : UnknownInstanceLogic
         {
             return "unknown dungeon";
         }
+
         DungeonMapInfo info = DungeonMaps.GetDungeon(mapEvent.MapID);
+        LogCategoryInformation.Category = LogCategory.Dungeon;
+        LogCategoryInformation.SubCategory = info.SubCategory;
+        Icon = info.Icon;
+        LogID |= info.Mask;
+
         return info.Name;
+    }
+
+    internal override IReadOnlyList<SpeciesIDs.TargetID> GetTargetsIDs()
+    {
+        throw new NotImplementedException();
     }
 }
