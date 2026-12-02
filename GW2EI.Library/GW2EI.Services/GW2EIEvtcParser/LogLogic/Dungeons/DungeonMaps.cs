@@ -50,44 +50,15 @@ internal static class DungeonMaps
             CaudecusManorStory,
             CaudecusManorExplorable);
         Register(new(
-            "Citadel of Flame",
-            SubLogCategory.CitadelOfFlame,
-            InstanceIconCitadelOfFlame,
-            CombatReplayCitadelOfFlame,
-            (1321, 1334),
-            (-15360, -15360, 15360, 15360),
-            LogIDs.DungeonMasks.CitadelOfFlameMask),
-            CitadelOfFlameStory,
-            CitadelOfFlameExplorable);
-        Register(new(
-            "Crucible of Eternity",
-            SubLogCategory.CrucibleOfEternity,
-            InstanceIconCrucibleOfEternity,
-            CombatReplayCrucibleOfEternity,
-            (975, 1178),
-            (-11403, -13110, 13173, 17610),
-            LogIDs.DungeonMasks.CrucibleOfEternityMask),
-            CrucibleOfEternityStory,
-            CrucibleOfEternityExplorable);
-        Register(new(
-            "Honor of the Waves",
-            SubLogCategory.HonorOfTheWaves,
-            InstanceIconHonorOfTheWaves,
-            CombatReplayHonorOfTheWaves,
-            (1230, 780),
-            (-15360, -12288, 15360, 15360),
-            LogIDs.DungeonMasks.HonorOfTheWavesMask),
-            HonorOfTheWavesStory,
-            HonorOfTheWavesExplorable);
-        Register(new(
-            "The Ruined City of Arah",
-            SubLogCategory.RuinedCityOfArah,
-            InstanceIconRuinedCityOfArah,
-            CombatReplayRuinedCityOfArah,
-            (2540, 2584),
-            (-24576, -24576, 24576, 24576),
-            LogIDs.DungeonMasks.RuinedCityOfArahMask),
-            RuinedCityOfArah);
+            "Twilight Arbor",
+            SubLogCategory.TwilightArbor,
+            InstanceIconTwilightArbor,
+            CombatReplayTwilightArbor,
+            (1524, 1328),
+            (-15360, -12288, 15360, 12288),
+            LogIDs.DungeonMasks.TwilightArborMask),
+            TwilightArborStory,
+            TwilightArborExplorable);
         Register(new(
             "Sorrow's Embrace",
             SubLogCategory.SorrowsEmbrace,
@@ -99,15 +70,44 @@ internal static class DungeonMaps
             SorrowsEmbraceStory,
             SorrowsEmbraceExplorable);
         Register(new(
-            "Twilight Arbor",
-            SubLogCategory.TwilightArbor,
-            InstanceIconTwilightArbor,
-            CombatReplayTwilightArbor,
-            (1524, 1328),
-            (-15360, -12288, 15360, 12288),
-            LogIDs.DungeonMasks.TwilightArborMask),
-            TwilightArborStory,
-            TwilightArborExplorable);
+            "Citadel of Flame",
+            SubLogCategory.CitadelOfFlame,
+            InstanceIconCitadelOfFlame,
+            CombatReplayCitadelOfFlame,
+            (1321, 1334),
+            (-15360, -15360, 15360, 15360),
+            LogIDs.DungeonMasks.CitadelOfFlameMask),
+            CitadelOfFlameStory,
+            CitadelOfFlameExplorable);
+        Register(new(
+            "Honor of the Waves",
+            SubLogCategory.HonorOfTheWaves,
+            InstanceIconHonorOfTheWaves,
+            CombatReplayHonorOfTheWaves,
+            (1230, 780),
+            (-15360, -12288, 15360, 15360),
+            LogIDs.DungeonMasks.HonorOfTheWavesMask),
+            HonorOfTheWavesStory,
+            HonorOfTheWavesExplorable);
+        Register(new(
+            "Crucible of Eternity",
+            SubLogCategory.CrucibleOfEternity,
+            InstanceIconCrucibleOfEternity,
+            CombatReplayCrucibleOfEternity,
+            (975, 1178),
+            (-11403, -13110, 13173, 17610),
+            LogIDs.DungeonMasks.CrucibleOfEternityMask),
+            CrucibleOfEternityStory,
+            CrucibleOfEternityExplorable);
+        Register(new(
+            "The Ruined City of Arah",
+            SubLogCategory.RuinedCityOfArah,
+            InstanceIconRuinedCityOfArah,
+            CombatReplayRuinedCityOfArah,
+            (2540, 2584),
+            (-24576, -24576, 24576, 24576),
+            LogIDs.DungeonMasks.RuinedCityOfArahMask),
+            RuinedCityOfArah);
 
         return dungeons;
     }

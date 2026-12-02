@@ -77,17 +77,17 @@ public static class MapIDs
     public const int AscalonianCatacombsExplorable = 36;
     public const int CaudecusManorStory = 75;
     public const int CaudecusManorExplorable = 76;
-    public const int CitadelOfFlameStory = 66;
-    public const int CitadelOfFlameExplorable = 69;
-    public const int CrucibleOfEternityStory = 81;
-    public const int CrucibleOfEternityExplorable = 82;
-    public const int HonorOfTheWavesStory = 70;
-    public const int HonorOfTheWavesExplorable = 71;
-    public const int RuinedCityOfArah = 112;
-    public const int SorrowsEmbraceStory = 63;
-    public const int SorrowsEmbraceExplorable = 64;
     public const int TwilightArborStory = 68;
     public const int TwilightArborExplorable = 67;
+    public const int SorrowsEmbraceStory = 63;
+    public const int SorrowsEmbraceExplorable = 64;
+    public const int CitadelOfFlameStory = 66;
+    public const int CitadelOfFlameExplorable = 69;
+    public const int HonorOfTheWavesStory = 70;
+    public const int HonorOfTheWavesExplorable = 71;
+    public const int CrucibleOfEternityStory = 81;
+    public const int CrucibleOfEternityExplorable = 82;
+    public const int RuinedCityOfArah = 112;
     #endregion
     #region Convergences
     public const int OuterNayosPublicConvergence = 1523;
