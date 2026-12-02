@@ -83,11 +83,22 @@ internal static class LogIDs
         // leave last byte for future flags 0x00 should mean undetermined path
         public const long AscalonianCatacombsMask = 0x000100;
         public const long CaudecusManorMask = 0x000200;
-        public const long CitadelOfFlameMask = 0x000300;
-        public const long CrucibleOfEternityMask = 0x000400;
-        public const long HonorOfTheWavesMask = 0x000500;
-        public const long RuinedCityOfArahMask = 0x000600;
-        public const long SorrowsEmbraceMask = 0x000700;
-        public const long TwilightArborMask = 0x000800;
+        public const long TwilightArborMask = 0x000300;
+        public const long SorrowsEmbraceMask = 0x000400;
+        public const long CitadelOfFlameMask = 0x000500;
+        public const long HonorOfTheWavesMask = 0x000600;
+        public const long CrucibleOfEternityMask = 0x000700;
+        public const long RuinedCityOfArahMask = 0x000800;
+    }
+
+    public static class DungeonSubMask
+    {
+        // leave last byte for future flags 0x00 should mean undetermined path
+        public const long Story = 0x000001;
+        public const long P1 = 0x00002;
+        public const long P2 = 0x000003;
+        public const long P3 = 0x000004;
+        public const long P4 = 0x000005;
+        public const long P5 = 0x000006;
     }
 }

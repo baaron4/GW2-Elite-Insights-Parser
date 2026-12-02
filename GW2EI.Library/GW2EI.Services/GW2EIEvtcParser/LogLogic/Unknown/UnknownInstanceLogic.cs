@@ -70,17 +70,17 @@ internal class UnknownInstanceLogic : UnknownEncounterLogic
                 case AscalonianCatacombsExplorable:
                 case CaudecusManorStory:
                 case CaudecusManorExplorable:
-                case CitadelOfFlameStory:
-                case CitadelOfFlameExplorable:
-                case CrucibleOfEternityStory:
-                case CrucibleOfEternityExplorable:
-                case HonorOfTheWavesStory:
-                case HonorOfTheWavesExplorable:
-                case RuinedCityOfArah:
-                case SorrowsEmbraceStory:
-                case SorrowsEmbraceExplorable:
                 case TwilightArborStory:
                 case TwilightArborExplorable:
+                case SorrowsEmbraceStory:
+                case SorrowsEmbraceExplorable:
+                case CitadelOfFlameStory:
+                case CitadelOfFlameExplorable:
+                case HonorOfTheWavesStory:
+                case HonorOfTheWavesExplorable:
+                case CrucibleOfEternityStory:
+                case CrucibleOfEternityExplorable:
+                case RuinedCityOfArah:
                     return new DungeonInstanceLogic(GenericTriggerID);
                 // Fractals
                 case NightmareFractal:
