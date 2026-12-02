@@ -10,7 +10,8 @@ internal sealed record DungeonMapInfo(
     string Icon,
     string ReplayMapImage,
     (int width, int height) ReplayMapImageSize,
-    (double minX, double minY, double maxX, double maxY) MapRect);
+    (double minX, double minY, double maxX, double maxY) MapRect,
+    long Mask);
 
 internal static class DungeonMaps
 {
@@ -34,7 +35,8 @@ internal static class DungeonMaps
             InstanceIconAscalonianCatacombs,
             CombatReplayAscalonianCatacombs,
             (1319, 1047),
-            (-15360, -12288, 15360, 12288)),
+            (-15360, -12288, 15360, 12288),
+            LogIDs.DungeonMasks.AscalonianCatacombsMask),
             AscalonianCatacombsStory,
             AscalonianCatacombsExplorable);
         Register(new(
@@ -43,7 +45,8 @@ internal static class DungeonMaps
             InstanceIconCaudecusManor,
             CombatReplayCaudecusManor,
             (1058, 670),
-            (-12288, -12288, 12288, 12288)),
+            (-12288, -12288, 12288, 12288),
+            LogIDs.DungeonMasks.CaudecusManorMask),
             CaudecusManorStory,
             CaudecusManorExplorable);
         Register(new(
@@ -52,7 +55,8 @@ internal static class DungeonMaps
             InstanceIconCitadelOfFlame,
             CombatReplayCitadelOfFlame,
             (1321, 1334),
-            (-15360, -15360, 15360, 15360)),
+            (-15360, -15360, 15360, 15360),
+            LogIDs.DungeonMasks.CitadelOfFlameMask),
             CitadelOfFlameStory,
             CitadelOfFlameExplorable);
         Register(new(
@@ -61,7 +65,8 @@ internal static class DungeonMaps
             InstanceIconCrucibleOfEternity,
             CombatReplayCrucibleOfEternity,
             (975, 1178),
-            (-11403, -13110, 13173, 17610)),
+            (-11403, -13110, 13173, 17610),
+            LogIDs.DungeonMasks.CrucibleOfEternityMask),
             CrucibleOfEternityStory,
             CrucibleOfEternityExplorable);
         Register(new(
@@ -70,7 +75,8 @@ internal static class DungeonMaps
             InstanceIconHonorOfTheWaves,
             CombatReplayHonorOfTheWaves,
             (1230, 780),
-            (-15360, -12288, 15360, 15360)),
+            (-15360, -12288, 15360, 15360),
+            LogIDs.DungeonMasks.HonorOfTheWavesMask),
             HonorOfTheWavesStory,
             HonorOfTheWavesExplorable);
         Register(new(
@@ -79,7 +85,8 @@ internal static class DungeonMaps
             InstanceIconRuinedCityOfArah,
             CombatReplayRuinedCityOfArah,
             (2540, 2584),
-            (-24576, -24576, 24576, 24576)),
+            (-24576, -24576, 24576, 24576),
+            LogIDs.DungeonMasks.RuinedCityOfArahMask),
             RuinedCityOfArah);
         Register(new(
             "Sorrow's Embrace",
@@ -87,7 +94,8 @@ internal static class DungeonMaps
             InstanceIconSorrowsEmbrace,
             CombatReplaySorrowsEmbrace,
             (1410, 1417),
-            (-18432, -18432, 18432, 18432)),
+            (-18432, -18432, 18432, 18432),
+            LogIDs.DungeonMasks.SorrowsEmbraceMask),
             SorrowsEmbraceStory,
             SorrowsEmbraceExplorable);
         Register(new(
@@ -96,7 +104,8 @@ internal static class DungeonMaps
             InstanceIconTwilightArbor,
             CombatReplayTwilightArbor,
             (1524, 1328),
-            (-15360, -12288, 15360, 12288)),
+            (-15360, -12288, 15360, 12288),
+            LogIDs.DungeonMasks.TwilightArborMask),
             TwilightArborStory,
             TwilightArborExplorable);
 
