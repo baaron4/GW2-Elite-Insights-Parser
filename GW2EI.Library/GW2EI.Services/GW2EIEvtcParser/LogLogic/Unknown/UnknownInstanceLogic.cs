@@ -81,11 +81,7 @@ internal class UnknownInstanceLogic : UnknownEncounterLogic
                 case SorrowsEmbraceExplorable:
                 case TwilightArborStory:
                 case TwilightArborExplorable:
-                    if (!DungeonMaps.TryGetDungeon(mapID, out var dungeonMap))
-                    {
-                        throw new InvalidOperationException($"Dungeon map ID {mapID} is not registered.");
-                    }
-                    return new DungeonInstanceLogic(GenericTriggerID, dungeonMap);
+                    return new DungeonInstanceLogic(GenericTriggerID);
                 // Fractals
                 case NightmareFractal:
                     return new NightmareInstance(GenericTriggerID);
