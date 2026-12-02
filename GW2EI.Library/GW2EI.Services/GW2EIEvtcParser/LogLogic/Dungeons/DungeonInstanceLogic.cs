@@ -1,12 +1,15 @@
 ﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
+using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.LogLogic.LogCategories;
+using static GW2EIEvtcParser.SpeciesIDs;
 
 namespace GW2EIEvtcParser.LogLogic;
 
 internal sealed class DungeonInstanceLogic : LogLogic
 {
-
+    private readonly List<TargetID> _targetIDs = [];
     internal DungeonInstanceLogic(int triggerID) : base(triggerID)
     {
         ParseMode = ParseModeEnum.Instanced5;
@@ -41,7 +44,6 @@ internal sealed class DungeonInstanceLogic : LogLogic
         }
 
         DungeonMapInfo info = DungeonMaps.GetDungeon(mapEvent.MapID);
-        LogCategoryInformation.Category = LogCategory.Dungeon;
         LogCategoryInformation.SubCategory = info.SubCategory;
         Icon = info.Icon;
         LogID |= info.Mask;
@@ -49,8 +51,24 @@ internal sealed class DungeonInstanceLogic : LogLogic
         return info.Name;
     }
 
+    internal override void EIEvtcParse(ulong gw2Build, EvtcVersionEvent evtcVersion, LogData logData, AgentData agentData, List<CombatItem> combatData, IReadOnlyDictionary<uint, ExtensionHandler> extensions)
+    {
+        CombatItem? mapIDEvent = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.MapID);
+
+        if (mapIDEvent == null)
+        {
+            return;
+        }
+        int mapID = MapIDEvent.GetMapID(mapIDEvent);
+
+        DungeonMapInfo info = DungeonMaps.GetDungeon(mapID);
+
+        _targetIDs.AddRange(info.Targets);
+        base.EIEvtcParse(gw2Build, evtcVersion, logData, agentData, combatData, extensions);
+    }
+
     internal override IReadOnlyList<SpeciesIDs.TargetID> GetTargetsIDs()
     {
-        throw new NotImplementedException();
+        return _targetIDs.Count > 0 ? _targetIDs : [TargetID.Instance];
     }
 }
