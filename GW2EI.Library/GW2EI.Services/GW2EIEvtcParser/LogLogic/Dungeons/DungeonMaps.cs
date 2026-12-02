@@ -1,6 +1,7 @@
 ﻿using static GW2EIEvtcParser.LogLogic.LogCategories;
 using static GW2EIEvtcParser.MapIDs;
 using static GW2EIEvtcParser.ParserHelpers.LogImages;
+using static GW2EIEvtcParser.SpeciesIDs;
 
 namespace GW2EIEvtcParser.LogLogic;
 
@@ -11,7 +12,11 @@ internal sealed record DungeonMapInfo(
     string ReplayMapImage,
     (int width, int height) ReplayMapImageSize,
     (double minX, double minY, double maxX, double maxY) MapRect,
-    long Mask);
+    long Mask,
+    TargetID[]? Targets = null)
+{
+    public TargetID[] Targets { get; init; } = Targets ?? [];
+};
 
 internal static class DungeonMaps
 {
