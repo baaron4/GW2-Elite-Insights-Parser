@@ -5,7 +5,6 @@ public class LogCategories
     internal enum LogCategory
     {
         Fractal,
-        Dungeon,
         RaidEncounter,
         RaidWing,
         WvW,
@@ -13,6 +12,7 @@ public class LogCategories
         Story,
         OpenWorld,
         Convergence,
+        Dungeon,
         UnknownEncounter,
         Unknown,
     };
