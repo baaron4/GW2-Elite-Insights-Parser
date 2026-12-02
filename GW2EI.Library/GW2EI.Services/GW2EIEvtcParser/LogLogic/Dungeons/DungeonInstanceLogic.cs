@@ -55,15 +55,16 @@ internal sealed class DungeonInstanceLogic : LogLogic
     {
         CombatItem? mapIDEvent = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.MapID);
 
-        if (mapIDEvent == null)
+
+        if (mapIDEvent != null)
         {
-            return;
+            int mapID = MapIDEvent.GetMapID(mapIDEvent);
+            DungeonMapInfo info = DungeonMaps.GetDungeon(mapID);
+
+            _targetIDs.AddRange(info.Targets);
         }
-        int mapID = MapIDEvent.GetMapID(mapIDEvent);
 
-        DungeonMapInfo info = DungeonMaps.GetDungeon(mapID);
-
-        _targetIDs.AddRange(info.Targets);
+        Targetless = _targetIDs.Count == 0;
         base.EIEvtcParse(gw2Build, evtcVersion, logData, agentData, combatData, extensions);
     }
 
