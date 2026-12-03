@@ -480,7 +480,9 @@ public static class JsonStatistics
         public double SkillCastUptimeNoAA;
 
         /// <summary>
-        /// Time, phase relative, at which the first condition tick has happened. Add relevant <see cref="JsonPhase.Start"/> in order to get encounter relative value and additionally apply <see cref="JsonLog.LogStartOffset"/> to it in order to get the evtc start relative value. 
+        /// Time, phase relative, at which the first condition tick has happened. \n
+        /// Add relevant <see cref="JsonPhase.Start"/> in order to get encounter relative value. \n
+        /// Additionally apply <see cref="JsonLog.LogStartOffset"/> to it in order to get the evtc start relative value. 
         /// </summary>
         public long FirstCycleTick;
     }
