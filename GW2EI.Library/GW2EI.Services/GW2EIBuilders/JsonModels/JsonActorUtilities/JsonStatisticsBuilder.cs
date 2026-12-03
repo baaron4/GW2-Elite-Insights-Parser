@@ -159,6 +159,7 @@ internal static class JsonStatisticsBuilder
             SwapCount = gameStats.WeaponSwapCount,
             SkillCastUptime = gameStats.SkillCastUptime,
             SkillCastUptimeNoAA = gameStats.SkillCastUptimeNoAutoAttack,
+            FirstCycleTick = gameStats.FirstCycleTick,
         };
         FillJsonGamePlayStats(jsonGameplayStatsAll, offStats);
         return jsonGameplayStatsAll;

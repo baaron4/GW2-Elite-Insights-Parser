@@ -4,10 +4,13 @@ namespace GW2EIEvtcParser.ParsedData;
 
 public class NonDirectHealthDamageEvent : HealthDamageEvent
 {
+    public readonly bool OnCycle;
     internal NonDirectHealthDamageEvent(CombatItem evtcItem, AgentData agentData, SkillData skillData, ConditionResult result) : base(evtcItem, agentData, skillData)
     {
         var cycle = GetBuffCycle(evtcItem.IsOffcycle);
         IsLifeLeech = cycle == BuffCycle.NotCycle_DamageToTargetOnHit || cycle == BuffCycle.NotCycle_DamageToTargetOnStackRemove;
+        OnCycle = cycle == BuffCycle.Cycle;
+
         HealthDamage = evtcItem.BuffDmg;
         IsAbsorbed = result == ConditionResult.InvulByBuff ||
             result == ConditionResult.InvulByPlayerSkill1 ||
@@ -29,7 +32,8 @@ public class NonDirectHealthDamageEvent : HealthDamageEvent
             evtcItem.OverstackValue > 0 ? (int)evtcItem.OverstackValue : HealthDamage
             :
             0;
-        HasHit = result == DamageResult.BuffCycle || result == DamageResult.BuffNotCycle ||
+        OnCycle = result == DamageResult.BuffCycle;
+        HasHit = OnCycle || result == DamageResult.BuffNotCycle ||
             result == DamageResult.BuffNotCycle_DamageToSourceOnHit || IsLifeLeech;
     }
 

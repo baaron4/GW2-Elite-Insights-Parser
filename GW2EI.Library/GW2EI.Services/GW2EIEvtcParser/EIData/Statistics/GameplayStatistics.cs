@@ -19,6 +19,9 @@ public class GameplayStatistics
     public readonly double AverageConditions;
     public readonly double AverageActiveConditions;
 
+    // tick
+    public readonly long FirstCycleTick;
+
     // Counts
     public readonly int WeaponSwapCount;
 
@@ -141,6 +144,8 @@ public class GameplayStatistics
         }
         AverageConditions = Math.Round(avgCondis / duration, ParserHelper.BuffDigit);
         AverageActiveConditions = activeDuration > 0 ? Math.Round(avgCondis / activeDuration, ParserHelper.BuffDigit) : 0.0;
+        //
+        FirstCycleTick = actor.GetDamageEvents(null, log, start, end).OfType<NonDirectHealthDamageEvent>().FirstOrDefault(x => x.OnCycle)?.Time - start ?? -1;
         //
         if (log.CanCombatReplay && log.FriendlyAgents.Contains(actor.AgentItem) && actor.HasCombatReplayPositions(log))
         {
