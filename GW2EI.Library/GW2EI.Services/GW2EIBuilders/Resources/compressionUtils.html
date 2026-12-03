@@ -1,17 +1,38 @@
-<script>
-
+<script type="module">
+    import brotliDecWasmPromise from "https://cdn.jsdelivr.net/npm/brotli-dec-wasm@2.3.2/+esm";
+    
     "use strict";
-    async function decompressBase64Brotli(base64String) {
+
+    function base64ToUint8Array(base64String) {
         const binaryString = atob(base64String.trim());
         const bytes = new Uint8Array(binaryString.length);
         for (let i = 0; i < binaryString.length; i++) {
             bytes[i] = binaryString.charCodeAt(i);
         }
+        return bytes;
+    }
+
+    async function decompressWithNativeStream(bytes) {
         const ds = new DecompressionStream("brotli");
         const writer = ds.writable.getWriter();
         writer.write(bytes);
         writer.close();
-        const decompressedBuffer = await new Response(ds.readable).arrayBuffer();
-        return new TextDecoder().decode(decompressedBuffer);
+        return new Response(ds.readable).arrayBuffer();
     }
+
+    async function decompressBase64Brotli(base64String) {
+        const bytes = base64ToUint8Array(base64String);
+        const decoder = new TextDecoder();
+
+        try {
+            const decompressedBuffer = await decompressWithNativeStream(bytes);
+            return decoder.decode(decompressedBuffer);
+        } catch (_err) {
+            const brotli = await brotliDecWasmPromise;
+            const decompressedBytes = brotli.decompress(bytes);
+            return decoder.decode(decompressedBytes);
+        }
+    }
+    window.decompressBase64Brotli = decompressBase64Brotli;
+    window.dispatchEvent(new Event("brotli-decompressor-ready"));
 </script>

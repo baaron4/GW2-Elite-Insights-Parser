@@ -173,6 +173,7 @@ public class HTMLBuilder
 
         // Compression stuff
         html.Replace("<!--${CompressionUtils}-->", _compressJson ? Properties.Resources.compressionUtils : "");
+        html.Replace("//<!--${doCompression}-->", _compressJson ? "const doCompression = true;" : "const doCompression = false;");
 
         _log.UpdateProgressWithCancellationCheck("HTML: building CSS");
         html.Replace("<!--${Css}-->", BuildCss(externalPath, cdnPath));

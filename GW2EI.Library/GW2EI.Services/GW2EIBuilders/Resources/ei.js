@@ -415,24 +415,32 @@ const onload = function () {
     
 }
 
+window.handleCompression = async () => {
+    logData = await window.decompressBase64Brotli(_logData);
+    logData = JSON.parse(logData);
+
+    crData = await window.decompressBase64Brotli(_crData);
+    crData = JSON.parse(crData);
+
+    graphData = await window.decompressBase64Brotli(_graphData);
+    graphData = JSON.parse(graphData);
+
+    healingStatsExtension = await window.decompressBase64Brotli(_healingStatsExtension);
+    healingStatsExtension = JSON.parse(healingStatsExtension);
+
+    barrierStatsExtension = await window.decompressBase64Brotli(_barrierStatsExtension);
+    barrierStatsExtension = JSON.parse(barrierStatsExtension);
+
+    onload();
+}
+
 window.onload = async () => {
     if (doCompression) {
-        logData = await decompressBase64Brotli(_logData);
-        logData = JSON.parse(logData);
-
-        crData = await decompressBase64Brotli(_crData);
-        crData = JSON.parse(crData);
-
-        graphData = await decompressBase64Brotli(_graphData);
-        graphData = JSON.parse(graphData);
-
-        healingStatsExtension = await decompressBase64Brotli(_healingStatsExtension);
-        healingStatsExtension = JSON.parse(healingStatsExtension);
-
-        barrierStatsExtension = await decompressBase64Brotli(_barrierStatsExtension);
-        barrierStatsExtension = JSON.parse(barrierStatsExtension);
-        
-        onload();
+        if (window.decompressBase64Brotli) {
+            await window.handleCompression();
+        } else {
+            window.addEventListener("brotli-decompressor-ready", window.handleCompression, { once: true });
+        }
     } else {
         onload();
     }
