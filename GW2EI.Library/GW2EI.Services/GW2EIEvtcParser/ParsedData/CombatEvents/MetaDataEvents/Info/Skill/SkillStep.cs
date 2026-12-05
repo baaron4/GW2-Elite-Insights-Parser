@@ -16,6 +16,13 @@ public class SkillStep
     public bool IsLoopStart => (Flags & (uint)SkillStepFlags.LoopStart) > 0;
     public bool IsLoopEnd => (Flags & (uint)SkillStepFlags.LoopEnd) > 0;
 
+    private const int MovementFlagCheckMask1 = (1 << 6) | (1 << 7);
+    private const int MovementFlagCheckMask2 = (1 << 4) | (1 << 5) | (1 << 6);
+
+    public bool HasMaybeDistanceBasedMovement => MoveDuration > 0 && ((Flags & MovementFlagCheckMask1) == MovementFlagCheckMask1 ||
+            (Flags & MovementFlagCheckMask2) == MovementFlagCheckMask2);
+
+
     internal SkillStep(CombatItem evtcItem, SkillAnimation animation)
     {
         Animation = animation;

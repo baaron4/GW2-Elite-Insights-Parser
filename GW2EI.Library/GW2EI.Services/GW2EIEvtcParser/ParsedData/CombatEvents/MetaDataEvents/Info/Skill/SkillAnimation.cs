@@ -26,6 +26,7 @@ public class SkillAnimation
     public bool IsValidLoop => LoopStartIndex >= 0 && LoopStartIndex <= LoopEndIndex;
     public bool IsValid => Steps.Count > 0 && (!HasLoop || IsValidLoop);
 
+    private bool IgnoreForComputation = false;
     internal SkillAnimation(SkillInfoEvent skillInfo)
     {
         SkillInfo = skillInfo;
@@ -46,6 +47,10 @@ public class SkillAnimation
     internal void AddStep(CombatItem evtcItem)
     {
         var step = new SkillStep(evtcItem, this);
+        if (step.HasMaybeDistanceBasedMovement)
+        {
+            IgnoreForComputation = true;
+        }
         if (step.IsLoopStart)
         {
             LoopStartIndex = _steps.Count;
@@ -175,7 +180,7 @@ public class SkillAnimation
 
     public int? ComputeFullStepDuration(TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
-        if (!IsValid)
+        if (!IsValid || IgnoreForComputation)
         {
             return null;
         }
@@ -184,6 +189,10 @@ public class SkillAnimation
 
     public int? ComputeStepTime(Func<SkillStep, bool> predicate, bool last, TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
+        if (IgnoreForComputation)
+        {
+            return null;
+        }
         var passed = 0;
         int? stepTime = null;
         foreach (var step in SimulateSteps(minLoop))
@@ -203,6 +212,10 @@ public class SkillAnimation
 
     public int? ComputeTriggerTime(Func<SkillTiming, bool> predicate, bool last, TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
+        if (IgnoreForComputation)
+        {
+            return null;
+        }
         InitTimingData();
         var passed = 0;
         int? triggerTime = null;
