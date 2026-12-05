@@ -72,6 +72,23 @@ public static class MapIDs
     public const int UrbanBattlegroundFractal = 950;
     public const int VolcanicFractal = 954;
     #endregion
+    #region Dungeons
+    public const int AscalonianCatacombsStory = 33;
+    public const int AscalonianCatacombsExplorable = 36;
+    public const int CaudecusManorStory = 75;
+    public const int CaudecusManorExplorable = 76;
+    public const int TwilightArborStory = 68;
+    public const int TwilightArborExplorable = 67;
+    public const int SorrowsEmbraceStory = 63;
+    public const int SorrowsEmbraceExplorable = 64;
+    public const int CitadelOfFlameStory = 66;
+    public const int CitadelOfFlameExplorable = 69;
+    public const int HonorOfTheWavesStory = 70;
+    public const int HonorOfTheWavesExplorable = 71;
+    public const int CrucibleOfEternityStory = 81;
+    public const int CrucibleOfEternityExplorable = 82;
+    public const int RuinedCityOfArah = 112;
+    #endregion
     #region Convergences
     public const int OuterNayosPublicConvergence = 1523;
     public const int OuterNayosPrivateConvergence = 1527;
