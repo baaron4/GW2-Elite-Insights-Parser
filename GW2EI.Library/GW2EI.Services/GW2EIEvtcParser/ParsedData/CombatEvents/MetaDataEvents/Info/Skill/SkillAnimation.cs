@@ -26,7 +26,7 @@ public class SkillAnimation
     public bool IsValidLoop => LoopStartIndex >= 0 && LoopStartIndex <= LoopEndIndex;
     public bool IsValid => Steps.Count > 0 && (!HasLoop || IsValidLoop);
 
-    private bool IgnoreForComputation = false;
+    private bool IgnoreForReturnControl = false;
     internal SkillAnimation(SkillInfoEvent skillInfo)
     {
         SkillInfo = skillInfo;
@@ -49,7 +49,7 @@ public class SkillAnimation
         var step = new SkillStep(evtcItem, this);
         if (step.HasMaybeDistanceBasedMovement)
         {
-            IgnoreForComputation = true;
+            IgnoreForReturnControl = true;
         }
         if (step.IsLoopStart)
         {
@@ -180,7 +180,7 @@ public class SkillAnimation
 
     public int? ComputeFullStepDuration(TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
-        if (!IsValid || IgnoreForComputation)
+        if (!IsValid)
         {
             return null;
         }
@@ -189,10 +189,6 @@ public class SkillAnimation
 
     public int? ComputeStepTime(Func<SkillStep, bool> predicate, bool last, TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
-        if (IgnoreForComputation)
-        {
-            return null;
-        }
         var passed = 0;
         int? stepTime = null;
         foreach (var step in SimulateSteps(minLoop))
@@ -212,10 +208,6 @@ public class SkillAnimation
 
     public int? ComputeTriggerTime(Func<SkillTiming, bool> predicate, bool last, TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
-        if (IgnoreForComputation)
-        {
-            return null;
-        }
         InitTimingData();
         var passed = 0;
         int? triggerTime = null;
@@ -240,6 +232,10 @@ public class SkillAnimation
 
     public int? ComputeControlReturn(TimeScale.Scaling? scaling = null, bool minLoop = false)
     {
+        if (IgnoreForReturnControl)
+        {
+            return null;
+        }
         return ComputeTriggerTime(timing => timing.IsControlReturn, false, scaling, minLoop) ?? ComputeFullStepDuration(scaling, minLoop);
     }
 
