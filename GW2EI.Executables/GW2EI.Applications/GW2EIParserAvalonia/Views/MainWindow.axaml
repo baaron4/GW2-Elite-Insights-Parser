@@ -164,7 +164,7 @@
 
                     <!-- Existing action -->
                     <DataGridTemplateColumn
-                        Header="Parse / Cancel"
+                        Header="Action"
                         SortMemberPath="ParseCancelAction"
                         Width="110">
 
