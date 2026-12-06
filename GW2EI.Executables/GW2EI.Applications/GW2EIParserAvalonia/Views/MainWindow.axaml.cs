@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -25,6 +26,7 @@ internal sealed partial class MainWindow : Window, IDisposable
     public MainWindow()
     {
         InitializeComponent();
+        AddHandler(KeyDownEvent, MainWindow_KeyDown, RoutingStrategies.Bubble, handledEventsToo: true);
         Closing += (sender, e) => Settings.Default.Save();
     }
 
@@ -35,9 +37,56 @@ internal sealed partial class MainWindow : Window, IDisposable
         UpdateFileWatcher();
     }
 
+
+    private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        if (LogFilesGrid.IsKeyboardFocusWithin && KeyboardShortcuts.HandleLogGridKeyDown(e, viewModel, _trace, ActivateCurrentCellCommand))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        e.Handled = await KeyboardShortcuts.HandleMainWindowKeyDownAsync(e, viewModel, _trace, FilePickerAsync, PopulateFromDirectoryAsync, CheckUpdatesAsync, SendAllToDiscordAsync);
+    }
+
+
+    private bool ActivateCurrentCellCommand()
+    {
+        if (LogFilesGrid.SelectedItem is not LogFileViewModel log || LogFilesGrid.CurrentColumn is not DataGridColumn column)
+        {
+            return false;
+        }
+
+        switch (column.SortMemberPath)
+        {
+            case "RemoveAction":
+                log.RemoveCommand.Execute(null);
+                return true;
+            case "ParseCancelAction":
+                log.ActionCommand.Execute(null);
+                return true;
+            case "ReParseAction":
+                log.ReParseCommand.Execute(null);
+                return true;
+            case "TracesAction":
+                log.OpenTracesCommand();
+                return true;
+            case "InspectAction":
+                log.InspectLogCommand();
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private async void AddFilesButton_Click(object? sender, RoutedEventArgs e)
     {
-        FilePicker();
+        await FilePickerAsync();
     }
 
     private async void SettingsButton_Click(object? sender, RoutedEventArgs e)
@@ -53,6 +102,11 @@ internal sealed partial class MainWindow : Window, IDisposable
     }
 
     private async void PopulateButton_Click(object? sender, RoutedEventArgs e)
+    {
+        await PopulateFromDirectoryAsync();
+    }
+
+    private async Task PopulateFromDirectoryAsync()
     {
         if (DataContext is not MainWindowViewModel viewModel)
         {
@@ -212,10 +266,10 @@ internal sealed partial class MainWindow : Window, IDisposable
             return;
         }
 
-        FilePicker();
+        await FilePickerAsync();
     }
 
-    public async void FilePicker()
+    public async Task FilePickerAsync()
     {
         if (DataContext is not MainWindowViewModel viewModel)
         {
@@ -247,6 +301,11 @@ internal sealed partial class MainWindow : Window, IDisposable
     }
 
     private async void CheckUpdatesButton_Click(object? sender, RoutedEventArgs e)
+    {
+        await CheckUpdatesAsync();
+    }
+
+    private async Task CheckUpdatesAsync()
     {
         if (DataContext is not MainWindowViewModel viewModel)
         {
@@ -298,6 +357,11 @@ internal sealed partial class MainWindow : Window, IDisposable
     }
 
     private async void SendAllToDiscordButton_Click(object? sender, RoutedEventArgs e)
+    {
+        await SendAllToDiscordAsync();
+    }
+
+    private async Task SendAllToDiscordAsync()
     {
         if (DataContext is not MainWindowViewModel viewModel)
         {

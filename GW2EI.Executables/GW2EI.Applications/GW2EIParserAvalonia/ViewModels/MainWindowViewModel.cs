@@ -37,6 +37,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     public partial ObservableCollection<LogFileViewModel> LogFiles { get; set; } = [];
 
     [ObservableProperty]
+    public partial LogFileViewModel? SelectedLogFile { get; set; }
+
+    [ObservableProperty]
     public partial string QueueStatus { get; set; } = "Waiting";
 
     [ObservableProperty]
