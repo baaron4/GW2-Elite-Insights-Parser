@@ -141,6 +141,12 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Inspect selected log " + logFile.InputFilePath + " (shortcut)");
                 return true;
 
+            // CTRL + Delete = Remove selected log
+            case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
+                viewModel.RemoveSelectedLog();
+                trace.Add("UI: Removed selected log row (shortcut)");
+                return true;
+
             // Enter = Activate current button
             case Key.Enter when e.KeyModifiers == KeyModifiers.None:
                 if (!activateCurrentCellCommand())
@@ -155,12 +161,6 @@ internal static class KeyboardShortcuts
             case Key.Escape when e.KeyModifiers == KeyModifiers.None:
                 viewModel.UnfocusSelectedLog();
                 trace.Add("UI: Unfocused selected log row (shortcut)");
-                return true;
-
-            // Delete = Remove selected log
-            case Key.Delete when e.KeyModifiers == KeyModifiers.None:
-                viewModel.RemoveSelectedLog();
-                trace.Add("UI: Removed selected log row (shortcut)");
                 return true;
 
             default:
