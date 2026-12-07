@@ -409,6 +409,8 @@
                     <ToolTip.Tip>
                         <TextBlock>
                             [Ctrl] + [Del] - Clear all logs
+                            <LineBreak />
+                            [Ctrl] + [Z] - Undo last clear
                         </TextBlock>
                     </ToolTip.Tip>
                 </Button>
@@ -441,8 +443,6 @@
                     <ToolTip.Tip>
                         <TextBlock>
                             [Ctrl] + [Shift] + [K] - Cancel all currently parsing logs
-                            <LineBreak />
-                            [Ctrl] + [Z] - Undo last clear
                         </TextBlock>
                     </ToolTip.Tip>
                 </Button>
