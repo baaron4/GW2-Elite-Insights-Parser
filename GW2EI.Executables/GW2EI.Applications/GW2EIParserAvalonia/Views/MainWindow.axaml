@@ -96,7 +96,7 @@
                 Width="150"
                 FormatString="0"
                 HorizontalContentAlignment="Right"
-                VerticalContentAlignment="Center" 
+                VerticalContentAlignment="Center"
                 ToolTip.Tip="Files older than this many hours will be ignored. Set to 0 for no limit." />
 
         </StackPanel>
@@ -122,7 +122,7 @@
                 HeadersVisibility="Column"
                 DoubleTapped="LogFilesGrid_DoubleTapped"
                 Background="Transparent">
-                
+
 
                 <DataGrid.Columns>
 
@@ -141,8 +141,21 @@
                                     HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding RemoveEnabled}"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    ToolTip.Tip="Remove file from the list" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            Remove file from the list:
+                                            <LineBreak />
+                                            [Ctrl] + [Del] - Remove selected
+                                            <LineBreak />
+                                            [Ctrl] + [Z] - Undo last remove
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -313,8 +326,8 @@
 
         </Border>
         <Grid
-           Grid.Row="3"
-           ColumnDefinitions="*,Auto">
+            Grid.Row="3"
+            ColumnDefinitions="*,Auto">
 
             <StackPanel Spacing="3">
                 <TextBlock
@@ -392,7 +405,13 @@
                     Padding="16,9"
                     IsEnabled="{Binding ClearAllEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Del] - Clear all logs
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Clear Uncompleted"
@@ -401,7 +420,15 @@
                     Padding="16,9"
                     IsEnabled="{Binding ClearUncompletedEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Shift] + [Del] - Clear all uncompleted logs
+                            <LineBreak />
+                            [Ctrl] + [Z] - Undo last clear
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Cancel All"
@@ -414,6 +441,8 @@
                     <ToolTip.Tip>
                         <TextBlock>
                             [Ctrl] + [Shift] + [K] - Cancel all currently parsing logs
+                            <LineBreak />
+                            [Ctrl] + [Z] - Undo last clear
                         </TextBlock>
                     </ToolTip.Tip>
                 </Button>

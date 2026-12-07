@@ -33,6 +33,18 @@ internal static class KeyboardShortcuts
                 await checkUpdates();
                 return true;
 
+            // CTRL + DELETE = Clear all logs
+            case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
+                viewModel.ClearAll();
+                trace.Add("UI: Clear all logs (shortcut)");
+                return true;
+
+            // CTRL + Z = Undo clear
+            case Key.Z when e.KeyModifiers == KeyModifiers.Control:
+                viewModel.UndoDelete();
+                trace.Add("UI: Undo deleted logs (shortcut)");
+                return true;
+
             // CTRL + SHIFT + O = Populate from directory
             case Key.O when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 trace.Add("UI: Populate from directory (shortcut)");
@@ -70,6 +82,12 @@ internal static class KeyboardShortcuts
 
                 trace.Add("UI: Send all to Discord (shortcut)");
                 await sendAllToDiscord();
+                return true;
+
+            // CTRL + SHIFT + DELETE = Clear uncompleted logs
+            case Key.Delete when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
+                viewModel.ClearUncompleted();
+                trace.Add("UI: Clear uncompleted logs (shortcut)");
                 return true;
 
             default:
@@ -130,7 +148,19 @@ internal static class KeyboardShortcuts
                     return false;
                 }
 
-                trace.Add("UI: Activated button in selected log cell (Enter)");
+                trace.Add("UI: Activated button in selected log cell (shortcut)");
+                return true;
+
+            // Escape = Unfocus selected log
+            case Key.Escape when e.KeyModifiers == KeyModifiers.None:
+                viewModel.UnfocusSelectedLog();
+                trace.Add("UI: Unfocused selected log row (shortcut)");
+                return true;
+
+            // Delete = Remove selected log
+            case Key.Delete when e.KeyModifiers == KeyModifiers.None:
+                viewModel.RemoveSelectedLog();
+                trace.Add("UI: Removed selected log row (shortcut)");
                 return true;
 
             default:
