@@ -35,7 +35,9 @@ internal static class VindicatorHelper
         new BuffOnActorDamageModifier(Mod_ForerunnerOfDeath, ForerunnerOfDeath, "Forerunner of Death", "15%", DamageSource.NoPets, 15.0, DamageType.Strike, DamageType.All, Source.Vindicator, ByPresence, TraitImages.ForerunnerOfDeath, DamageModifierMode.sPvPWvW)
             .WithBuilds(GW2Builds.September2023Balance),
         new BuffOnActorDamageModifier(Mod_ForerunnerOfDeath, ForerunnerOfDeath, "Forerunner of Death", "25%", DamageSource.NoPets, 25.0, DamageType.Strike, DamageType.All, Source.Vindicator, ByPresence, TraitImages.ForerunnerOfDeath, DamageModifierMode.PvE)
-            .WithBuilds(GW2Builds.September2023Balance),
+            .WithBuilds(GW2Builds.September2023Balance, GW2Builds.December2026BalanceHotFixHoMRelease),
+        new BuffOnActorDamageModifier(Mod_ForerunnerOfDeath, ForerunnerOfDeath, "Forerunner of Death", "20%", DamageSource.NoPets, 20.0, DamageType.Strike, DamageType.All, Source.Vindicator, ByPresence, TraitImages.ForerunnerOfDeath, DamageModifierMode.PvE)
+            .WithBuilds(GW2Builds.December2026BalanceHotFixHoMRelease),
         // Friend of the Luxons
         new BuffOnActorDamageModifier(Mod_FriendsOfTheLuxons, FriendOfTheLuxons, "Friend of the Luxons", "10%", DamageSource.NoPets, 10.0, DamageType.Strike, DamageType.All, Source.Vindicator, ByPresence, TraitImages.FriendOfTheLuxons, DamageModifierMode.All)
             .WithBuilds(GW2Builds.November2026Balance),

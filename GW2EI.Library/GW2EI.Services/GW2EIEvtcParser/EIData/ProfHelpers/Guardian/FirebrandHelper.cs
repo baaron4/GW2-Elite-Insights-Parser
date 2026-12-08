@@ -163,7 +163,11 @@ internal static class FirebrandHelper
     }
     internal static readonly IReadOnlyList<DamageModifierDescriptor> OutgoingDamageModifiers = [
         new BuffOnActorDamageModifier(Mod_ImbuedHaste, Quickness, "Imbued Haste", "10% under Quickness", DamageSource.NoPets, 10.0, DamageType.Condition, DamageType.All, Source.Guardian, ByPresence, TraitImages.ImbuedHaste, DamageModifierMode.All)
-            .WithBuilds( GW2Builds.November2026Balance),
+            .WithBuilds( GW2Builds.November2026Balance, GW2Builds.December2026BalanceHotFixHoMRelease),
+        new BuffOnActorDamageModifier(Mod_ImbuedHaste, Quickness, "Imbued Haste", "10% under Quickness", DamageSource.NoPets, 10.0, DamageType.Condition, DamageType.All, Source.Guardian, ByPresence, TraitImages.ImbuedHaste, DamageModifierMode.sPvPWvW)
+            .WithBuilds( GW2Builds.December2026BalanceHotFixHoMRelease),
+        new BuffOnActorDamageModifier(Mod_ImbuedHaste, Quickness, "Imbued Haste", "5% under Quickness", DamageSource.NoPets, 5.0, DamageType.Condition, DamageType.All, Source.Guardian, ByPresence, TraitImages.ImbuedHaste, DamageModifierMode.PvE)
+            .WithBuilds( GW2Builds.December2026BalanceHotFixHoMRelease),
      ];
 
     internal static readonly IReadOnlyList<DamageModifierDescriptor> IncomingDamageModifiers = [

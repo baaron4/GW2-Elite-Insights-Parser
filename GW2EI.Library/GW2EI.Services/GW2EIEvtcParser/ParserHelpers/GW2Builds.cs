@@ -271,6 +271,8 @@ public static class GW2Builds
     public const ulong September2026PvPBalanceAndCMReleases = 207830;
     // https://wiki.guildwars2.com/wiki/Game_updates/2026-11-10
     public const ulong November2026Balance = 210144;
+    // https://wiki.guildwars2.com/wiki/Game_updates/2026-12-08
+    public const ulong December2026BalanceHotFixHoMRelease = 211393;
 
     public const ulong EndOfLife = ulong.MaxValue;
 }
