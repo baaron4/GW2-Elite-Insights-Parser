@@ -37,6 +37,9 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     public partial ObservableCollection<LogFileViewModel> LogFiles { get; set; } = [];
 
     [ObservableProperty]
+    public partial LogFileViewModel? SelectedLogFile { get; set; }
+
+    [ObservableProperty]
     public partial string QueueStatus { get; set; } = "Waiting";
 
     [ObservableProperty]
@@ -78,6 +81,8 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     private readonly List<ulong> _currentDiscordMessageIDs = [];
     private readonly ParserService _parserService;
     private readonly Queue<LogFileViewModel> _logQueue = new();
+    private readonly Stack<List<(int Index, LogFileViewModel LogFile)>> _deletedLogFiles = new();
+    private readonly HashSet<LogFileViewModel> _restoreAfterCancel = [];
     private readonly IApplicationTrace _trace;
     private int _runningCount;
     public ProgramSettings Settings { get; }
@@ -207,20 +212,31 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     {
         _logQueue.Clear();
 
+        var deleted = new List<(int Index, LogFileViewModel LogFile)>();
+
         for (var i = LogFiles.Count - 1; i >= 0; i--)
         {
             var logFile = LogFiles[i];
 
             if (logFile.IsRunning)
             {
+                deleted.Add((i, logFile));
                 logFile.Operation.ToCancelAndClearState();
                 UpdateQueueStatus();
             }
             else if (logFile.IsIdleOrPending)
             {
+                deleted.Add((i, logFile));
                 LogFiles.RemoveAt(i);
                 UpdateQueueStatus();
             }
+        }
+
+        PushDeletedLogFiles(deleted);
+
+        if (deleted.Any(x => ReferenceEquals(x.LogFile, SelectedLogFile)))
+        {
+            SelectedLogFile = null;
         }
 
         UpdateButtonStates();
@@ -228,16 +244,27 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
 
     public void ClearUncompleted()
     {
+        var deleted = new List<(int Index, LogFileViewModel LogFile)>();
+
         for (var i = LogFiles.Count - 1; i >= 0; i--)
         {
             var logFile = LogFiles[i];
 
             if (logFile.State == OperationState.UnComplete)
             {
+                deleted.Add((i, logFile));
                 LogFiles.RemoveAt(i);
             }
         }
 
+        PushDeletedLogFiles(deleted);
+
+        if (deleted.Any(x => ReferenceEquals(x.LogFile, SelectedLogFile)))
+        {
+            SelectedLogFile = null;
+        }
+
+        UpdateQueueStatus();
         UpdateButtonStates();
     }
 
@@ -361,16 +388,19 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         {
             _runningCount--;
 
-            if (logFile.State == OperationState.ClearOnCancel)
+            if (logFile.State == OperationState.ClearOnCancel || logFile.State == OperationState.RemoveFromQueueAndClear)
             {
-                LogFiles.Remove(logFile);
-                UpdateQueueStatus();
-            }
-            else
-            {
-                UpdateQueueStatus();
+                if (_restoreAfterCancel.Remove(logFile))
+                {
+                    logFile.Operation.ToUnCompleteState(OperationController.FailureReason.User);
+                }
+                else
+                {
+                    LogFiles.Remove(logFile);
+                }
             }
 
+            UpdateQueueStatus();
             _parserService.GenerateTraceFile(logFile.Operation);
 
             if (logFile.State != OperationState.Complete)
@@ -424,7 +454,27 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
             return;
         }
 
-        LogFiles.Remove(logFile);
+        int index = LogFiles.IndexOf(logFile);
+
+        if (index < 0)
+        {
+            _trace.Add($"UI: Attempted to remove a log file at index {index} that is not in the list: {logFile.InputFilePath}");
+            return;
+        }
+
+        List<(int Index, LogFileViewModel LogFile)> deleted = new()
+        {
+            (index, logFile)
+        };
+
+        PushDeletedLogFiles(deleted);
+        LogFiles.RemoveAt(index);
+
+        if (ReferenceEquals(SelectedLogFile, logFile))
+        {
+            SelectedLogFile = null;
+        }
+
         UpdateQueueStatus();
         _trace.Add("UI: Removed " + logFile.InputFilePath);
         ClearAllEnabled = LogFiles.Count > 0;
@@ -596,5 +646,78 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
     public void Dispose()
     {
         _parserService.Dispose();
+    }
+
+    public void RemoveSelectedLog()
+    {
+        if (SelectedLogFile is not LogFileViewModel logFile || !logFile.RemoveEnabled)
+        {
+            return;
+        }
+
+        LogFile_RemoveRequested(logFile, EventArgs.Empty);
+    }
+
+    public void UnfocusSelectedLog()
+    {
+        SelectedLogFile = null;
+    }
+
+    public void UndoDelete()
+    {
+        if (_deletedLogFiles.Count == 0)
+        {
+            return;
+        }
+
+        var deleted = _deletedLogFiles.Pop();
+
+        foreach (var (index, logFile) in deleted)
+        {
+            if (LogFiles.Contains(logFile))
+            {
+                if (logFile.State is OperationState.ClearOnCancel or OperationState.RemoveFromQueueAndClear)
+                {
+                    _restoreAfterCancel.Add(logFile);
+                }
+
+                continue;
+            }
+
+            if (LogFiles.Any(x => string.Equals(x.InputFilePath, logFile.InputFilePath, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            if (logFile.State is OperationState.ClearOnCancel or OperationState.RemoveFromQueueAndClear)
+            {
+                logFile.Operation.ToUnCompleteState(OperationController.FailureReason.User);
+            }
+
+            logFile.ParseRequested -= LogFile_ParseRequested;
+            logFile.ReParseRequested -= LogFile_ParseRequested;
+            logFile.PendingCancellationRequested -= LogFile_PendingCancellationRequested;
+            logFile.RemoveRequested -= LogFile_RemoveRequested;
+            logFile.InspectLogRequested -= LogFile_InspectLogRequested;
+            logFile.ParseRequested += LogFile_ParseRequested;
+            logFile.ReParseRequested += LogFile_ParseRequested;
+            logFile.PendingCancellationRequested += LogFile_PendingCancellationRequested;
+            logFile.RemoveRequested += LogFile_RemoveRequested;
+            logFile.InspectLogRequested += LogFile_InspectLogRequested;
+
+            LogFiles.Insert(Math.Min(index, LogFiles.Count), logFile);
+            _trace.Add("UI: Restored " + logFile.InputFilePath);
+        }
+
+        UpdateQueueStatus();
+        UpdateButtonStates();
+    }
+
+    private void PushDeletedLogFiles(List<(int Index, LogFileViewModel LogFile)> deleted)
+    {
+        if (deleted.Count > 0)
+        {
+            _deletedLogFiles.Push(deleted.OrderBy(x => x.Index).ToList());
+        }
     }
 }

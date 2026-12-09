@@ -61,7 +61,13 @@
                 MinWidth="110"
                 Padding="16,9"
                 HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center" />
+                VerticalContentAlignment="Center">
+                <ToolTip.Tip>
+                    <TextBlock>
+                        [Ctrl] + [O] - Open file picker
+                    </TextBlock>
+                </ToolTip.Tip>
+            </Button>
 
             <Button
                 Content="Populate from directory"
@@ -69,7 +75,13 @@
                 MinWidth="165"
                 Padding="16,9"
                 HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center" />
+                VerticalContentAlignment="Center">
+                <ToolTip.Tip>
+                    <TextBlock>
+                        [Ctrl] + [Shift] + [O] - Open directory to select
+                    </TextBlock>
+                </ToolTip.Tip>
+            </Button>
 
             <TextBlock
                 Text="Time (hours):"
@@ -84,7 +96,7 @@
                 Width="150"
                 FormatString="0"
                 HorizontalContentAlignment="Right"
-                VerticalContentAlignment="Center" 
+                VerticalContentAlignment="Center"
                 ToolTip.Tip="Files older than this many hours will be ignored. Set to 0 for no limit." />
 
         </StackPanel>
@@ -98,7 +110,10 @@
             Padding="1">
 
             <DataGrid
+                x:Name="LogFilesGrid"
                 ItemsSource="{Binding LogFiles}"
+                SelectedItem="{Binding SelectedLogFile, Mode=TwoWay}"
+                SelectionMode="Single"
                 AutoGenerateColumns="False"
                 IsReadOnly="True"
                 CanUserResizeColumns="True"
@@ -107,13 +122,14 @@
                 HeadersVisibility="Column"
                 DoubleTapped="LogFilesGrid_DoubleTapped"
                 Background="Transparent">
-                
+
 
                 <DataGrid.Columns>
 
                     <!-- Remove row -->
                     <DataGridTemplateColumn
                         Header=""
+                        SortMemberPath="RemoveAction"
                         Width="33">
 
                         <DataGridTemplateColumn.CellTemplate>
@@ -125,8 +141,21 @@
                                     HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding RemoveEnabled}"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    ToolTip.Tip="Remove file from the list" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            Remove file from the list:
+                                            <LineBreak />
+                                            [Ctrl] + [Del] - Remove selected
+                                            <LineBreak />
+                                            [Ctrl] + [Z] - Undo last remove
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -135,18 +164,21 @@
                     <!-- Input file -->
                     <DataGridTextColumn
                         Header="Input File"
+                        SortMemberPath="InputFile"
                         Binding="{Binding InputFilePath}"
                         Width="6*" />
 
                     <!-- Status -->
                     <DataGridTextColumn
                         Header="Status"
+                        SortMemberPath="Status"
                         Binding="{Binding LogStatus}"
                         Width="3*" />
 
                     <!-- Existing action -->
                     <DataGridTemplateColumn
                         Header="Action"
+                        SortMemberPath="ParseCancelAction"
                         Width="110">
 
                         <DataGridTemplateColumn.CellTemplate>
@@ -157,7 +189,23 @@
                                     Margin="3"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            While the table row is focused:
+                                            <LineBreak />
+                                            [Ctrl] + [P] - Parse / Re-Parse
+                                            <LineBreak />
+                                            [Ctrl] + [K] - Cancel
+                                            <LineBreak />
+                                            [Ctrl] + [O] - Open
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate current button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -167,6 +215,7 @@
                     <!-- Re-parse -->
                     <DataGridTemplateColumn
                         Header="Re-Parse"
+                        SortMemberPath="ReParseAction"
                         Width="110">
 
                         <DataGridTemplateColumn.CellTemplate>
@@ -178,7 +227,19 @@
                                     HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding ReParseEnabled}"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            While the table row is focused:
+                                            <LineBreak />
+                                            [Ctrl] + [P] - Parse / Re-Parse
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -188,6 +249,7 @@
                     <!-- Open traces -->
                     <DataGridTemplateColumn
                         Header="Traces"
+                        SortMemberPath="TracesAction"
                         Width="100"
                         IsVisible="{Binding LogTracesVisible}">
 
@@ -200,7 +262,19 @@
                                     HorizontalAlignment="Stretch"
                                     IsEnabled="{Binding LogTracesEnabled}"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            While the table row is focused:
+                                            <LineBreak />
+                                            [Ctrl] + [T] - Open traces
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -209,6 +283,7 @@
                     <!-- Elapsed -->
                     <DataGridTextColumn
                         Header="Elapsed"
+                        SortMemberPath="Elapsed"
                         Binding="{Binding Elapsed, StringFormat='\{0:#;-#;\}'}"
                         Width="100" />
 
@@ -216,6 +291,7 @@
 
                     <DataGridTemplateColumn
                         Header="Inspect"
+                        SortMemberPath="InspectAction"
                         Width="100">
 
                         <DataGridTemplateColumn.CellTemplate>
@@ -226,7 +302,19 @@
                                     Margin="3"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center" />
+                                    VerticalContentAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock>
+                                            While the table row is focused:
+                                            <LineBreak />
+                                            [Ctrl] + [I] - Inspect
+                                            <LineBreak />
+                                            While this cell is focused:
+                                            <LineBreak />
+                                            [Enter] - Activate button
+                                        </TextBlock>
+                                    </ToolTip.Tip>
+                                </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
 
@@ -238,8 +326,8 @@
 
         </Border>
         <Grid
-           Grid.Row="3"
-           ColumnDefinitions="*,Auto">
+            Grid.Row="3"
+            ColumnDefinitions="*,Auto">
 
             <StackPanel Spacing="3">
                 <TextBlock
@@ -277,7 +365,13 @@
                     Padding="16,9"
                     IsEnabled="{Binding CheckUpdatesEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [U] - Check for EI updates
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Send all to Discord"
@@ -286,8 +380,15 @@
                     Padding="16,9"
                     IsEnabled="{Binding DiscordBatchEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    ToolTip.Tip="Send currently parsed logs with dps.report links to the Discord webhook in a batch" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            Send currently parsed logs with dps.report links to the Discord webhook in a batch
+                            <LineBreak />
+                            [Ctrl] + [Shift] + [U] - Send
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
             </StackPanel>
 
@@ -304,7 +405,15 @@
                     Padding="16,9"
                     IsEnabled="{Binding ClearAllEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Del] - Clear all logs
+                            <LineBreak />
+                            [Ctrl] + [Z] - Undo last clear
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Clear Uncompleted"
@@ -313,7 +422,15 @@
                     Padding="16,9"
                     IsEnabled="{Binding ClearUncompletedEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Shift] + [Del] - Clear all uncompleted logs
+                            <LineBreak />
+                            [Ctrl] + [Z] - Undo last clear
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Cancel All"
@@ -322,7 +439,13 @@
                     Padding="16,9"
                     IsEnabled="{Binding CancelAllEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Shift] + [K] - Cancel all currently parsing logs
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Parse All"
@@ -331,7 +454,13 @@
                     Padding="16,9"
                     IsEnabled="{Binding ParseEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Shift] + [P] - Parse all logs
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
             </StackPanel>
 

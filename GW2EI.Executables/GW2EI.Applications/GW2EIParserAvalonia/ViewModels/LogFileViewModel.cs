@@ -66,7 +66,7 @@ internal partial class LogFileViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Action()
+    public void Action()
     {
         switch (State)
         {
