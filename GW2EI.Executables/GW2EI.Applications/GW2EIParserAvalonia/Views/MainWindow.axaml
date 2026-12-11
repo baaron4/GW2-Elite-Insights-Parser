@@ -64,7 +64,7 @@
                 VerticalContentAlignment="Center">
                 <ToolTip.Tip>
                     <TextBlock>
-                        [Ctrl] + [O] - Open file picker
+                        [Ctrl] + [Shift] + [F] - Open file picker
                     </TextBlock>
                 </ToolTip.Tip>
             </Button>
@@ -356,7 +356,13 @@
                     Padding="16,9"
                     IsEnabled="{Binding SettingsEnabled}"
                     HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center" />
+                    VerticalContentAlignment="Center">
+                    <ToolTip.Tip>
+                        <TextBlock>
+                            [Ctrl] + [Shift] + [S] - Open Settings window
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </Button>
 
                 <Button
                     Content="Check EI Updates"
@@ -368,7 +374,7 @@
                     VerticalContentAlignment="Center">
                     <ToolTip.Tip>
                         <TextBlock>
-                            [Ctrl] + [U] - Check for EI updates
+                            [Ctrl] + [Shift] + [U] - Check for EI updates
                         </TextBlock>
                     </ToolTip.Tip>
                 </Button>
@@ -385,7 +391,7 @@
                         <TextBlock>
                             Send currently parsed logs with dps.report links to the Discord webhook in a batch
                             <LineBreak />
-                            [Ctrl] + [Shift] + [U] - Send
+                            [Ctrl] + [Shift] + [D] - Send
                         </TextBlock>
                     </ToolTip.Tip>
                 </Button>
@@ -408,7 +414,7 @@
                     VerticalContentAlignment="Center">
                     <ToolTip.Tip>
                         <TextBlock>
-                            [Ctrl] + [Del] - Clear all logs
+                            [Ctrl] + [Shift] + [Del] - Clear all logs
                             <LineBreak />
                             [Ctrl] + [Z] - Undo last clear
                         </TextBlock>
@@ -425,7 +431,7 @@
                     VerticalContentAlignment="Center">
                     <ToolTip.Tip>
                         <TextBlock>
-                            [Ctrl] + [Shift] + [Del] - Clear all uncompleted logs
+                            [Ctrl] + [Shift] + [End] - Clear all uncompleted logs
                             <LineBreak />
                             [Ctrl] + [Z] - Undo last clear
                         </TextBlock>

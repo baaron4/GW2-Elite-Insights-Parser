@@ -12,18 +12,24 @@ internal static class KeyboardShortcuts
         Func<Task> filePicker,
         Func<Task> populateFromDirectory,
         Func<Task> checkUpdates,
-        Func<Task> sendAllToDiscord)
+        Func<Task> sendAllToDiscord,
+        Func<Task> openSettings)
     {
         switch (e.Key)
         {
-            // CTRL + O = Open file picker
-            case Key.O when e.KeyModifiers == KeyModifiers.Control:
+            // CTRL + SHIFT + S = Open settings
+            case Key.S when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
+                trace.Add("UI: Open settings (shortcut)");
+                await openSettings();
+                return true;
+            // CTRL + SHIFT + F = Open file picker
+            case Key.F when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 trace.Add("UI: Open file picker (shortcut)");
                 await filePicker();
                 return true;
 
-            // CTRL + U = Check for EI updates
-            case Key.U when e.KeyModifiers == KeyModifiers.Control:
+            // CTRL + SHIFT + U = Check for EI updates
+            case Key.U when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 if (!viewModel.CheckUpdatesEnabled)
                 {
                     return false;
@@ -33,14 +39,14 @@ internal static class KeyboardShortcuts
                 await checkUpdates();
                 return true;
 
-            // CTRL + DELETE = Clear all logs
-            case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
+            // CTRL + SHIFT + DELETE = Clear all logs
+            case Key.Delete when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 viewModel.ClearAll();
                 trace.Add("UI: Clear all logs (shortcut)");
                 return true;
 
             // CTRL + Z = Undo clear
-            case Key.Z when e.KeyModifiers == KeyModifiers.Control:
+            case Key.Z when e.KeyModifiers == (KeyModifiers.Control):
                 viewModel.UndoDelete();
                 trace.Add("UI: Undo deleted logs (shortcut)");
                 return true;
@@ -84,8 +90,8 @@ internal static class KeyboardShortcuts
                 await sendAllToDiscord();
                 return true;
 
-            // CTRL + SHIFT + DELETE = Clear uncompleted logs
-            case Key.Delete when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
+            // CTRL + SHIFT + END = Clear uncompleted logs
+            case Key.End when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 viewModel.ClearUncompleted();
                 trace.Add("UI: Clear uncompleted logs (shortcut)");
                 return true;

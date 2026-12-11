@@ -51,7 +51,7 @@ internal sealed partial class MainWindow : Window, IDisposable
             return;
         }
 
-        e.Handled = await KeyboardShortcuts.HandleMainWindowKeyDownAsync(e, viewModel, _trace, FilePickerAsync, PopulateFromDirectoryAsync, CheckUpdatesAsync, SendAllToDiscordAsync);
+        e.Handled = await KeyboardShortcuts.HandleMainWindowKeyDownAsync(e, viewModel, _trace, FilePickerAsync, PopulateFromDirectoryAsync, CheckUpdatesAsync, SendAllToDiscordAsync, OpenSettingsWindow);
     }
 
 
@@ -91,14 +91,23 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void SettingsButton_Click(object? sender, RoutedEventArgs e)
     {
+        await OpenSettingsWindow();
+    }
+
+    private async Task OpenSettingsWindow()
+    {
         if (DataContext is not MainWindowViewModel viewModel)
         {
             return;
         }
-
+        viewModel.SettingsEnabled = false;
         var window = new SettingsWindow(viewModel.SettingsViewModel, _trace);
         window.Show();
-        window.Closed += (sender, e) => UpdateFileWatcher();
+        window.Closed += (sender, e) =>
+        {
+            UpdateFileWatcher();
+            viewModel.SettingsEnabled = true;
+        };
     }
 
     private async void PopulateButton_Click(object? sender, RoutedEventArgs e)
