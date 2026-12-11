@@ -27,36 +27,30 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Open file picker (shortcut)");
                 await filePicker();
                 return true;
-
             // CTRL + SHIFT + U = Check for EI updates
             case Key.U when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 if (!viewModel.CheckUpdatesEnabled)
                 {
                     return false;
                 }
-
                 trace.Add("UI: Check for EI updates (shortcut)");
                 await checkUpdates();
                 return true;
-
             // CTRL + SHIFT + DELETE = Clear all logs
             case Key.Delete when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 viewModel.ClearAll();
                 trace.Add("UI: Clear all logs (shortcut)");
                 return true;
-
             // CTRL + Z = Undo clear
             case Key.Z when e.KeyModifiers == (KeyModifiers.Control):
                 viewModel.UndoDelete();
                 trace.Add("UI: Undo deleted logs (shortcut)");
                 return true;
-
             // CTRL + SHIFT + O = Populate from directory
             case Key.O when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 trace.Add("UI: Populate from directory (shortcut)");
                 await populateFromDirectory();
                 return true;
-
             // CTRL + SHIFT + P = Parse all files
             case Key.P when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 if (!viewModel.ParseEnabled)
@@ -67,7 +61,6 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Parse all files (shortcut)");
                 viewModel.ParseAll();
                 return true;
-
             // CTRL + SHIFT + K = Cancel all parsing operations
             case Key.K when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 if (!viewModel.CancelAllEnabled)
@@ -78,7 +71,6 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Cancel all parsing operations (shortcut)");
                 viewModel.CancelAll();
                 return true;
-
             // CTRL + SHIFT + D = Send all to Discord
             case Key.D when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 if (!viewModel.DiscordBatchEnabled)
@@ -89,13 +81,11 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Send all to Discord (shortcut)");
                 await sendAllToDiscord();
                 return true;
-
             // CTRL + SHIFT + END = Clear uncompleted logs
             case Key.End when e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift):
                 viewModel.ClearUncompleted();
                 trace.Add("UI: Clear uncompleted logs (shortcut)");
                 return true;
-
             default:
                 return false;
         }
@@ -122,53 +112,44 @@ internal static class KeyboardShortcuts
                 trace.Add("UI: Parse/re-parse selected log " + logFile.InputFilePath + " (shortcut)");
                 logFile.Action();
                 return true;
-
             // CTRL + O = Open
             case Key.O when e.KeyModifiers == KeyModifiers.Control:
                 logFile.Action();
                 trace.Add("UI: Open selected log " + logFile.InputFilePath + " (shortcut)");
                 return true;
-
             // CTRL + K = Cancel
             case Key.K when e.KeyModifiers == KeyModifiers.Control:
                 logFile.Action();
                 trace.Add("UI: Executed action on selected log " + logFile.InputFilePath + " (shortcut)");
                 return true;
-
             // CTRL + T = Open traces
             case Key.T when e.KeyModifiers == KeyModifiers.Control:
                 logFile.OpenTracesCommand();
                 trace.Add("UI: Open traces for selected log " + logFile.InputFilePath + " (shortcut)");
                 return true;
-
             // CTRL + I = Inspect
             case Key.I when e.KeyModifiers == KeyModifiers.Control:
                 logFile.InspectLogCommand();
                 trace.Add("UI: Inspect selected log " + logFile.InputFilePath + " (shortcut)");
                 return true;
-
             // CTRL + Delete = Remove selected log
             case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
                 viewModel.RemoveSelectedLog();
                 trace.Add("UI: Removed selected log row (shortcut)");
                 return true;
-
             // Enter = Activate current button
             case Key.Enter when e.KeyModifiers == KeyModifiers.None:
                 if (!activateCurrentCellCommand())
                 {
                     return false;
                 }
-
                 trace.Add("UI: Activated button in selected log cell (shortcut)");
                 return true;
-
             // Escape = Unfocus selected log
             case Key.Escape when e.KeyModifiers == KeyModifiers.None:
                 viewModel.UnfocusSelectedLog();
                 trace.Add("UI: Unfocused selected log row (shortcut)");
                 return true;
-
             default:
                 return false;
         }
