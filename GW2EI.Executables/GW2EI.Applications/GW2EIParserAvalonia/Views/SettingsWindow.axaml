@@ -29,14 +29,26 @@
                 MinWidth="100"
                 Click="LoadSettingsButton_Click"
                 HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center" />
+                VerticalContentAlignment="Center">
+                <ToolTip.Tip>
+                    <TextBlock>
+                        [Ctrl] + [L] - Load Settings
+                    </TextBlock>
+                </ToolTip.Tip>
+            </Button>
 
             <Button
                 Content="Save Settings"
                 MinWidth="100"
                 Click="SaveSettingsButton_Click"
                 HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center" />
+                VerticalContentAlignment="Center">
+                <ToolTip.Tip>
+                    <TextBlock>
+                        [Ctrl] + [S] - Save Settings
+                    </TextBlock>
+                </ToolTip.Tip>
+            </Button>
 
             <Button
                 Content="Close"

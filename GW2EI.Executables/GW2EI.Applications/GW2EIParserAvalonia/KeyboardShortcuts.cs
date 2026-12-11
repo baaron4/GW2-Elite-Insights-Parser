@@ -154,4 +154,26 @@ internal static class KeyboardShortcuts
                 return false;
         }
     }
+
+
+    public static async Task<bool> HandleSettingsWindowKeyDown(KeyEventArgs e, SettingsViewModel viewModel, IApplicationTrace trace,
+        Func<Task> loadSettings,
+        Func<Task> saveSettings)
+    {
+        switch (e.Key)
+        {
+            // CTRL + S = Save Settings
+            case Key.S when e.KeyModifiers == KeyModifiers.Control:
+                trace.Add("UI: Save settings (shortcut)");
+                await saveSettings();
+                return true;
+            // CTRL + L = Load Settings
+            case Key.L when e.KeyModifiers == KeyModifiers.Control:
+                trace.Add("UI: Load settings (shortcut)");
+                await loadSettings();
+                return true;
+            default:
+                return false;
+        }
+    }
 }
