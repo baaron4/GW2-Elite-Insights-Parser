@@ -254,6 +254,8 @@ For every input, CLI will consistently output a JSON like object, preceded by "P
 
 -__CompressRaw__: if true, xml and json logs will be compressed.
 
+-__CompressRawFormat__: string in {"gzip", "brotli"}, indicates to which format to compress.
+
 -__RawTimelineArrays__: if true, xml and json logs will contain graph related data.
 
 ### Upload Settings
