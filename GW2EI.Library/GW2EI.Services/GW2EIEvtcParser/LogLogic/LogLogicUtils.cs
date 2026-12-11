@@ -60,6 +60,12 @@ internal static class LogLogicUtils
         var parentYStart = parentMap.MaxY;
         var parentYEnd = parentMap.MinY;
 
+        if (parentXStart == parentXEnd || parentYStart == parentYEnd ||
+            crMap.MaxX == crMap.MinX || crMap.MaxY == crMap.MinY)
+        {
+            return;
+        }
+
         var xSize = crMap.MaxX - crMap.MinX;
         var ySize = crMap.MaxY - crMap.MinY;
         var delta = xSize - ySize;
