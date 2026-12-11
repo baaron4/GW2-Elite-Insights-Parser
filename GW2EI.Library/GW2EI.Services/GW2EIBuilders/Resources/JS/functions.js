@@ -1354,7 +1354,7 @@ function sweepOrphanedOrRefreshedTooltips() {
     awaitingTooltipSweep = true;
 
     requestAnimationFrame(() => {
-        const $triggers = $('[data-original-title], [data-toggle="tooltip"]').filter(':visible');
+        const $triggers = $('[data-original-title][aria-describedby], [data-toggle="tooltip"][aria-describedby]');
 
         $triggers.each(function () {
             const $el = $(this);
@@ -1364,13 +1364,6 @@ function sweepOrphanedOrRefreshedTooltips() {
                 const isTriggerAlive = document.body.contains(bsTooltip.element);
 
                 if (isTriggerAlive) {
-                    const isOpen = $el.attr('aria-describedby');
-
-                    // EARLY EXIT: If the tooltip isn't open, do nothing! 
-                    // Bootstrap will automatically read the fresh `:data-original-title` attribute when opened later.
-                    if (!isOpen) {
-                        return;
-                    }
 
                     // --- RUNS ONLY FOR OPEN TOOLTIPS ---
                     const latestTitle = $el.attr('data-original-title') || $el.attr('title');
