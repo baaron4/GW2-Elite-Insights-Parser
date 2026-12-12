@@ -212,7 +212,10 @@ partial class CombatData
                 break;
             case StateChange.BreakbarPercent:
                 var bPEvt = new BreakbarPercentEvent(stateChangeEvent, agentData);
-                Add(statusEvents.BreakbarPercentEvents, bPEvt.Src, bPEvt);
+                if (double.IsFinite(bPEvt.BreakbarPercent))
+                {
+                    Add(statusEvents.BreakbarPercentEvents, bPEvt.Src, bPEvt);
+                }
                 break;
             case StateChange.Integrity:
                 metaDataEvents.ErrorEvents.Add(new ErrorEvent(stateChangeEvent));
