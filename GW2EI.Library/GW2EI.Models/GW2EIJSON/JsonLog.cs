@@ -11,6 +11,7 @@ namespace GW2EIJSON;
     Converters = [
         typeof(Tuple2ToExceptionConverterFactory),
         typeof(PositiveZeroDoubleConverter),
+        typeof(PositiveZeroFloatConverter),
     ]
 )]
 [JsonSerializable(typeof(JsonLog))]
