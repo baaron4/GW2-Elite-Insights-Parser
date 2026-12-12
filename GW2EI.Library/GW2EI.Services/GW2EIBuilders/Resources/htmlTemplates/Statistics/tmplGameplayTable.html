@@ -91,10 +91,10 @@
                         {{ percentFormater3(row.commons[8] / 100)}}
                     </td>
                     <td :class="getBodyClass('Data', 5)">
-                        {{ numberFormater2(row.commons[5]) }}
+                        {{ row.commons[5] >= 0 ? numberFormater2(row.commons[5]) : '-' }}
                     </td>
                     <td :class="getBodyClass('Data', 6)" v-if="hasCommander">
-                        {{ numberFormater2(row.commons[6]) }}
+                        {{ row.commons[6] >= 0 ? numberFormater2(row.commons[6]) : '-'  }}
                     </td>
                 </tr>
             </tbody>
