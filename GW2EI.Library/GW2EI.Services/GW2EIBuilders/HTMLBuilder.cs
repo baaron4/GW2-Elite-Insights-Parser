@@ -1,4 +1,5 @@
-﻿using System.IO.Compression;
+﻿using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -15,6 +16,7 @@ namespace GW2EIBuilders;
     IncludeFields = true, WriteIndented = false, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
     Converters = [
         typeof(GW2EIJSON.Tuple2ToExceptionConverterFactory),
+        typeof(GW2EIJSON.PositiveZeroDoubleConverter)
     ]
 )]
 [JsonSerializable(typeof(LogDataDto))]
