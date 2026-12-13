@@ -110,7 +110,7 @@ internal static class DungeonMaps
             InstanceIconRuinedCityOfArah,
             CombatReplayRuinedCityOfArah,
             (2540, 2584),
-            (-24576, -24576, 24576, 24576),
+            (-26141, -27129, 25860, 25773),
             LogIDs.DungeonMasks.RuinedCityOfArahMask),
             RuinedCityOfArah);
 
