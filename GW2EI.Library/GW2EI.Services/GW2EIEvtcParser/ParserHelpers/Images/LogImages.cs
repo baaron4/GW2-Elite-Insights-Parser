@@ -75,7 +75,7 @@ internal static class LogImages
     internal const string CombatReplayCaudecusManor = "https://wiki.guildwars2.com/images/b/be/Caudecus%27s_Manor_map.jpg";
     internal const string CombatReplayCitadelOfFlame = "https://wiki.guildwars2.com/images/b/be/Citadel_of_Flame_map.jpg";
     internal const string CombatReplayCrucibleOfEternity = "https://wiki.guildwars2.com/images/e/e8/Crucible_of_Eternity_map.jpg";
-    internal const string CombatReplayHonorOfTheWaves = "https://wiki.guildwars2.com/images/b/b8/Honor_of_the_Waves_%28Upper_Deck%29_map.jpg";
+    internal const string CombatReplayHonorOfTheWaves = "https://i.imgur.com/aAA7TfH.png";
     internal const string CombatReplayRuinedCityOfArah = "https://wiki.guildwars2.com/images/8/81/The_Ruined_City_of_Arah_map.jpg";
     internal const string CombatReplaySorrowsEmbrace = "https://wiki.guildwars2.com/images/d/d3/Sorrow%27s_Embrace_map.jpg";
     internal const string CombatReplayTwilightArbor = "https://wiki.guildwars2.com/images/e/e4/Twilight_Arbor_map_%28Root_Level%29.jpg";

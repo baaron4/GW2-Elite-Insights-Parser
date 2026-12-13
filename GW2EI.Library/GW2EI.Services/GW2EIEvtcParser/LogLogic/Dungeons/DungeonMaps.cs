@@ -89,8 +89,8 @@ internal static class DungeonMaps
             SubLogCategory.HonorOfTheWaves,
             InstanceIconHonorOfTheWaves,
             CombatReplayHonorOfTheWaves,
-            (1230, 780),
-            (-15360, -12288, 15360, 15360),
+            (3567, 2124),
+            (-19778, -9825, 20641, 14244),
             LogIDs.DungeonMasks.HonorOfTheWavesMask),
             HonorOfTheWavesStory,
             HonorOfTheWavesExplorable);
