@@ -50,7 +50,7 @@ internal static class DungeonMaps
             InstanceIconCaudecusManor,
             CombatReplayCaudecusManor,
             (1058, 670),
-            (-12288, -12288, 12288, 12288),
+            (-12145, -2579, 13247, 13504),
             LogIDs.DungeonMasks.CaudecusManorMask),
             CaudecusManorStory,
             CaudecusManorExplorable);
