@@ -27,7 +27,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="LI.ico"/></td>
   <td id="projectalign">
-   <div id="projectname">Guild Wars 2 - Elite Insights<span id="projectnumber">&#160;3.33.1.0+</span>
+   <div id="projectname">Guild Wars 2 - Elite Insights<span id="projectnumber">&#160;3.34.0.0+</span>
    </div>
    <div id="projectbrief">JSON doc</div>
   </td>
@@ -106,27 +106,29 @@ Classes</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:ae634d5e9c9e7e0e8f50299c80212dd0d" id="r_ae634d5e9c9e7e0e8f50299c80212dd0d"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#ae634d5e9c9e7e0e8f50299c80212dd0d">Id</a></td></tr>
 <tr class="memdesc:ae634d5e9c9e7e0e8f50299c80212dd0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">ID of the buff.  <br /></td></tr>
-<tr class="memitem:ac6b08fc3f1670faf1b2fb1ebc78b9924" id="r_ac6b08fc3f1670faf1b2fb1ebc78b9924"><td class="memItemLeft">IReadOnlyList&lt; <a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_buff_volumes_1_1_json_buff_volumes_data.html">JsonBuffVolumesData</a> &gt;?&#160;</td><td class="memItemRight"><a class="el" href="#ac6b08fc3f1670faf1b2fb1ebc78b9924">BuffVolumeData</a></td></tr>
-<tr class="memdesc:ac6b08fc3f1670faf1b2fb1ebc78b9924"><td class="mdescLeft">&#160;</td><td class="mdescRight">Array of buff volume data <br  />
-Length == # of phases.  <br /></td></tr>
+<tr class="memitem:ae6b96047dcd0c12cf397a15131512261" id="r_ae6b96047dcd0c12cf397a15131512261"><td class="memItemLeft">IReadOnlyList&lt; <a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_buff_volumes_1_1_json_buff_volumes_data.html">JsonBuffVolumesData</a>?&gt;?&#160;</td><td class="memItemRight"><a class="el" href="#ae6b96047dcd0c12cf397a15131512261">BuffVolumeData</a></td></tr>
+<tr class="memdesc:ae6b96047dcd0c12cf397a15131512261"><td class="mdescLeft">&#160;</td><td class="mdescRight">Array of buff volume data <br  />
+Length == # of phases <br  />
+An index may yield null if the actor is a <a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_minion_instance.html" title="Class corresponding to a specific instance of minion in JsonMinions.">JsonMinionInstance</a> and has no buff activity during the phase.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class buff volumes. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="ac6b08fc3f1670faf1b2fb1ebc78b9924" name="ac6b08fc3f1670faf1b2fb1ebc78b9924"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac6b08fc3f1670faf1b2fb1ebc78b9924">&#9670;&#160;</a></span>BuffVolumeData</h2>
+<a id="ae6b96047dcd0c12cf397a15131512261" name="ae6b96047dcd0c12cf397a15131512261"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6b96047dcd0c12cf397a15131512261">&#9670;&#160;</a></span>BuffVolumeData</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">IReadOnlyList&lt;<a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_buff_volumes_1_1_json_buff_volumes_data.html">JsonBuffVolumesData</a>&gt;? GW2EIJSON.JsonBuffVolumes.BuffVolumeData</td>
+          <td class="memname">IReadOnlyList&lt;<a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_buff_volumes_1_1_json_buff_volumes_data.html">JsonBuffVolumesData</a>?&gt;? GW2EIJSON.JsonBuffVolumes.BuffVolumeData</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Array of buff volume data <br  />
-Length == # of phases. </p>
+Length == # of phases <br  />
+An index may yield null if the actor is a <a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_minion_instance.html" title="Class corresponding to a specific instance of minion in JsonMinions.">JsonMinionInstance</a> and has no buff activity during the phase. </p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="class_g_w2_e_i_j_s_o_n_1_1_json_buff_volumes_1_1_json_buff_volumes_data.html" title="Buff volume data.">JsonBuffVolumesData</a></dd></dl>
 
 </div>

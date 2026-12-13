@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"functions_vars_h.html":[1,3,1,7],
+"functions_vars_i.html":[1,3,1,8],
 "functions_vars_k.html":[1,3,1,9],
 "functions_vars_l.html":[1,3,1,10],
 "functions_vars_m.html":[1,3,1,11],
