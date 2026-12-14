@@ -2,6 +2,7 @@
 using System.Text.Json.Serialization;
 
 namespace GW2EIJSON;
+
 public sealed class PositiveZeroDoubleConverter : JsonConverter<double>
 {
     public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
