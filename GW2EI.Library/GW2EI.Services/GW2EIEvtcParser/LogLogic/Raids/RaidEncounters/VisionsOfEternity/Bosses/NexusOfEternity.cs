@@ -227,13 +227,12 @@ internal class NexusOfEternity : VisionsOfEternityRaidEncounter
             int index = i + 1;
             PhaseData phase = phases[i];
             phase.AddParentPhase(encounterPhase);
-            phase.AddTargets(aspectChampions, log, PhaseData.TargetPriority.NonBlocking);
             if (index % 2 == 0)
             {
                 phase.AddTargets(cosmicChamps, log);
+                phase.AddTarget(vloxx, log, PhaseData.TargetPriority.Blocking);
                 phase.AddTargets(cosmicElites, log, PhaseData.TargetPriority.Blocking);
                 phase.Name = "Split " + (index) / 2;
-                phase.AddTarget(vloxx, log, PhaseData.TargetPriority.Blocking);
             }
             else
             {
@@ -247,6 +246,7 @@ internal class NexusOfEternity : VisionsOfEternityRaidEncounter
                 };
                 phase.AddTarget(vloxx, log);
             }
+            phase.AddTargets(aspectChampions, log, PhaseData.TargetPriority.NonBlocking);
         }
 
         return phases;
