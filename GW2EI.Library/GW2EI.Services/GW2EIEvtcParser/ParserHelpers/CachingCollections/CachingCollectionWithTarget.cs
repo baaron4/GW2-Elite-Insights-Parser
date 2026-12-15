@@ -8,14 +8,7 @@ public class CachingCollectionWithTarget<T> : CachingCollectionCustom<SingleActo
 
     private static readonly SingleActor _nullActor = new DummyActor(ParserHelper._nullAgent);
 
-    public CachingCollectionWithTarget(AgentItem src, ParsedEvtcLog log) : base(log, _nullActor, log.FriendlyAgents.Contains(src.GetFinalMaster()) ?
-        log.LogData.Logic.Targets.Count
-        :
-        log.LogData.Logic.TargetAgents.Contains(src.GetFinalMaster()) ?
-            log.Friendlies.Count
-            :
-            5
-    )
+    public CachingCollectionWithTarget(int theoriticalMaxCount, ParsedEvtcLog log) : base(log, _nullActor, theoriticalMaxCount / 10 + 1)
     {
     }
 }
@@ -23,14 +16,7 @@ public class CachingCollectionWithTarget<T> : CachingCollectionCustom<SingleActo
 
 public class CachingCollectionWithAgentTarget<T> : CachingCollectionCustom<AgentItem, T>
 {
-    public CachingCollectionWithAgentTarget(AgentItem src, ParsedEvtcLog log) : base(log, ParserHelper._nullAgent, log.FriendlyAgents.Contains(src.GetFinalMaster()) ?
-        log.LogData.Logic.Targets.Count
-        :
-        log.LogData.Logic.TargetAgents.Contains(src.GetFinalMaster()) ?
-            log.Friendlies.Count
-            :
-            5
-    )
+    public CachingCollectionWithAgentTarget(int theoriticalMaxCount, ParsedEvtcLog log) : base(log, ParserHelper._nullAgent, theoriticalMaxCount / 10 + 1)
     {
     }
 }
