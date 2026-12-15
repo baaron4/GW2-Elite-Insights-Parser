@@ -4,7 +4,7 @@ namespace GW2EIEvtcParser;
 
 public class CachingCollectionCustom<Q, T> : AbstractCachingCollection<T>
 {
-    private readonly int _initialSecondaryCapacity = 2;
+    private readonly int _initialSecondaryCapacity = 1;
     private readonly int _initialTertiaryCapacity;
     private readonly Q _nullValue;
 
