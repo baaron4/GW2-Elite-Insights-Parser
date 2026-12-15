@@ -201,7 +201,7 @@ partial class SingleActor
         if (!_damageListDelta1S.TryGetValue(damageType, out var graphs))
         {
             graphs = new(DamageEventByDst.Count, log);
-            _damageList1S[damageType] = graphs;
+            _damageListDelta1S[damageType] = graphs;
         }
 
         if (!graphs.TryGetValue(start, end, target, out var graph))
