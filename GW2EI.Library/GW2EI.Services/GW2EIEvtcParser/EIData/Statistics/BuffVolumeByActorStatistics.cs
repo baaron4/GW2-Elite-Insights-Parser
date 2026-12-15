@@ -41,15 +41,10 @@ public class BuffVolumeByActorStatistics
         }
         buffs._incomingBy[actor] = Math.Round(incoming / phaseDuration, ParserHelper.BuffDigit);
         buffs._incomingByExtensionBy[actor] = Math.Round(incomingByExtension / phaseDuration, ParserHelper.BuffDigit);
-        if (activePhaseDuration > 0)
+        if (activePhaseDuration > 0 && activePhaseDuration != phaseDuration)
         {
             buffsActive._incomingBy[actor] = Math.Round(incoming / activePhaseDuration, ParserHelper.BuffDigit);
             buffsActive._incomingByExtensionBy[actor] = Math.Round(incomingByExtension / activePhaseDuration, ParserHelper.BuffDigit);
-        }
-        else
-        {
-            buffsActive._incomingBy[actor] = 0.0;
-            buffsActive._incomingByExtensionBy[actor] = 0.0;
         }
     }
 
@@ -60,7 +55,7 @@ public class BuffVolumeByActorStatistics
         long activePhaseDuration = dstActor.GetActiveDuration(log, start, end);
 
         var buffs = new BuffVolumeByActorStatistics();
-        var buffsActive = new BuffVolumeByActorStatistics();
+        var buffsActive = activePhaseDuration == phaseDuration ? buffs : new BuffVolumeByActorStatistics();
 
         var applies = dstActor.GetBuffApplyEventsOnByID(log, start, end, buff.ID, null);
         var appliesBySrc = applies.GroupBy(x => x.CreditedBy);

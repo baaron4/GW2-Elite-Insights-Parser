@@ -175,8 +175,6 @@ public class BuffStatistics
             {
                 var uptime = new BuffStatistics();
                 var uptimeActive = new BuffStatistics();
-                buffs[buff.ID] = uptime;
-                activeBuffs[buff.ID] = uptimeActive;
                 double generationValue = buffDistribution.GetGeneration(buff.ID, dstActor.AgentItem);
                 double uptimeValue = buffDistribution.GetUptime(buff.ID);
                 double overstackValue = buffDistribution.GetOverstack(buff.ID, dstActor.AgentItem);
@@ -194,7 +192,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round(100.0 * extensionValue / phaseDuration, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round(100.0 * extendedValue / phaseDuration, ParserHelper.BuffDigit);
                     //
-                    if (playerActiveDuration > 0)
+                    if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                     {
                         uptimeActive.Uptime = Math.Round(100.0 * uptimeValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Generation = Math.Round(100.0 * generationValue / playerActiveDuration, ParserHelper.BuffDigit);
@@ -203,6 +201,7 @@ public class BuffStatistics
                         uptimeActive.UnknownExtended = Math.Round(100.0 * unknownExtensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.ByExtension = Math.Round(100.0 * extensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Extended = Math.Round(100.0 * extendedValue / playerActiveDuration, ParserHelper.BuffDigit);
+
                     }
                 }
                 else if (buff.Type == BuffType.Intensity)
@@ -215,7 +214,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round(extensionValue / phaseDuration, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round(extendedValue / phaseDuration, ParserHelper.BuffDigit);
                     //
-                    if (playerActiveDuration > 0)
+                    if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                     {
                         uptimeActive.Uptime = Math.Round(uptimeValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Generation = Math.Round(generationValue / playerActiveDuration, ParserHelper.BuffDigit);
@@ -224,13 +223,14 @@ public class BuffStatistics
                         uptimeActive.UnknownExtended = Math.Round(unknownExtensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.ByExtension = Math.Round(extensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Extended = Math.Round(extendedValue / playerActiveDuration, ParserHelper.BuffDigit);
+
                     }
                     //
                     if (buffPresence.TryGetValue(buff.ID, out long presenceValueBoon))
                     {
                         uptime.Presence = Math.Round(100.0 * presenceValueBoon / phaseDuration, ParserHelper.BuffDigit);
                         //
-                        if (playerActiveDuration > 0)
+                        if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                         {
                             uptimeActive.Presence = Math.Round(100.0 * presenceValueBoon / playerActiveDuration, ParserHelper.BuffDigit);
                         }
@@ -239,12 +239,14 @@ public class BuffStatistics
                     {
                         uptime.GenerationPresence = Math.Round(100.0 * presenceValueByBoon / phaseDuration, ParserHelper.BuffDigit);
                         //
-                        if (playerActiveDuration > 0)
+                        if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                         {
                             uptimeActive.GenerationPresence = Math.Round(100.0 * presenceValueByBoon / playerActiveDuration, ParserHelper.BuffDigit);
                         }
                     }
                 }
+                buffs[buff.ID] = uptime;
+                activeBuffs[buff.ID] = playerActiveDuration == phaseDuration ? uptime : uptimeActive;
             }
         }
         return (buffs, activeBuffs);

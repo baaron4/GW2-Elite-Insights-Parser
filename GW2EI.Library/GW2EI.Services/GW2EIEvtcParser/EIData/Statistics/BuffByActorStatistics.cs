@@ -58,7 +58,7 @@ public class BuffByActorStatistics
             buffs._unknownExtensionFrom[actor] = Math.Round(unknownExtension / phaseDuration, ParserHelper.BuffDigit);
             buffs._extensionBy[actor] = Math.Round(extension / phaseDuration, ParserHelper.BuffDigit);
             buffs._extendedFrom[actor] = Math.Round(extended / phaseDuration, ParserHelper.BuffDigit);
-            if (activePhaseDuration > 0)
+            if (activePhaseDuration > 0 && activePhaseDuration != phaseDuration)
             {
                 buffsActive._generatedBy[actor] = Math.Round(generated / activePhaseDuration, ParserHelper.BuffDigit);
                 buffsActive._generatedPresenceBy[actor] = Math.Round(generatedPresence / activePhaseDuration, ParserHelper.BuffDigit);
@@ -68,18 +68,8 @@ public class BuffByActorStatistics
                 buffsActive._extensionBy[actor] = Math.Round(extension / activePhaseDuration, ParserHelper.BuffDigit);
                 buffsActive._extendedFrom[actor] = Math.Round(extended / activePhaseDuration, ParserHelper.BuffDigit);
             }
-            else
-            {
-                buffsActive._generatedBy[actor] = 0.0;
-                buffsActive._generatedPresenceBy[actor] = 0.0;
-                buffsActive._overstackedBy[actor] = 0.0;
-                buffsActive._wastedFrom[actor] = 0.0;
-                buffsActive._unknownExtensionFrom[actor] = 0.0;
-                buffsActive._extensionBy[actor] = 0.0;
-                buffsActive._extendedFrom[actor] = 0.0;
-            }
         }
-        return (buffs, buffsActive);
+        return (buffs, activePhaseDuration == phaseDuration ? buffsActive : buffs);
     }
 
 }

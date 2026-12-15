@@ -161,7 +161,7 @@ public class BuffVolumeStatistics
             totalIncoming += totalIncomingByExtension;
             totalOutgoing += totalOutgoingByExtension;
 
-            if (playerActiveDuration > 0)
+            if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
             {
                 totalActiveIncoming = totalIncoming / playerActiveDuration;
                 totalActiveOutgoing = totalOutgoing / playerActiveDuration;
@@ -188,7 +188,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(100.0 * totalOutgoing, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round(100.0 * (totalOutgoingByExtension), ParserHelper.BuffDigit);
                 //
-                if (playerActiveDuration > 0)
+                if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                 {
                     uptimeActive.Incoming = Math.Round(100.0 * totalActiveIncoming, ParserHelper.BuffDigit);
                     uptimeActive.IncomingByExtension = Math.Round(100.0 * totalActiveIncomingByExtension, ParserHelper.BuffDigit);
@@ -205,7 +205,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(totalOutgoing, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round((totalOutgoingByExtension), ParserHelper.BuffDigit);
                 //
-                if (playerActiveDuration > 0)
+                if (playerActiveDuration > 0 && playerActiveDuration != phaseDuration)
                 {
                     uptimeActive.Incoming = Math.Round(totalActiveIncoming, ParserHelper.BuffDigit);
                     uptimeActive.IncomingByExtension = Math.Round(totalActiveIncomingByExtension, ParserHelper.BuffDigit);
@@ -215,7 +215,7 @@ public class BuffVolumeStatistics
                 }
             }
         }
-        return (buffs, activeBuffs);
+        return (buffs, playerActiveDuration == phaseDuration ? buffs : activeBuffs);
     }
 
 }
