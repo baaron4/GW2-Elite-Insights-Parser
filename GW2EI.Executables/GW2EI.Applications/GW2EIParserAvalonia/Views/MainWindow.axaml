@@ -7,7 +7,7 @@
     x:Class="GW2EIParserAvalonia.Views.MainWindow"
     x:DataType="viewModels:MainWindowViewModel"
     mc:Ignorable="d"
-    Width="1100"
+    Width="1200"
     Height="700"
     MinWidth="900"
     MinHeight="500"
@@ -109,36 +109,37 @@
             Background="Transparent"
             Padding="1">
 
-            <DataGrid
+            <TableView
                 x:Name="LogFilesGrid"
                 ItemsSource="{Binding LogFiles}"
                 SelectedItem="{Binding SelectedLogFile, Mode=TwoWay}"
                 SelectionMode="Single"
-                AutoGenerateColumns="False"
-                IsReadOnly="True"
                 CanUserResizeColumns="True"
-                GridLinesVisibility="Horizontal"
-                RowHeight="40"
-                HeadersVisibility="Column"
                 DoubleTapped="LogFilesGrid_DoubleTapped"
-                Background="Transparent">
+                Background="Transparent" Classes="horizontal-grid rows-40">
 
-
-                <DataGrid.Columns>
+                <TableView.Columns>
 
                     <!-- Remove row -->
-                    <DataGridTemplateColumn
+                    <TableViewColumn
+                        Name="RemoveAction"
                         Header=""
-                        SortMemberPath="RemoveAction"
-                        Width="33">
+                        Width="44"
+                        HorizontalContentAlignment="Stretch">
 
-                        <DataGridTemplateColumn.CellTemplate>
+                        <TableViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
                                     Content="X"
                                     Command="{Binding RemoveCommand}"
+                                    MinHeight="30"
+                                    MinWidth="30"
+                                    Width="30"
+                                    Height="30"
                                     Margin="3"
+                                    Padding="6,2"
                                     HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
                                     IsEnabled="{Binding RemoveEnabled}"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center">
@@ -157,37 +158,39 @@
                                     </ToolTip.Tip>
                                 </Button>
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
+                        </TableViewColumn.CellTemplate>
 
-                    </DataGridTemplateColumn>
+                    </TableViewColumn>
 
                     <!-- Input file -->
-                    <DataGridTextColumn
+                    <TableViewColumn
                         Header="Input File"
-                        SortMemberPath="InputFile"
                         Binding="{Binding InputFilePath}"
                         Width="6*" />
 
                     <!-- Status -->
-                    <DataGridTextColumn
+                    <TableViewColumn
                         Header="Status"
-                        SortMemberPath="Status"
                         Binding="{Binding LogStatus}"
                         Width="3*" />
 
                     <!-- Existing action -->
-                    <DataGridTemplateColumn
+                    <TableViewColumn
+                        Name="ParseCancelAction"
                         Header="Action"
-                        SortMemberPath="ParseCancelAction"
-                        Width="110">
+                        Width="125"
+                        HorizontalContentAlignment="Stretch">
 
-                        <DataGridTemplateColumn.CellTemplate>
+                        <TableViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
                                     Content="{Binding ButtonText}"
                                     Command="{Binding ActionCommand}"
                                     Margin="3"
+                                    MinHeight="30"
+                                    Padding="6,2"
                                     HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center">
                                     <ToolTip.Tip>
@@ -207,24 +210,27 @@
                                     </ToolTip.Tip>
                                 </Button>
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
+                        </TableViewColumn.CellTemplate>
 
-                    </DataGridTemplateColumn>
-
+                    </TableViewColumn>
 
                     <!-- Re-parse -->
-                    <DataGridTemplateColumn
+                    <TableViewColumn
+                        Name="ReParseAction"
                         Header="Re-Parse"
-                        SortMemberPath="ReParseAction"
-                        Width="110">
+                        Width="125"
+                        HorizontalContentAlignment="Stretch">
 
-                        <DataGridTemplateColumn.CellTemplate>
+                        <TableViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
                                     Content="{Binding ReParseText}"
                                     Command="{Binding ReParseCommand}"
                                     Margin="3"
+                                    MinHeight="30"
+                                    Padding="6,2"
                                     HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
                                     IsEnabled="{Binding ReParseEnabled}"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center">
@@ -241,25 +247,28 @@
                                     </ToolTip.Tip>
                                 </Button>
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
+                        </TableViewColumn.CellTemplate>
 
-                    </DataGridTemplateColumn>
-
+                    </TableViewColumn>
 
                     <!-- Open traces -->
-                    <DataGridTemplateColumn
+                    <TableViewColumn
+                        Name="TracesAction"
                         Header="Traces"
-                        SortMemberPath="TracesAction"
-                        Width="100"
+                        Width="110"
+                        HorizontalContentAlignment="Stretch"
                         IsVisible="{Binding LogTracesVisible}">
 
-                        <DataGridTemplateColumn.CellTemplate>
+                        <TableViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
                                     Content="Open"
                                     Command="{Binding OpenTracesCommand}"
                                     Margin="3"
+                                    MinHeight="30"
+                                    Padding="6,2"
                                     HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
                                     IsEnabled="{Binding LogTracesEnabled}"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center">
@@ -276,31 +285,33 @@
                                     </ToolTip.Tip>
                                 </Button>
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
+                        </TableViewColumn.CellTemplate>
 
-                    </DataGridTemplateColumn>
+                    </TableViewColumn>
 
                     <!-- Elapsed -->
-                    <DataGridTextColumn
+                    <TableViewColumn
                         Header="Elapsed"
-                        SortMemberPath="Elapsed"
                         Binding="{Binding Elapsed, StringFormat='\{0:#;-#;\}'}"
                         Width="100" />
 
                     <!-- Inspect -->
-
-                    <DataGridTemplateColumn
+                    <TableViewColumn
+                        Name="InspectAction"
                         Header="Inspect"
-                        SortMemberPath="InspectAction"
-                        Width="100">
+                        Width="110"
+                        HorizontalContentAlignment="Stretch">
 
-                        <DataGridTemplateColumn.CellTemplate>
+                        <TableViewColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
                                     Content="Inspect"
                                     Command="{Binding InspectLogCommand}"
                                     Margin="3"
+                                    MinHeight="30"
+                                    Padding="6,2"
                                     HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
                                     HorizontalContentAlignment="Center"
                                     VerticalContentAlignment="Center">
                                     <ToolTip.Tip>
@@ -316,13 +327,13 @@
                                     </ToolTip.Tip>
                                 </Button>
                             </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
+                        </TableViewColumn.CellTemplate>
 
-                    </DataGridTemplateColumn>
+                    </TableViewColumn>
 
-                </DataGrid.Columns>
+                </TableView.Columns>
 
-            </DataGrid>
+            </TableView>
 
         </Border>
         <Grid

@@ -57,12 +57,16 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private bool ActivateCurrentCellCommand()
     {
-        if (LogFilesGrid.SelectedItem is not LogFileViewModel log || LogFilesGrid.CurrentColumn is not DataGridColumn column)
+        var focusedElement = FocusManager.GetFocusedElement();
+        var focusedVisual = focusedElement as Visual;
+        var cell = focusedVisual as TableViewCell ?? focusedVisual?.FindAncestorOfType<TableViewCell>();
+
+        if (LogFilesGrid.SelectedItem is not LogFileViewModel log || cell?.Column is not TableViewColumn column)
         {
             return false;
         }
 
-        switch (column.SortMemberPath)
+        switch (column.Name)
         {
             case "RemoveAction":
                 log.RemoveCommand.Execute(null);
@@ -268,8 +272,8 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void LogFilesGrid_DoubleTapped(object? sender, TappedEventArgs e)
     {
-        var row = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>();
-        var header = (e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>();
+        var row = (e.Source as Visual)?.FindAncestorOfType<TableViewRow>();
+        var header = (e.Source as Visual)?.FindAncestorOfType<TableViewColumnHeader>();
         if (header != null || row != null)
         {
             return;
