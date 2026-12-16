@@ -12,6 +12,8 @@ public class BuffVolumeByActorStatistics
 
     private static void FillDictionnaries(ParsedEvtcLog log, Buff buff, AgentItem src, IEnumerable<AbstractBuffApplyEvent> group, BuffVolumeByActorStatistics buffs, BuffVolumeByActorStatistics buffsActive, long phaseDuration, long activePhaseDuration)
     {
+        long maxApplyPerEvent = ParserHelper.MaxApplyDurationPerBuffApplyEventForVolumeStats(log);
+        long maxApplyPerLog = ParserHelper.MaxApplyDurationForVolumeStats(log);
         SingleActor actor = log.FindActor(src);
         double incoming = 0;
         double incomingByExtension = 0;
@@ -19,12 +21,7 @@ public class BuffVolumeByActorStatistics
         {
             if (abae is BuffApplyEvent bae)
             {
-                // We ignore infinite duration buffs
-                if (bae.AppliedDuration >= int.MaxValue)
-                {
-                    continue;
-                }
-                incoming += bae.AppliedDuration;
+                incoming += Math.Min(bae.AppliedDuration, maxApplyPerEvent);
             }
             if (abae is BuffExtensionEvent bee)
             {
@@ -33,6 +30,7 @@ public class BuffVolumeByActorStatistics
 
         }
         incoming += incomingByExtension;
+        incoming = Math.Min(incoming, maxApplyPerLog);
 
         if (buff.Type == BuffType.Duration)
         {
