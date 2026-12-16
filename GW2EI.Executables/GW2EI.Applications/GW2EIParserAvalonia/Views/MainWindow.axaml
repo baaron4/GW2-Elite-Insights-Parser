@@ -4,6 +4,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="using:GW2EIParserAvalonia.ViewModels"
+    xmlns:navigation="using:GW2EIParserAvalonia.Navigation"
     x:Class="GW2EIParserAvalonia.Views.MainWindow"
     x:DataType="viewModels:MainWindowViewModel"
     mc:Ignorable="d"
@@ -111,12 +112,15 @@
 
             <TableView
                 x:Name="LogFilesGrid"
+                navigation:TableViewCellNavigation.IsEnabled="True"
                 ItemsSource="{Binding LogFiles}"
                 SelectedItem="{Binding SelectedLogFile, Mode=TwoWay}"
                 SelectionMode="Single"
                 CanUserResizeColumns="True"
+                KeyboardNavigation.TabNavigation="Continue"
                 DoubleTapped="LogFilesGrid_DoubleTapped"
-                Background="Transparent" Classes="horizontal-grid rows-40">
+                Background="Transparent"
+                Classes="horizontal-grid rows-40">
 
                 <TableView.Columns>
 

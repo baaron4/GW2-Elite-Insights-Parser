@@ -5,6 +5,7 @@
         xmlns:viewModels="using:GW2EIParserAvalonia.ViewModels"
         xmlns:inspectorContent="using:GW2EIParserAvalonia.Models"
         xmlns:vm="clr-namespace:GW2EIParserAvalonia.ViewModels"
+        xmlns:navigation="using:GW2EIParserAvalonia.Navigation"
         mc:Ignorable="d"
         d:DesignWidth="1600"
         d:DesignHeight="900"

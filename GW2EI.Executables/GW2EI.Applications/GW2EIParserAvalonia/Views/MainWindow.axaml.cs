@@ -11,6 +11,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GW2EIEvtcParser.ParserHelpers;
+using GW2EIParserAvalonia.Navigation;
 using GW2EIParserAvalonia.Services;
 using GW2EIParserAvalonia.ViewModels;
 using GW2EIParserCommons.Properties;
@@ -40,6 +41,13 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
     {
+        // Arrow keys have already been handled by TableView.
+        if (e.Handled &&
+            (e.Key is Key.Left or Key.Right or Key.Up or Key.Down))
+        {
+            return;
+        }
+
         if (DataContext is not MainWindowViewModel viewModel)
         {
             return;
@@ -57,10 +65,7 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private bool ActivateCurrentCellCommand()
     {
-        var focusedElement = FocusManager.GetFocusedElement();
-        var focusedVisual = focusedElement as Visual;
-        var cell = focusedVisual as TableViewCell ?? focusedVisual?.FindAncestorOfType<TableViewCell>();
-
+        var cell = TableViewCellNavigation.GetFocusedCell(LogFilesGrid);
         if (LogFilesGrid.SelectedItem is not LogFileViewModel log || cell?.Column is not TableViewColumn column)
         {
             return false;
@@ -69,7 +74,14 @@ internal sealed partial class MainWindow : Window, IDisposable
         switch (column.Name)
         {
             case "RemoveAction":
+                var removedRowIndex = LogFilesGrid.Items.IndexOf(log);
                 log.RemoveCommand.Execute(null);
+
+                if (removedRowIndex >= 0)
+                {
+                    TableViewCellNavigation.FocusCellAfterRemoval(LogFilesGrid, removedRowIndex, column);
+                }
+
                 return true;
             case "ParseCancelAction":
                 log.ActionCommand.Execute(null);
