@@ -17,9 +17,9 @@ internal sealed class TableViewCellNavigation : AvaloniaObject
 
     private sealed class NavigationState
     {
-        public int ActiveRowIndex { get; set; } = -1;
-        public int ActiveColumnIndex { get; set; } = -1;
-        public bool FocusCellAfterPointerRelease { get; set; }
+        public int ActiveRowIndex = -1;
+        public int ActiveColumnIndex = -1;
+        public bool FocusCellAfterPointerRelease;
     }
 
     private static readonly ConditionalWeakTable<TableView, NavigationState> States = new();
@@ -189,20 +189,16 @@ internal sealed class TableViewCellNavigation : AvaloniaObject
         }
 
         state.ActiveColumnIndex = columnIndex;
-        state.FocusCellAfterPointerRelease = !ShouldPreserveChildFocus(source, cell);
-    }
+        state.FocusCellAfterPointerRelease = true;
 
-    private static bool ShouldPreserveChildFocus(Visual? source, TableViewCell cell)
-    {
-        for (var current = source; current is not null && !ReferenceEquals(current, cell); current = current.GetVisualParent())
+        for (var current = source; current != cell && current is not null; current = current.GetVisualParent())
         {
             if (current is not Button && current is InputElement { Focusable: true })
             {
-                return true;
+                state.FocusCellAfterPointerRelease = false;
+                break;
             }
         }
-
-        return false;
     }
 
     private static void OnPointerReleased(object? sender, PointerReleasedEventArgs e)

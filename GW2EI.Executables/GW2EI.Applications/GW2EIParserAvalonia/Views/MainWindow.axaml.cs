@@ -41,9 +41,7 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
     {
-        // Arrow keys have already been handled by TableView.
-        if (e.Handled &&
-            (e.Key is Key.Left or Key.Right or Key.Up or Key.Down))
+        if (e.Handled && (e.Key is Key.Left or Key.Right or Key.Up or Key.Down))
         {
             return;
         }
