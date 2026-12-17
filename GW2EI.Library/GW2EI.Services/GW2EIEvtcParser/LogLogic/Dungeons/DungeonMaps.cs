@@ -60,7 +60,7 @@ internal static class DungeonMaps
             InstanceIconTwilightArbor,
             CombatReplayTwilightArbor,
             (1524, 1328),
-            (-15360, -12288, 15360, 12288),
+            (-19815, -14689, 16757, 17180),
             LogIDs.DungeonMasks.TwilightArborMask),
             TwilightArborStory,
             TwilightArborExplorable);
