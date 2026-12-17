@@ -70,7 +70,7 @@ internal static class DungeonMaps
             InstanceIconSorrowsEmbrace,
             CombatReplaySorrowsEmbrace,
             (1410, 1417),
-            (-18432, -18432, 18432, 18432),
+            (-15421, -17687, 18426, 16329),
             LogIDs.DungeonMasks.SorrowsEmbraceMask),
             SorrowsEmbraceStory,
             SorrowsEmbraceExplorable);
