@@ -1,13 +1,13 @@
 ﻿using System;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 
 namespace GW2EIParserAvalonia.ViewModels;
 
 internal partial class InspectorViewModel : ObservableObject
 {
-    public DataGridCollectionView CombatItemsView { get; }
+    public FilteredCollectionView CombatItemsView { get; }
     public int CombatItemCount => CombatItemsView.Count;
 
     [ObservableProperty]

@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GW2EIParserAvalonia.Collections;
 
 namespace GW2EIParserAvalonia.ViewModels;
 
 internal partial class InspectorViewModel : ObservableObject
 {
-    public DataGridCollectionView GadgetAnimationView { get; }
+    public FilteredCollectionView GadgetAnimationView { get; }
     public IReadOnlyList<string> GadgetAnimationFilterItems { get; }
     [ObservableProperty]
     public partial string? GadgetDataFilter { get; set; }
