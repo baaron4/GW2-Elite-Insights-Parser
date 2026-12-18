@@ -658,7 +658,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<DamageStatistics>? _dpsStats;
     public DamageStatistics GetDamageStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _dpsStats ??= new(AgentItem, log);
+        InitDamageEvents(log);
+        _dpsStats ??= new(DamageEventByDst.Count, log);
 
         if (!_dpsStats.TryGetValue(start, end, target, out var value))
         {
@@ -678,7 +679,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<DefensePerTargetStatistics>? _defenseStats;
     public DefensePerTargetStatistics GetDefenseStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _defenseStats ??= new(AgentItem, log);
+        InitDamageTakenEvents(log);
+        _defenseStats ??= new(DamageTakenEventsBySrc.Count, log);
 
         if (!_defenseStats.TryGetValue(start, end, target, out var value))
         {
@@ -711,7 +713,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<OffensiveStatistics>? _offensiveStats;
     public OffensiveStatistics GetOffensiveStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _offensiveStats ??= new(AgentItem, log);
+        InitDamageEvents(log);
+        _offensiveStats ??= new(DamageEventByDst.Count, log);
 
         if (!_offensiveStats.TryGetValue(start, end, target, out OffensiveStatistics? value))
         {
@@ -730,7 +733,7 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<SupportPerAllyStatistics>? _supportStats;
     public SupportPerAllyStatistics GetSupportStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _supportStats ??= new(AgentItem, log);
+        _supportStats ??= new(10, log);
 
         if (!_supportStats.TryGetValue(start, end, target, out SupportPerAllyStatistics? value))
         {
@@ -783,7 +786,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<List<HealthDamageEvent>>? _justActorDamageCache;
     public IReadOnlyList<HealthDamageEvent> GetJustActorDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _justActorDamageCache ??= new(AgentItem, log);
+        InitDamageEvents(log);
+        _justActorDamageCache ??= new(DamageEventByDst.Count, log);
         if (!_justActorDamageCache.TryGetValue(start, end, target, out var damageEvents))
         {
             damageEvents = GetDamageEvents(target, log, start, end).Where(x => x.From.Is(AgentItem)).ToList();
@@ -812,9 +816,10 @@ public abstract partial class SingleActor : Actor
     /// </summary>
     internal IReadOnlyList<HealthDamageEvent> GetJustActorHitDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedSelfHitDamageEvents.TryGetValue(damageType, out var damageEventsPerPhasePerTarget))
         {
-            damageEventsPerPhasePerTarget = new(AgentItem, log);
+            damageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedSelfHitDamageEvents[damageType] = damageEventsPerPhasePerTarget;
         }
         if (!damageEventsPerPhasePerTarget.TryGetValue(start, end, target, out List<HealthDamageEvent>? dls))
@@ -828,9 +833,10 @@ public abstract partial class SingleActor : Actor
     private readonly Dictionary<DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedMinionsHitDamageEvents = [];
     internal IReadOnlyList<HealthDamageEvent> GetJustMinionsHitDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedMinionsHitDamageEvents.TryGetValue(damageType, out var damageEventsPerPhasePerTarget))
         {
-            damageEventsPerPhasePerTarget = new(AgentItem, log);
+            damageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedMinionsHitDamageEvents[damageType] = damageEventsPerPhasePerTarget;
         }
         if (!damageEventsPerPhasePerTarget.TryGetValue(start, end, target, out List<HealthDamageEvent>? dls))
@@ -847,9 +853,10 @@ public abstract partial class SingleActor : Actor
     /// </summary>
     internal IReadOnlyList<HealthDamageEvent> GetJustActorHitAndAbsorbedDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedSelfHitAndAbsorbedDamageEvents.TryGetValue(damageType, out var damageEventsPerPhasePerTarget))
         {
-            damageEventsPerPhasePerTarget = new(AgentItem, log);
+            damageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedSelfHitAndAbsorbedDamageEvents[damageType] = damageEventsPerPhasePerTarget;
         }
         if (!damageEventsPerPhasePerTarget.TryGetValue(start, end, target, out List<HealthDamageEvent>? dls))
@@ -863,9 +870,10 @@ public abstract partial class SingleActor : Actor
     private readonly Dictionary<DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedMinionsHitAndAbsorbedDamageEvents = [];
     internal IReadOnlyList<HealthDamageEvent> GetJustMinionsHitAndAbsorbedDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedMinionsHitAndAbsorbedDamageEvents.TryGetValue(damageType, out var damageEventsPerPhasePerTarget))
         {
-            damageEventsPerPhasePerTarget = new(AgentItem, log);
+            damageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedMinionsHitAndAbsorbedDamageEvents[damageType] = damageEventsPerPhasePerTarget;
         }
         if (!damageEventsPerPhasePerTarget.TryGetValue(start, end, target, out List<HealthDamageEvent>? dls))
@@ -882,7 +890,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<List<BreakbarDamageEvent>>? _justActorBreakbarDamageCache;
     public IReadOnlyList<BreakbarDamageEvent> GetJustActorBreakbarDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _justActorBreakbarDamageCache ??= new(AgentItem, log);
+        InitBreakbarDamageEvents(log);
+        _justActorBreakbarDamageCache ??= new(BreakbarDamageEventsByDst.Count, log);
         if (!_justActorBreakbarDamageCache.TryGetValue(start, end, target, out var damageEvents))
         {
             damageEvents = GetBreakbarDamageEvents(target, log, start, end).Where(x => x.From.Is(AgentItem)).ToList();
@@ -931,7 +940,8 @@ public abstract partial class SingleActor : Actor
     private CachingCollectionWithTarget<List<CrowdControlEvent>>? _justActorCrowdControlCache;
     public IReadOnlyList<CrowdControlEvent> GetJustOutgoingActorCrowdControlEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _justActorCrowdControlCache ??= new(AgentItem, log);
+        InitOutgoingCrowdControlEvents(log);
+        _justActorCrowdControlCache ??= new(OutgoingCrowdControlEventsByDst.Count, log);
         if (!_justActorCrowdControlCache.TryGetValue(start, end, target, out var ccEvents))
         {
             ccEvents = GetOutgoingCrowdControlEvents(target, log, start, end).Where(x => x.From.Is(AgentItem)).ToList();

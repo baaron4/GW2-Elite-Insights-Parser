@@ -17,7 +17,6 @@ public abstract class EXTActorHealingHelper
     internal EXTActorHealingHelper()
     {
     }
-    protected abstract AgentItem GetAgentItemForCachingSrc();
 
     #region INITIALIZERS
     [MemberNotNull(nameof(HealEventsByDst))]
@@ -31,7 +30,7 @@ public abstract class EXTActorHealingHelper
     public IReadOnlyList<EXTHealingEvent> GetOutgoingHealEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitHealEvents(log);
-        HealEventByDstCache ??= new(GetAgentItemForCachingSrc(), log);
+        HealEventByDstCache ??= new(HealEventsByDst.Count, log);
         if (!HealEventByDstCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -64,7 +63,7 @@ public abstract class EXTActorHealingHelper
     public IReadOnlyList<EXTHealingEvent> GetIncomingHealEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitIncomingHealEvents(log);
-        HealReceivedEventBySrcCache ??= new(GetAgentItemForCachingSrc(), log);
+        HealReceivedEventBySrcCache ??= new(HealReceivedEventsBySrc.Count, log);
         if (!HealReceivedEventBySrcCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -115,9 +114,10 @@ public abstract class EXTActorHealingHelper
 
     public IReadOnlyList<EXTHealingEvent> GetTypedOutgoingHealEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, EXTHealingType healingType)
     {
+        InitHealEvents(log);
         if (!_typedHealEvents.TryGetValue(healingType, out var healEventsPerPhasePerTarget))
         {
-            healEventsPerPhasePerTarget = new(GetAgentItemForCachingSrc(), log);
+            healEventsPerPhasePerTarget = new(HealEventsByDst.Count, log);
             _typedHealEvents[healingType] = healEventsPerPhasePerTarget;
         }
         if (!healEventsPerPhasePerTarget.TryGetValue(start, end, target, out var dls))
@@ -131,9 +131,10 @@ public abstract class EXTActorHealingHelper
 
     public IReadOnlyList<EXTHealingEvent> GetTypedIncomingHealEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, EXTHealingType healingType)
     {
+        InitIncomingHealEvents(log);
         if (!_typedIncomingHealEvents.TryGetValue(healingType, out var healEventsPerPhasePerTarget))
         {
-            healEventsPerPhasePerTarget = new(GetAgentItemForCachingSrc(), log);
+            healEventsPerPhasePerTarget = new(HealReceivedEventsBySrc.Count, log);
             _typedIncomingHealEvents[healingType] = healEventsPerPhasePerTarget;
         }
         if (!healEventsPerPhasePerTarget.TryGetValue(start, end, target, out var dls))

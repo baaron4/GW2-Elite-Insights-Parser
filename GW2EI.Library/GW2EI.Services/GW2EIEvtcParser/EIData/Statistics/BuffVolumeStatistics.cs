@@ -41,6 +41,7 @@ public class BuffVolumeStatistics
             double totalActiveOutgoing = 0;
             double totalActiveOutgoingByExtension = 0;
             int activePlayerCount = 0;
+            int fullActivePlayerCount = 0;
             long activePlayersWeight = 0;
             foreach (Player p in playersToUse)
             {
@@ -48,6 +49,10 @@ public class BuffVolumeStatistics
                 if (playerActiveDuration > 0)
                 {
                     activePlayerCount++;
+                    if (playerActiveDuration == phaseDuration)
+                    {
+                        fullActivePlayerCount++;
+                    }
                     activePlayersWeight += playerActiveDuration;
                 }
                 foreach (BuffEvent abae in p.GetBuffApplyEventsOnByID(log, start, end, buff.ID, srcActor))
@@ -77,12 +82,14 @@ public class BuffVolumeStatistics
             // Approx, just to keep things in line
             totalActiveOutgoing = Math.Min(activePlayersWeight * totalActiveOutgoing, maxApplyPerLog) / Math.Max(activePlayersWeight, 1e-6);
 
+            bool doActive = fullActivePlayerCount != playerCount;
+
             totalOutgoing /= phaseDuration;
             totalOutgoingByExtension /= phaseDuration;
 
             //TODO_PERF(Rennorb)
             var uptime = new BuffVolumeStatistics();
-            var uptimeActive = new BuffVolumeStatistics();
+            var uptimeActive = doActive ? new BuffVolumeStatistics() : uptime;
             buffs[buff.ID] = uptime;
             activeBuffs[buff.ID] = uptimeActive;
             if (buff.Type == BuffType.Duration)
@@ -90,7 +97,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(100.0 * totalOutgoing / playerCount, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round(100.0 * (totalOutgoingByExtension) / playerCount, ParserHelper.BuffDigit);
                 //
-                if (activePlayerCount > 0)
+                if (doActive && activePlayerCount > 0)
                 {
                     uptimeActive.Outgoing = Math.Round(100.0 * totalActiveOutgoing / activePlayerCount, ParserHelper.BuffDigit);
                     uptimeActive.OutgoingByExtension = Math.Round(100.0 * (totalActiveOutgoingByExtension) / activePlayerCount, ParserHelper.BuffDigit);
@@ -101,7 +108,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(totalOutgoing / playerCount, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round((totalOutgoingByExtension) / playerCount, ParserHelper.BuffDigit);
                 //
-                if (activePlayerCount > 0)
+                if (doActive && activePlayerCount > 0)
                 {
                     uptimeActive.Outgoing = Math.Round(totalActiveOutgoing / activePlayerCount, ParserHelper.BuffDigit);
                     uptimeActive.OutgoingByExtension = Math.Round((totalActiveOutgoingByExtension) / activePlayerCount, ParserHelper.BuffDigit);
@@ -123,6 +130,7 @@ public class BuffVolumeStatistics
 
         long phaseDuration = end - start;
         long playerActiveDuration = dstActor.GetActiveDuration(log, start, end);
+        bool doActive = phaseDuration != playerActiveDuration;
         foreach (Buff buff in dstActor.GetTrackedBuffs(log))
         {
 
@@ -166,7 +174,7 @@ public class BuffVolumeStatistics
             totalOutgoing += totalOutgoingByExtension;
             totalOutgoing = Math.Min(totalOutgoing, maxApplyPerLog);
 
-            if (playerActiveDuration > 0)
+            if (doActive && playerActiveDuration > 0)
             {
                 totalActiveIncoming = totalIncoming / playerActiveDuration;
                 totalActiveOutgoing = totalOutgoing / playerActiveDuration;
@@ -182,7 +190,7 @@ public class BuffVolumeStatistics
             totalOutgoingByExtension /= phaseDuration;
 
             var uptime = new BuffVolumeStatistics();
-            var uptimeActive = new BuffVolumeStatistics();
+            var uptimeActive = doActive ? new BuffVolumeStatistics() : uptime;
             buffs[buff.ID] = uptime;
             activeBuffs[buff.ID] = uptimeActive;
             if (buff.Type == BuffType.Duration)
@@ -193,7 +201,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(100.0 * totalOutgoing, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round(100.0 * (totalOutgoingByExtension), ParserHelper.BuffDigit);
                 //
-                if (playerActiveDuration > 0)
+                if (doActive && playerActiveDuration > 0)
                 {
                     uptimeActive.Incoming = Math.Round(100.0 * totalActiveIncoming, ParserHelper.BuffDigit);
                     uptimeActive.IncomingByExtension = Math.Round(100.0 * totalActiveIncomingByExtension, ParserHelper.BuffDigit);
@@ -210,7 +218,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(totalOutgoing, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round((totalOutgoingByExtension), ParserHelper.BuffDigit);
                 //
-                if (playerActiveDuration > 0)
+                if (doActive &&playerActiveDuration > 0)
                 {
                     uptimeActive.Incoming = Math.Round(totalActiveIncoming, ParserHelper.BuffDigit);
                     uptimeActive.IncomingByExtension = Math.Round(totalActiveIncomingByExtension, ParserHelper.BuffDigit);
@@ -220,7 +228,7 @@ public class BuffVolumeStatistics
                 }
             }
         }
-        return (buffs, activeBuffs);
+        return (buffs, playerActiveDuration == phaseDuration ? buffs : activeBuffs);
     }
 
 }

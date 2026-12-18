@@ -112,10 +112,10 @@ internal class BuffData
             {
                 boonVals.Add(0);
             }
-            if (Data.All(x => x[0] == 0))
-            {
-                Data = [];
-            }
+        }
+        if (Data.All(x => x[0] == 0))
+        {
+            Data = [];
         }
     }
 

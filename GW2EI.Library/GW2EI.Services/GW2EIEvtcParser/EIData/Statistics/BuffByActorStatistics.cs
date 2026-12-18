@@ -24,8 +24,9 @@ public class BuffByActorStatistics
     {
         long phaseDuration = end - start;
         long activePhaseDuration = dst.GetActiveDuration(log, start, end);
+        bool doActive = phaseDuration != activePhaseDuration;
         var buffs = new BuffByActorStatistics();
-        var buffsActive = new BuffByActorStatistics();
+        var buffsActive = doActive ? new BuffByActorStatistics() : buffs;
         foreach (SingleActor actor in buffDistribution.GetSrcs(buff.ID, log))
         {
             long gen = buffDistribution.GetGeneration(buff.ID, actor.AgentItem);
@@ -58,28 +59,31 @@ public class BuffByActorStatistics
             buffs._unknownExtensionFrom[actor] = Math.Round(unknownExtension / phaseDuration, ParserHelper.BuffDigit);
             buffs._extensionBy[actor] = Math.Round(extension / phaseDuration, ParserHelper.BuffDigit);
             buffs._extendedFrom[actor] = Math.Round(extended / phaseDuration, ParserHelper.BuffDigit);
-            if (activePhaseDuration > 0)
+            if (doActive)
             {
-                buffsActive._generatedBy[actor] = Math.Round(generated / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._generatedPresenceBy[actor] = Math.Round(generatedPresence / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._overstackedBy[actor] = Math.Round(overstacked / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._wastedFrom[actor] = Math.Round(wasted / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._unknownExtensionFrom[actor] = Math.Round(unknownExtension / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._extensionBy[actor] = Math.Round(extension / activePhaseDuration, ParserHelper.BuffDigit);
-                buffsActive._extendedFrom[actor] = Math.Round(extended / activePhaseDuration, ParserHelper.BuffDigit);
-            }
-            else
-            {
-                buffsActive._generatedBy[actor] = 0.0;
-                buffsActive._generatedPresenceBy[actor] = 0.0;
-                buffsActive._overstackedBy[actor] = 0.0;
-                buffsActive._wastedFrom[actor] = 0.0;
-                buffsActive._unknownExtensionFrom[actor] = 0.0;
-                buffsActive._extensionBy[actor] = 0.0;
-                buffsActive._extendedFrom[actor] = 0.0;
+                if (activePhaseDuration > 0)
+                {
+                    buffsActive._generatedBy[actor] = Math.Round(generated / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._generatedPresenceBy[actor] = Math.Round(generatedPresence / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._overstackedBy[actor] = Math.Round(overstacked / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._wastedFrom[actor] = Math.Round(wasted / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._unknownExtensionFrom[actor] = Math.Round(unknownExtension / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._extensionBy[actor] = Math.Round(extension / activePhaseDuration, ParserHelper.BuffDigit);
+                    buffsActive._extendedFrom[actor] = Math.Round(extended / activePhaseDuration, ParserHelper.BuffDigit);
+                }
+                else
+                {
+                    buffsActive._generatedBy[actor] = 0.0;
+                    buffsActive._generatedPresenceBy[actor] = 0.0;
+                    buffsActive._overstackedBy[actor] = 0.0;
+                    buffsActive._wastedFrom[actor] = 0.0;
+                    buffsActive._unknownExtensionFrom[actor] = 0.0;
+                    buffsActive._extensionBy[actor] = 0.0;
+                    buffsActive._extendedFrom[actor] = 0.0;
+                }
             }
         }
-        return (buffs, buffsActive);
+        return (buffs, activePhaseDuration == phaseDuration ? buffsActive : buffs);
     }
 
 }

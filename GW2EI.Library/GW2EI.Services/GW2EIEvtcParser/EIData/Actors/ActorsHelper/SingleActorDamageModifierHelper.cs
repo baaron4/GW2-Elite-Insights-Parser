@@ -123,7 +123,8 @@ partial class SingleActor
     #region OUTGOING
     private Dictionary<int, List<DamageModifierEvent>> GetOutgoingDamageModifierEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _outgoingDamageModifierEventsPerTargets ??= new(AgentItem, log);
+        InitDamageEvents(log);
+        _outgoingDamageModifierEventsPerTargets ??= new(DamageEventByDst.Count, log);
         FillDamageModifierEventsDict(_outgoingDamageModifierEventsPerTargets, log, this, start, end, true, (log, actor) =>
         {
             var damageMods = new List<DamageModifier>(40);
@@ -158,7 +159,8 @@ partial class SingleActor
     }
     private Dictionary<int, DamageModifierStat> ComputeOutgoingDamageModifierStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _outgoingDamageModifierStatsPerTargets ??= new(AgentItem, log);
+        InitDamageEvents(log);
+        _outgoingDamageModifierStatsPerTargets ??= new(DamageEventByDst.Count, log);
         return ComputeDamageModifierStats(_outgoingDamageModifierStatsPerTargets, target, log, start, end, GetOutgoingDamageModifierEvents);
     }
 
@@ -180,7 +182,8 @@ partial class SingleActor
     #region INCOMING
     private Dictionary<int, List<DamageModifierEvent>> GetIncomingDamageModifierEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _incomingDamageModifierEventsPerTargets ??= new(AgentItem, log);
+        InitDamageTakenEvents(log);
+        _incomingDamageModifierEventsPerTargets ??= new(DamageTakenEventsBySrc.Count, log);
         FillDamageModifierEventsDict(_incomingDamageModifierEventsPerTargets, log, this, start, end, false, (log, actor) =>
         {
             var damageMods = new List<DamageModifier>(40);
@@ -216,7 +219,8 @@ partial class SingleActor
 
     private Dictionary<int, DamageModifierStat> ComputeIncomingDamageModifierStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _incomingDamageModifierStatsPerTargets ??= new(AgentItem, log);
+        InitDamageTakenEvents(log);
+        _incomingDamageModifierStatsPerTargets ??= new(DamageTakenEventsBySrc.Count, log);
         return ComputeDamageModifierStats(_incomingDamageModifierStatsPerTargets, target, log, start, end, GetIncomingDamageModifierEvents);
     }
 
