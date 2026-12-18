@@ -21,6 +21,16 @@ public static class ParserHelper
     internal const uint CombatReplayOverheadProgressBarMajorSizeInPixel = 35;
     internal const float CombatReplayOverheadDefaultOpacity = 0.8f;
 
+    internal static long MaxApplyDurationPerBuffApplyEventForVolumeStats(ParsedEvtcLog log)
+    {
+        return log.LogData.LogDuration;
+    }
+
+    internal static long MaxApplyDurationForVolumeStats(ParsedEvtcLog log)
+    {
+        return 100 * MaxApplyDurationPerBuffApplyEventForVolumeStats(log);
+    }
+
     //TODO(Rennorb) @cleanup: Rename this whole block. These are rounding precisions, maybe 'digits' if im being generous.
     internal const int BuffDigit = 3;
     internal const int DamageModGainDigit = 3;
