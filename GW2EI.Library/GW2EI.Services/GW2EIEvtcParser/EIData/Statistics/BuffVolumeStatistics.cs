@@ -1,5 +1,4 @@
-﻿using System.Text;
-using GW2EIEvtcParser.ParsedData;
+﻿using GW2EIEvtcParser.ParsedData;
 using static GW2EIEvtcParser.EIData.Buff;
 
 namespace GW2EIEvtcParser.EIData;
@@ -218,7 +217,7 @@ public class BuffVolumeStatistics
                 uptime.Outgoing = Math.Round(totalOutgoing, ParserHelper.BuffDigit);
                 uptime.OutgoingByExtension = Math.Round((totalOutgoingByExtension), ParserHelper.BuffDigit);
                 //
-                if (doActive &&playerActiveDuration > 0)
+                if (doActive && playerActiveDuration > 0)
                 {
                     uptimeActive.Incoming = Math.Round(totalActiveIncoming, ParserHelper.BuffDigit);
                     uptimeActive.IncomingByExtension = Math.Round(totalActiveIncomingByExtension, ParserHelper.BuffDigit);
