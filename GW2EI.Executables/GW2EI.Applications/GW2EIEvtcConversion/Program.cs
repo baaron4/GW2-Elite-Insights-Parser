@@ -8,7 +8,7 @@ internal static class Program
 {
     private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
-    private static char ArgStart = '-';
+    private const char ArgStart = '-';
     private static async Task<int> Main(string[] args)
     {
         List<string> directoriesToCleanUp = [];
@@ -224,7 +224,7 @@ internal static class Program
                         successfullyConverted.Add(inputFile);
                         if (deleteOriginals)
                         {
-                            Console.WriteLine("Deleting converted files.");
+                            Console.WriteLine("Deleting converted file.");
                             deleted += DeleteOriginal(inputFile);
                         }
                     }
