@@ -169,8 +169,8 @@ internal static class Program
         Console.WriteLine($"{Path.GetFileName(Environment.ProcessPath)} [arguments] [logs...]");
         Console.WriteLine("");
         Console.WriteLine("-c [config path] : use another config file");
-        Console.WriteLine("-h : help");
-        Console.WriteLine("-v : show current version");
+        Console.WriteLine("-h : shows help and then exits");
+        Console.WriteLine("-v : shows current version and then exits");
         Console.WriteLine("-watch [path to watch] : will put the application in watch mode where evtc files added to the path will be automatically parsed");
         Console.WriteLine("-populate_from [path] [duration] : evtcs inside and under path will be added to the list of logs to be parsed. Duration, in hours, is used to limit the age of the logs, 0 for infinite");
         Console.WriteLine("-discord_batch : will upload logs uploaded to dps.report to the provided discord webhook. Will do nothing without a webhook or no dps.report urls");

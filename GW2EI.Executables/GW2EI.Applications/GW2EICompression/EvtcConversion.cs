@@ -5,6 +5,12 @@ namespace GW2EIEvtcConversion;
 
 public sealed class EvtcConversion
 {
+    public readonly record struct EvtcConversionResult(
+        string InputPath,
+        string OutputPath,
+        long InputSizeBytes,
+        long OutputSizeBytes);
+
     private const int BufferSize = 64 * 1024;
     private const FileOptions Options = FileOptions.Asynchronous | FileOptions.SequentialScan;
 
@@ -56,13 +62,13 @@ public sealed class EvtcConversion
             case EvtcZip:
                 using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
                 {
-                    ZipArchiveEntry entry = archive.CreateEntry(inputFile.BaseName + Evtc, options.ZipCompressionLevel);
+                    ZipArchiveEntry entry = archive.CreateEntry(inputFile.BaseName + Evtc, options.CompressionLevel);
                     await using Stream entryStream = entry.Open();
                     await CopyEvtcToAsync(inputFile, entryStream, cancellationToken).ConfigureAwait(false);
                 }
                 break;
             case EvtcBr:
-                await using (var brotliStream = new BrotliStream(output, options.BrotliCompressionLevel, leaveOpen: true))
+                await using (var brotliStream = new BrotliStream(output, options.CompressionLevel, leaveOpen: true))
                 {
                     await CopyEvtcToAsync(inputFile, brotliStream, cancellationToken).ConfigureAwait(false);
                 }
