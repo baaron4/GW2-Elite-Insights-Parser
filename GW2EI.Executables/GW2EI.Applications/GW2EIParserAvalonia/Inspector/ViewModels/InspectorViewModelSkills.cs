@@ -1,6 +1,6 @@
 ﻿using System;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 using GW2EIParserAvalonia.Services;
 
@@ -32,7 +32,7 @@ internal partial class InspectorViewModel : ObservableObject
         }
         SkillsDataView.Refresh();
     }
-    public DataGridCollectionView SkillsDataView { get; }
+    public FilteredCollectionView SkillsDataView { get; }
     public int SkillCount => SkillsDataView.Count;
     public BulkObservableCollection<EventPropertyModel> SelectedSkillProperties { get; } = [];
     private bool FilterSkillDataModels(object item)

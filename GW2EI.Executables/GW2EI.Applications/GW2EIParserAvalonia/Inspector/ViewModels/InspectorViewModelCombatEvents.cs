@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GW2EIEvtcParser.ParsedData;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 using GW2EIParserAvalonia.Services;
 
@@ -113,7 +113,7 @@ internal partial class InspectorViewModel : ObservableObject
 
     public BulkObservableCollection<EventPropertyModel> SelectedEventProperties { get; } = [];
     public IReadOnlyList<EventTypeFilterNodeModel> EventTypeFilterRoots { get; }
-    public DataGridCollectionView CombatEventsView { get; }
+    public FilteredCollectionView CombatEventsView { get; }
     private readonly List<EventModel> _allCombatEvents;
     private readonly Dictionary<Type, List<EventModel>> _combatEventsByType;
     private readonly BulkObservableCollection<EventModel> _visibleCombatEvents = [];
