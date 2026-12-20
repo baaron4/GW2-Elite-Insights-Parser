@@ -199,6 +199,7 @@ internal static class Program
             int skipped = files.Count - selectedFiles.Count;
             int converted = 0;
             int failed = 0;
+            int deleted = 0;
             var successfullyConverted = new List<InputFile>();
             {
                 Console.WriteLine();
@@ -221,6 +222,11 @@ internal static class Program
 
                         converted++;
                         successfullyConverted.Add(inputFile);
+                        if (deleteOriginals)
+                        {
+                            Console.WriteLine("Deleting converted files.");
+                            deleted += DeleteOriginal(inputFile);
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -230,12 +236,6 @@ internal static class Program
                     }
                 }
 
-            }
-            int deleted = 0;
-            if (deleteOriginals)
-            {
-                Console.WriteLine("Deleting converted files.");
-                deleted = DeleteOriginals(successfullyConverted);
             }
 
             Console.WriteLine();
@@ -327,35 +327,18 @@ internal static class Program
         return [.. files.OrderBy(file => file.Path, PathComparer)];
     }
 
-    private static int DeleteOriginals(List<InputFile> successfullyConverted)
+    private static int DeleteOriginal(InputFile successfullyConverted)
     {
-        if (successfullyConverted.Count == 0)
-        {
-            Console.WriteLine();
-            Console.WriteLine("No original files to delete.");
-            return 0;
-        }
-
-        Console.WriteLine();
-        Console.WriteLine("Original files");
-        Console.WriteLine();
-        Console.WriteLine($"Successfully converted: {successfullyConverted.Count:N0}");
-        Console.WriteLine();
-
         int deleted = 0;
-
-        foreach (InputFile inputFile in successfullyConverted)
+        try
         {
-            try
-            {
-                File.Delete(inputFile.Path);
-                deleted++;
-                Console.WriteLine($"Deleted: {Path.GetFileName(inputFile.Path)}");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Could not delete {inputFile.Path}: {ex.Message}");
-            }
+            File.Delete(successfullyConverted.Path);
+            deleted++;
+            Console.WriteLine($"Deleted: {Path.GetFileName(successfullyConverted.Path)}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Could not delete {successfullyConverted.Path}: {ex.Message}");
         }
 
         return deleted;
