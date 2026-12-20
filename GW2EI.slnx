@@ -113,7 +113,7 @@
       <BuildType Solution="Release-OSX|*" Project="Release" />
       <BuildType Solution="Release-Win|*" Project="Release" />
     </Project>
-    <Project Path="GW2EI.Executables/GW2EI.Applications/GW2EICompression/GW2EIEvtcConversion.csproj" Id="ab417c6b-44b9-4d49-be2d-355fde1d92d5">
+    <Project Path="GW2EI.Executables/GW2EI.Applications/GW2EIEvtcConversion/GW2EIEvtcConversion.csproj" Id="ab417c6b-44b9-4d49-be2d-355fde1d92d5">
       <BuildType Solution="DebugMinions|*" Project="Debug" />
       <BuildType Solution="NoRewards|*" Project="Debug" />
       <BuildType Solution="Release-Linux-Arm|*" Project="Release" />
