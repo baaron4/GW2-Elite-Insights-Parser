@@ -53,36 +53,13 @@ public class EvtcParser
             {
                 throw new EvtcFileException("Not EVTC");
             }
-            RawEvtcLog? evtcLog;
-            using var fs = new FileStream(evtc.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (SupportedFileFormats.IsCompressedFormat(evtc.Name))
+            using var stream = FileFormatsUtils.FileToStream(evtc.FullName);
+            operation.SetFileSize(stream.Length / (1024L * 1024L));
+            if (operation.FileSize > _parserSettings.TooBigLimit)
             {
-                using var arch = new ZipArchive(fs, ZipArchiveMode.Read);
-                if (arch.Entries.Count != 1)
-                {
-                    throw new EvtcFileException("Invalid Archive");
-                }
-
-                using Stream data = arch.Entries[0].Open();
-                using var ms = new MemoryStream();
-                data.CopyTo(ms);
-                operation.SetFileSize(ms.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                ms.Position = 0;
-                evtcLog = ParseRawLog(operation, ms, out parsingFailureReason, useEIPreProcess);
+                throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
             }
-            else
-            {
-                operation.SetFileSize(evtc.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                evtcLog = ParseRawLog(operation, fs, out parsingFailureReason, useEIPreProcess);
-            }
+            var evtcLog = ParseRawLog(operation, stream, out parsingFailureReason, useEIPreProcess);
             return evtcLog;
         }
         catch (Exception ex)
@@ -168,36 +145,13 @@ public class EvtcParser
             {
                 throw new EvtcFileException("Not EVTC");
             }
-            ParsedEvtcLog? evtcLog;
-            using var fs = new FileStream(evtc.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (SupportedFileFormats.IsCompressedFormat(evtc.Name))
+            using var stream = FileFormatsUtils.FileToStream(evtc.FullName);
+            operation.SetFileSize(stream.Length / (1024L * 1024L));
+            if (operation.FileSize > _parserSettings.TooBigLimit)
             {
-                using var arch = new ZipArchive(fs, ZipArchiveMode.Read);
-                if (arch.Entries.Count != 1)
-                {
-                    throw new EvtcFileException("Invalid Archive");
-                }
-
-                using Stream data = arch.Entries[0].Open();
-                using var ms = new MemoryStream();
-                data.CopyTo(ms);
-                operation.SetFileSize(ms.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                ms.Position = 0;
-                evtcLog = ParseLog(operation, ms, out parsingFailureReason, multiThreadAcceleration);
+                throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
             }
-            else
-            {
-                operation.SetFileSize(evtc.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                evtcLog = ParseLog(operation, fs, out parsingFailureReason, multiThreadAcceleration);
-            }
+            var evtcLog = ParseLog(operation, stream, out parsingFailureReason, multiThreadAcceleration);
             return evtcLog;
         }
         catch (Exception ex)

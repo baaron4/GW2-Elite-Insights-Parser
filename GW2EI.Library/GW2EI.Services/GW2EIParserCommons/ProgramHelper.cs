@@ -65,24 +65,24 @@ public sealed class ProgramHelper : IDisposable
         return toAdd;
     }
 
-    public static bool IsSupportedFormat(string path)
+    public static bool IsSupportedFormat(string fileName)
     {
-        return SupportedFileFormats.IsSupportedFormat(path);
+        return SupportedFileFormats.IsSupportedFormat(fileName);
     }
 
-    public static bool IsCompressedFormat(string path)
+    public static bool IsCompressedFormat(string fileName)
     {
-        return SupportedFileFormats.IsCompressedFormat(path);
+        return SupportedFileFormats.IsCompressedFormat(fileName);
     }
 
-    public static bool IsTemporaryCompressedFormat(string path)
+    public static bool IsTemporaryCompressedFormat(string fileName)
     {
-        return SupportedFileFormats.IsTemporaryCompressedFormat(path);
+        return SupportedFileFormats.IsTemporaryCompressedFormat(fileName);
     }
 
-    public static bool IsTemporaryFormat(string path)
+    public static bool IsTemporaryFormat(string fileName)
     {
-        return SupportedFileFormats.IsTemporaryFormat(path);
+        return SupportedFileFormats.IsTemporaryFormat(fileName);
     }
     #endregion FORMATS
 
