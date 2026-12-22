@@ -354,11 +354,17 @@ public sealed class ProgramHelper : IDisposable
         {
             return uploadresult;
         }
+        byte[] fileBytes = [];
+        string fileName = fInfo.Name;
+        if (Settings.UploadToDPSReports || Settings.UploadToWingman)
+        {
+            (fileBytes, fileName) = FileFormatsUtils.SupportedEvtcFileToZipBytes(fInfo);
+        }
         if (Settings.UploadToDPSReports)
         {
             originalController.DPSReportUploadTentative = true;
             originalController.UpdateProgressWithCancellationCheck("DPSReport: Uploading");
-            DPSReportUploadObject? response = DPSReportController.UploadUsingEI(fInfo, str => originalController.UpdateProgress("DPSReport: " + str), Settings.DPSReportUserToken,
+            DPSReportUploadObject? response = DPSReportController.UploadUsingEI(fileBytes, fileName, str => originalController.UpdateProgress("DPSReport: " + str), Settings.DPSReportUserToken,
             originalLog.ParserSettings.AnonymousPlayers,
             originalLog.ParserSettings.DetailedWvWParse);
             uploadresult[0] = response != null ? response.Permalink ?? "Upload process failed" : "Upload process failed";
@@ -390,8 +396,8 @@ public sealed class ProgramHelper : IDisposable
             else
             {
                 string accName = originalLog.LogMetadata.PoV != null ? originalLog.LogMetadata.PoVAccount : "-";
-
-                if (WingmanController.CheckUploadPossible(fInfo, accName, originalLog.LogData.TriggerID, str => originalController.UpdateProgress("Wingman: " + str)))
+                var creationTime = new DateTimeOffset(fInfo.CreationTime).ToUnixTimeSeconds();
+                if (WingmanController.CheckUploadPossible(fileBytes.Length, fileName, creationTime, accName, originalLog.LogData.TriggerID, str => originalController.UpdateProgress("Wingman: " + str)))
                 {
                     try
                     {
@@ -457,7 +463,7 @@ public sealed class ProgramHelper : IDisposable
                         originalController.UpdateProgressWithCancellationCheck("Wingman: Preparing upload");
 
                         string result = logToUse.LogData.GetMainPhase(logToUse).Success ? "kill" : "fail";
-                        originalController.WingmanUploadFailed = !WingmanController.UploadProcessed(fInfo, accName, jsonFile, htmlFile, $"_{logToUse.LogData.Logic.Extension}_{result}", str => originalController.UpdateProgress("Wingman: " + str), ParserVersion);
+                        originalController.WingmanUploadFailed = !WingmanController.UploadProcessed(fileBytes, fileName, accName, jsonFile, htmlFile, $"_{logToUse.LogData.Logic.Extension}_{result}", str => originalController.UpdateProgress("Wingman: " + str), ParserVersion);
                     }
                     catch (Exception e)
                     {

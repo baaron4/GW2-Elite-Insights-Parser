@@ -8,7 +8,7 @@ namespace GW2EIEvtcParser.ParserHelpers;
 /// </summary>
 public static class FileFormatsUtils
 {
-    public static Stream FileToStream(string filePath)
+    public static Stream SupportedEvtcFileToStream(string filePath)
     {
         if (filePath.EndsWith(SupportedFileFormats.EvtcBr, StringComparison.OrdinalIgnoreCase))
         {
@@ -50,5 +50,52 @@ public static class FileFormatsUtils
         // Reset position so callers can read from the start immediately
         memoryStream.Position = 0;
         return memoryStream;
+    }
+
+    public static (byte[],string) SupportedEvtcFileToZipBytes(FileInfo file)
+    {
+        if (SupportedFileFormats.IsCompressedFormat(file.FullName))
+        {
+            if (file.FullName.EndsWith(SupportedFileFormats.EvtcBr, StringComparison.OrdinalIgnoreCase))
+            {
+                return BrotliFileToZipBytes(file);
+            }
+            return (File.ReadAllBytes(file.FullName), file.Name);
+        }
+        return UncompressedFileToZipBytes(file);
+    }
+
+    private static (byte[], string) BrotliFileToZipBytes( FileInfo brotliFile, CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
+    {
+        string entryName = brotliFile.Name.Replace(SupportedFileFormats.EvtcBr, SupportedFileFormats.Evtc);
+        using var zipMemoryStream = new MemoryStream();
+        using (var archive = new ZipArchive(zipMemoryStream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.CreateEntry(entryName, zipCompressionLevel);
+
+            using FileStream fileStream = brotliFile.OpenRead();
+            using var brotliStream = new BrotliStream(fileStream, CompressionMode.Decompress);
+            using Stream entryStream = entry.Open();
+
+            brotliStream.CopyTo(entryStream);
+        }
+
+        return (zipMemoryStream.ToArray(), entryName.Replace(SupportedFileFormats.Evtc, SupportedFileFormats.EvtcZip));
+    }
+    private static (byte[],string) UncompressedFileToZipBytes( FileInfo file,CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
+    {
+        string entryName = file.Name;
+        using var zipMemoryStream = new MemoryStream();
+        using (var archive = new ZipArchive(zipMemoryStream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.CreateEntry(entryName, zipCompressionLevel);
+
+            using FileStream fileStream = file.OpenRead();
+            using Stream entryStream = entry.Open();
+
+            fileStream.CopyTo(entryStream);
+        }
+
+        return (zipMemoryStream.ToArray(), entryName.Replace(SupportedFileFormats.Evtc, SupportedFileFormats.EvtcZip));
     }
 }

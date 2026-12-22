@@ -53,7 +53,7 @@ public class EvtcParser
             {
                 throw new EvtcFileException("Not EVTC");
             }
-            using var stream = FileFormatsUtils.FileToStream(evtc.FullName);
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc.FullName);
             operation.SetFileSize(stream.Length / (1024L * 1024L));
             if (operation.FileSize > _parserSettings.TooBigLimit)
             {
@@ -145,7 +145,7 @@ public class EvtcParser
             {
                 throw new EvtcFileException("Not EVTC");
             }
-            using var stream = FileFormatsUtils.FileToStream(evtc.FullName);
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc.FullName);
             operation.SetFileSize(stream.Length / (1024L * 1024L));
             if (operation.FileSize > _parserSettings.TooBigLimit)
             {
