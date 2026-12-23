@@ -22,10 +22,6 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
     {
         _actor = actor;
     }
-    protected override AgentItem GetAgentItemForCachingSrc()
-    {
-        return _agentItem;
-    }
 
     protected override void InitHealEvents(ParsedEvtcLog log)
     {
@@ -56,7 +52,8 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
     private CachingCollectionWithTarget<List<EXTHealingEvent>>? _justActorHealCache;
     public IReadOnlyList<EXTHealingEvent> GetJustActorOutgoingHealEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _justActorHealCache ??= new(_agentItem, log);
+        InitHealEvents(log);
+        _justActorHealCache ??= new(HealEventsByDst.Count, log);
         if (!_justActorHealCache.TryGetValue(start, end, target, out var healEvents))
         {
             healEvents = GetOutgoingHealEvents(target, log, start, end).Where(x => x.From.Is(_agentItem)).ToList();
@@ -67,9 +64,10 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
 
     internal IReadOnlyList<EXTHealingEvent> GetJustActorTypedOutgoingHealEvents(SingleActor target, ParsedEvtcLog log, long start, long end, EXTHealingType healingType)
     {
+        InitHealEvents(log);
         if (!_typedSelfHealEvents.TryGetValue(healingType, out var healEventsPerPhasePerTarget))
         {
-            healEventsPerPhasePerTarget = new(_agentItem, log);
+            healEventsPerPhasePerTarget = new(HealEventsByDst.Count, log);
             _typedSelfHealEvents[healingType] = healEventsPerPhasePerTarget;
         }
 
@@ -111,9 +109,10 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
 
     public IReadOnlyList<int> Get1SHealingList(ParsedEvtcLog log, long start, long end, SingleActor? target, EXTHealingType healingType = EXTHealingType.All)
     {
+        InitHealEvents(log);
         if (!_healing1S.TryGetValue(healingType, out var graphs))
         {
-            graphs = new(_agentItem, log);
+            graphs = new(HealEventsByDst.Count, log);
             _healing1S[healingType] = graphs;
         }
         if (!graphs.TryGetValue(start, end, target, out var graph))
@@ -127,9 +126,10 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
 
     public IReadOnlyList<int> Get1SHealingReceivedList(ParsedEvtcLog log, long start, long end, SingleActor? target, EXTHealingType healingType = EXTHealingType.All)
     {
+        InitIncomingHealEvents(log);
         if (!_healingReceived1S.TryGetValue(healingType, out var graphs))
         {
-            graphs = new(_agentItem, log);
+            graphs = new(HealReceivedEventsBySrc.Count, log);
             _healingReceived1S[healingType] = graphs;
         }
         if (!graphs.TryGetValue(start, end, target, out var graph))
@@ -143,7 +143,8 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
 
     public EXTFinalOutgoingHealingStat GetOutgoingHealStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _outgoingHealStats ??= new(_agentItem, log);
+        InitHealEvents(log);
+        _outgoingHealStats ??= new(HealEventsByDst.Count, log);
         if (!_outgoingHealStats.TryGetValue(start, end, target, out var value))
         {
             value = new EXTFinalOutgoingHealingStat(log, start, end, _actor, target);
@@ -154,7 +155,8 @@ public class EXTSingleActorHealingHelper : EXTActorHealingHelper
 
     public EXTFinalIncomingHealingStat GetIncomingHealStats(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
-        _incomingHealStats ??= new(_agentItem, log);
+        InitIncomingHealEvents(log);
+        _incomingHealStats ??= new(HealReceivedEventsBySrc.Count, log);
         if (!_incomingHealStats.TryGetValue(start, end, target, out var value))
         {
             value = new EXTFinalIncomingHealingStat(log, start, end, _actor, target);

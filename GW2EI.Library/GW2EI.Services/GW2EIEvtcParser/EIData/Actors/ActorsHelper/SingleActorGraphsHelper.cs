@@ -178,9 +178,10 @@ partial class SingleActor
 
     public InterpolatedGraph<int> GetDamageGraph(ParsedEvtcLog log, long start, long end, SingleActor? target, DamageType damageType = DamageType.All)
     {
+        InitDamageEvents(log);
         if (!_damageList1S.TryGetValue(damageType, out var graphs))
         {
-            graphs = new(AgentItem, log);
+            graphs = new(DamageEventByDst.Count, log);
             _damageList1S[damageType] = graphs;
         }
 
@@ -196,9 +197,10 @@ partial class SingleActor
 
     public InterpolatedGraph<int> GetDamageGraphDelta(ParsedEvtcLog log, long start, long end, SingleActor? target, DamageType damageType = DamageType.All)
     {
+        InitDamageEvents(log);
         if (!_damageListDelta1S.TryGetValue(damageType, out var graphs))
         {
-            graphs = new(AgentItem, log);
+            graphs = new(DamageEventByDst.Count, log);
             _damageListDelta1S[damageType] = graphs;
         }
 
@@ -219,9 +221,10 @@ partial class SingleActor
 
     public InterpolatedGraph<int> GetDamageTakenGraph(ParsedEvtcLog log, long start, long end, SingleActor? target, DamageType damageType = DamageType.All)
     {
+        InitDamageTakenEvents(log);
         if (!_damageTakenList1S.TryGetValue(damageType, out var graphs))
         {
-            graphs = new(AgentItem, log);
+            graphs = new(DamageTakenEventsBySrc.Count, log);
             _damageTakenList1S[damageType] = graphs;
         }
 
@@ -237,9 +240,10 @@ partial class SingleActor
 
     public InterpolatedGraph<int> GetDamageTakenGraphDelta(ParsedEvtcLog log, long start, long end, SingleActor? target, DamageType damageType = DamageType.All)
     {
+        InitDamageTakenEvents(log);
         if (!_damageTakenListDelta1S.TryGetValue(damageType, out var graphs))
         {
-            graphs = new(AgentItem, log);
+            graphs = new(DamageTakenEventsBySrc.Count, log);
             _damageTakenListDelta1S[damageType] = graphs;
         }
 
@@ -299,8 +303,8 @@ partial class SingleActor
         {
             return null;
         }
-
-        _breakbarDamageList1S ??= new(AgentItem, log);
+        InitBreakbarDamageEvents(log);
+        _breakbarDamageList1S ??= new(BreakbarDamageEventsByDst.Count, log);
 
         if (_breakbarDamageList1S.TryGetValue(start, end, target, out var res))
         {
@@ -318,7 +322,8 @@ partial class SingleActor
         {
             return null;
         }
-        _breakbarDamageListDelta1S ??= new(AgentItem, log);
+        InitBreakbarDamageEvents(log);
+        _breakbarDamageListDelta1S ??= new(BreakbarDamageEventsByDst.Count, log);
         if (_breakbarDamageListDelta1S.TryGetValue(start, end, target, out var res))
         {
             return res;
@@ -344,8 +349,8 @@ partial class SingleActor
         {
             return null;
         }
-
-        _breakbarDamageTakenList1S ??= new(AgentItem, log);
+        InitBreakbarDamageTakenEvents(log);
+        _breakbarDamageTakenList1S ??= new(BreakbarDamageTakenEventsBySrc.Count, log);
 
         if (_breakbarDamageTakenList1S.TryGetValue(start, end, target, out var res))
         {
@@ -363,7 +368,8 @@ partial class SingleActor
         {
             return null;
         }
-        _breakbarDamageTakenListDelta1S ??= new(AgentItem, log);
+        InitBreakbarDamageTakenEvents(log);
+        _breakbarDamageTakenListDelta1S ??= new(BreakbarDamageTakenEventsBySrc.Count, log);
         if (_breakbarDamageTakenListDelta1S.TryGetValue(start, end, target, out var res))
         {
             return res;

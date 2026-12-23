@@ -1,18 +1,18 @@
-﻿using Avalonia.Collections;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 
 namespace GW2EIParserAvalonia.ViewModels;
 
 internal partial class InspectorViewModel : ObservableObject
 {
-    public DataGridCollectionView SkillGUIDsView { get; }
-    public DataGridCollectionView EffectGUIDsView { get; }
-    public DataGridCollectionView MarkerGUIDsView { get; }
-    public DataGridCollectionView SpeciesGUIDsView { get; }
-    public DataGridCollectionView TeamGUIDsView { get; }
-    public DataGridCollectionView EmoteGUIDsView { get; }
-    public DataGridCollectionView TransformationGUIDsView { get; }
+    public FilteredCollectionView SkillGUIDsView { get; }
+    public FilteredCollectionView EffectGUIDsView { get; }
+    public FilteredCollectionView MarkerGUIDsView { get; }
+    public FilteredCollectionView SpeciesGUIDsView { get; }
+    public FilteredCollectionView TeamGUIDsView { get; }
+    public FilteredCollectionView EmoteGUIDsView { get; }
+    public FilteredCollectionView TransformationGUIDsView { get; }
 
     // Content GUID tab filters
     [ObservableProperty]

@@ -60,7 +60,7 @@ partial class SingleActor
             var allBuffApplies = log.CombatData.GetBuffApplyDataByDst(AgentItem);
             PresentApplyOnBuffIDs = [.. allBuffApplies.Select(x => x.BuffID)];
         }
-        _buffApplyByIDAccelerator ??= new(AgentItem, log);
+        _buffApplyByIDAccelerator ??= new(15, log);
         var creditedByAgentItem = creditedBy?.AgentItem;
         if (!_buffApplyByIDAccelerator.TryGetValue(start, end, creditedByAgentItem, out var dict))
         {
@@ -162,7 +162,7 @@ partial class SingleActor
                 }
             }
         }
-        _buffRemoveAllByByIDAccelerator ??= new(AgentItem, log);
+        _buffRemoveAllByByIDAccelerator ??= new(15, log);
         var removedFromAgentItem = removedFrom?.AgentItem;
         if (!_buffRemoveAllByByIDAccelerator.TryGetValue(start, end, removedFromAgentItem, out var dict))
         {
@@ -257,7 +257,7 @@ partial class SingleActor
             var allBuffRemoves = log.CombatData.GetBuffRemoveAllDataByDst(AgentItem);
             PresentRemovedFromBuffIDs = [.. allBuffRemoves.Select(x => x.BuffID)];
         }
-        _buffRemoveAllFromByIDAccelerator ??= new(AgentItem, log);
+        _buffRemoveAllFromByIDAccelerator ??= new(15, log);
         var removedByAgentItem = removedBy?.AgentItem;
         if (!_buffRemoveAllFromByIDAccelerator.TryGetValue(start, end, removedByAgentItem, out var dict))
         {
@@ -313,7 +313,7 @@ partial class SingleActor
 
     private IReadOnlyList<BuffSimulationItem> GetBuffGenerationSimulationItems(ParsedEvtcLog log, AbstractBuffSimulator simulator, long start, long end)
     {
-        _buffGenerationSimulationItemsCache ??= new(log, null!, 50); // we don't care about the null equivalent, simulator can't be null
+        _buffGenerationSimulationItemsCache ??= new(log, null!, 10); // we don't care about the null equivalent, simulator can't be null
         if (!_buffGenerationSimulationItemsCache.TryGetValue(start, end, simulator, out var list))
         {
             list = simulator.GenerationSimulation.Where(x => x.GetClampedDuration(start, end) > 0).ToList();
@@ -964,7 +964,7 @@ partial class SingleActor
             log.FindActor(EnglobingAgentItem).SimulateBuffsAndComputeGraphs(log);
             _buffGraphs = [];
             _buffDistribution = new(log);
-            _buffPresenceBy = new(AgentItem, log);
+            _buffPresenceBy = new(0, log);
             _buffSimulators = [];
             return;
         }
@@ -983,7 +983,7 @@ partial class SingleActor
 
         // Init status
         _buffDistribution = new(log);
-        _buffPresenceBy = new(AgentItem, log);
+        _buffPresenceBy = new(10, log);
         _buffSimulators = new(trackedBuffs.Count * 2);
         var buffStackItemPool = new BuffStackItemPool();
         foreach (Buff buff in trackedBuffs)

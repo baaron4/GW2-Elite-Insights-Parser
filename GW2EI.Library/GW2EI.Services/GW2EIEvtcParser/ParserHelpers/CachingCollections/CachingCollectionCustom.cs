@@ -4,11 +4,11 @@ namespace GW2EIEvtcParser;
 
 public class CachingCollectionCustom<Q, T> : AbstractCachingCollection<T>
 {
-    private readonly int _initialSecondaryCapacity = 20;
+    private readonly int _initialSecondaryCapacity = 1;
     private readonly int _initialTertiaryCapacity;
     private readonly Q _nullValue;
 
-    internal readonly Dictionary<long, Dictionary<long, Dictionary<Q, T>>> _cache = new(20);
+    internal readonly Dictionary<long, Dictionary<long, Dictionary<Q, T>>> _cache = new(8);
 
     public CachingCollectionCustom(ParsedEvtcLog log, Q nullValue, int initialTertiaryCapacity) : base(log)
     {

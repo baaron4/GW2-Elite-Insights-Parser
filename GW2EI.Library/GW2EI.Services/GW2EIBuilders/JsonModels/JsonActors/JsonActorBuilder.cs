@@ -32,7 +32,7 @@ internal static class JsonActorBuilder
         jsonActor.InstanceID = actor.InstID;
         jsonActor.UniqueID = actor.UniqueID;
         jsonActor.IsFake = actor.IsFakeActor;
-        TeamChangeEvent? teamChange = log.CombatData.GetTeamChangeEvents(actor.EnglobingAgentItem).LastOrDefault(x => x.Time <= actor.LastAware);
+        TeamChangeEvent? teamChange = log.CombatData.GetTeamChangeEvents(actor.EnglobingAgentItem).LastOrDefault();
         if (teamChange != null)
         {
             if (teamChange.TeamIDInto > 0)

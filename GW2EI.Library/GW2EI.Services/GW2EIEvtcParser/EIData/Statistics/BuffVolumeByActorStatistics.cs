@@ -12,6 +12,9 @@ public class BuffVolumeByActorStatistics
 
     private static void FillDictionnaries(ParsedEvtcLog log, Buff buff, AgentItem src, IEnumerable<AbstractBuffApplyEvent> group, BuffVolumeByActorStatistics buffs, BuffVolumeByActorStatistics buffsActive, long phaseDuration, long activePhaseDuration)
     {
+        bool doActive = phaseDuration != activePhaseDuration;
+        long maxApplyPerEvent = ParserHelper.MaxApplyDurationPerBuffApplyEventForVolumeStats(log);
+        long maxApplyPerLog = ParserHelper.MaxApplyDurationForVolumeStats(log);
         SingleActor actor = log.FindActor(src);
         double incoming = 0;
         double incomingByExtension = 0;
@@ -19,12 +22,7 @@ public class BuffVolumeByActorStatistics
         {
             if (abae is BuffApplyEvent bae)
             {
-                // We ignore infinite duration buffs
-                if (bae.AppliedDuration >= int.MaxValue)
-                {
-                    continue;
-                }
-                incoming += bae.AppliedDuration;
+                incoming += Math.Min(bae.AppliedDuration, maxApplyPerEvent);
             }
             if (abae is BuffExtensionEvent bee)
             {
@@ -33,6 +31,7 @@ public class BuffVolumeByActorStatistics
 
         }
         incoming += incomingByExtension;
+        incoming = Math.Min(incoming, maxApplyPerLog);
 
         if (buff.Type == BuffType.Duration)
         {
@@ -41,15 +40,10 @@ public class BuffVolumeByActorStatistics
         }
         buffs._incomingBy[actor] = Math.Round(incoming / phaseDuration, ParserHelper.BuffDigit);
         buffs._incomingByExtensionBy[actor] = Math.Round(incomingByExtension / phaseDuration, ParserHelper.BuffDigit);
-        if (activePhaseDuration > 0)
+        if (doActive && activePhaseDuration > 0)
         {
             buffsActive._incomingBy[actor] = Math.Round(incoming / activePhaseDuration, ParserHelper.BuffDigit);
             buffsActive._incomingByExtensionBy[actor] = Math.Round(incomingByExtension / activePhaseDuration, ParserHelper.BuffDigit);
-        }
-        else
-        {
-            buffsActive._incomingBy[actor] = 0.0;
-            buffsActive._incomingByExtensionBy[actor] = 0.0;
         }
     }
 
@@ -58,9 +52,10 @@ public class BuffVolumeByActorStatistics
     {
         long phaseDuration = end - start;
         long activePhaseDuration = dstActor.GetActiveDuration(log, start, end);
+        bool doActive = phaseDuration != activePhaseDuration;
 
         var buffs = new BuffVolumeByActorStatistics();
-        var buffsActive = new BuffVolumeByActorStatistics();
+        var buffsActive = doActive ? new BuffVolumeByActorStatistics() : buffs;
 
         var applies = dstActor.GetBuffApplyEventsOnByID(log, start, end, buff.ID, null);
         var appliesBySrc = applies.GroupBy(x => x.CreditedBy);

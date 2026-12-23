@@ -25,6 +25,10 @@ internal class BuffVolumeData
                 buffVals.Add(volume.IncomingByUnknownExtension);
             }
         }
+        if (Data.All(x => x.Count == 0))
+        {
+            Data = [];
+        }
     }
 
     private BuffVolumeData(IReadOnlyDictionary<long, BuffVolumeByActorStatistics> buffVolumes, IReadOnlyList<Buff> listToUse, SingleActor actor)
@@ -48,6 +52,10 @@ internal class BuffVolumeData
                         0,
                     ]);
             }
+        }
+        if (Data.All(x => x[0] == 0))
+        {
+            Data = [];
         }
     }
 
@@ -73,6 +81,10 @@ internal class BuffVolumeData
                     ]);
             }
         }
+        if (Data.All(x => x[0] == 0))
+        {
+            Data = [];
+        }
     }
 
     private BuffVolumeData(Spec spec, IReadOnlyDictionary<Spec, IReadOnlyList<Buff>> buffsBySpec, IReadOnlyDictionary<long, BuffVolumeStatistics> volumes)
@@ -92,6 +104,10 @@ internal class BuffVolumeData
             {
                 boonVals.Add(0);
             }
+        }
+        if (Data.All(x => x[0] == 0))
+        {
+            Data = [];
         }
     }
 

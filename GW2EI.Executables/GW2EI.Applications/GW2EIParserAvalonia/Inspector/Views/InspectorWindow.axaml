@@ -5,6 +5,7 @@
         xmlns:viewModels="using:GW2EIParserAvalonia.ViewModels"
         xmlns:inspectorContent="using:GW2EIParserAvalonia.Models"
         xmlns:vm="clr-namespace:GW2EIParserAvalonia.ViewModels"
+        xmlns:navigation="using:GW2EIParserAvalonia.Navigation"
         mc:Ignorable="d"
         d:DesignWidth="1600"
         d:DesignHeight="900"
@@ -272,7 +273,7 @@
 
                     </Border>
 
-                    <!-- Splitter between TreeView and Event DataGrid -->
+                    <!-- Splitter between TreeView and Event list -->
 
                     <GridSplitter Grid.Column="1"
                                   ResizeDirection="Columns"
@@ -281,37 +282,28 @@
 
                     <!-- Event list -->
 
-                    <DataGrid Grid.Column="2"
-                              ItemsSource="{Binding CombatEventsView}"
-                              SelectedItem="{Binding SelectedEvent, Mode=TwoWay}"
-                              AutoGenerateColumns="False"
-                              x:CompileBindings="False"
-                              IsReadOnly="True"
-                              CanUserResizeColumns="True"
-                              CanUserReorderColumns="True"
-                              CanUserSortColumns="True"
-                              GridLinesVisibility="All"
-                              HeadersVisibility="Column"
-                              HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto"
-                              SelectionMode="Single"
-                              RowHeight="28">
+                    <TableView Grid.Column="2"
+                               ItemsSource="{Binding CombatEventsView}"
+                               SelectedItem="{Binding SelectedEvent, Mode=TwoWay}"
+                               x:CompileBindings="False"
+                               CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                               SelectionMode="Single" Classes="all-grid rows-28">
 
-                        <DataGrid.Columns>
+                        <TableView.Columns>
 
-                            <DataGridTextColumn Header="Time"
-                                                Binding="{Binding Time}"
-                                                Width="100"/>
+                            <TableViewColumn Header="Time"
+                                             Binding="{Binding Time}"
+                                             Width="100"/>
 
-                            <DataGridTextColumn Header="Type"
-                                                Binding="{Binding Type}"
-                                                Width="*"/>
+                            <TableViewColumn Header="Type"
+                                             Binding="{Binding Type}"
+                                             Width="*"/>
 
-                        </DataGrid.Columns>
+                        </TableView.Columns>
 
-                    </DataGrid>
+                    </TableView>
 
-                    <!-- Splitter between Event DataGrid and inspector -->
+                    <!-- Splitter between Event list and inspector -->
 
                     <GridSplitter Grid.Column="3"
                                   ResizeDirection="Columns"
@@ -333,12 +325,12 @@
                                   ColumnDefinitions="*,Auto"
                                   Margin="0,0,0,10">
 
-                                <TextBlock Text="{Binding SelectedEvent.Type}"
+                                <TextBlock Text="{Binding SelectedEvent?.Type}"
                                            FontSize="18"
                                            FontWeight="Bold"/>
 
                                 <TextBlock Grid.Column="1"
-                                           Text="{Binding SelectedEvent.Time}"
+                                           Text="{Binding SelectedEvent?.Time}"
                                            Opacity="0.7"
                                            Margin="10,0,0,0"/>
 
@@ -405,30 +397,21 @@
                     <Grid Grid.Row="1"
                           ColumnDefinitions="*,5,*">
 
-                        <DataGrid Grid.Column="0"
-                                  x:CompileBindings="False"
-                                  ItemsSource="{Binding AgentsDataView}"
-                                  SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
-                                  AutoGenerateColumns="False"
-                                  IsReadOnly="True"
-                                  CanUserResizeColumns="True"
-                                  CanUserReorderColumns="True"
-                                  CanUserSortColumns="True"
-                                  GridLinesVisibility="All"
-                                  HeadersVisibility="Column"
-                                  HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Auto"
-                                  SelectionMode="Single"
-                                  RowHeight="28">
+                        <TableView Grid.Column="0"
+                                   x:CompileBindings="False"
+                                   ItemsSource="{Binding AgentsDataView}"
+                                   SelectedItem="{Binding SelectedAgent, Mode=TwoWay}"
+                                   CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                   SelectionMode="Single" Classes="all-grid rows-28">
 
-                            <DataGrid.Columns>
-                                <DataGridTextColumn
+                            <TableView.Columns>
+                                <TableViewColumn
                                     Binding="{Binding ID}"
                                     Width="Auto">
 
-                                    <DataGridTextColumn.CellTheme>
-                                        <ControlTheme TargetType="DataGridCell"
-                                                      BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn.CellTheme>
+                                        <ControlTheme TargetType="TableViewCell"
+                                                      BasedOn="{StaticResource {x:Type TableViewCell}}">
 
                                             <Setter Property="ContextMenu">
                                                 <ContextMenu>
@@ -439,9 +422,9 @@
                                             </Setter>
 
                                         </ControlTheme>
-                                    </DataGridTextColumn.CellTheme>
+                                    </TableViewColumn.CellTheme>
 
-                                    <DataGridTextColumn.HeaderTemplate>
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="ID" />
@@ -450,20 +433,20 @@
                                                          />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn Header="Inst ID"
-                                                    Binding="{Binding InstID}"
-                                                    Width="Auto"/>
+                                <TableViewColumn Header="Inst ID"
+                                                 Binding="{Binding InstID}"
+                                                 Width="Auto"/>
 
-                                <DataGridTextColumn
+                                <TableViewColumn
                                     Binding="{Binding Name}"
                                     Width="Auto">
 
-                                    <DataGridTextColumn.CellTheme>
-                                        <ControlTheme TargetType="DataGridCell"
-                                                      BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn.CellTheme>
+                                        <ControlTheme TargetType="TableViewCell"
+                                                      BasedOn="{StaticResource {x:Type TableViewCell}}">
 
                                             <Setter Property="ContextMenu">
                                                 <ContextMenu>
@@ -474,9 +457,9 @@
                                             </Setter>
 
                                         </ControlTheme>
-                                    </DataGridTextColumn.CellTheme>
+                                    </TableViewColumn.CellTheme>
 
-                                    <DataGridTextColumn.HeaderTemplate>
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Name" />
@@ -485,13 +468,13 @@
                                                          />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn Header="Type"
-                                                    Binding="{Binding Type}"
-                                                    Width="Auto">
-                                    <DataGridTextColumn.HeaderTemplate>
+                                <TableViewColumn Header="Type"
+                                                 Binding="{Binding Type}"
+                                                 Width="Auto">
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Type" />
@@ -500,17 +483,17 @@
                                                          />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn Header="Agent"
-                                                    Binding="{Binding Agent}"
-                                                    Width="Auto"/>
+                                <TableViewColumn Header="Agent"
+                                                 Binding="{Binding Agent}"
+                                                 Width="Auto"/>
 
-                                <DataGridTextColumn
+                                <TableViewColumn
                                     Binding="{Binding Spec}"
                                     Width="Auto">
-                                    <DataGridTextColumn.HeaderTemplate>
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Spec" />
@@ -519,13 +502,13 @@
                                                          />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn
+                                <TableViewColumn
                                     Binding="{Binding BaseSpec}"
                                     Width="Auto">
-                                    <DataGridTextColumn.HeaderTemplate>
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Base Spec" />
@@ -534,10 +517,10 @@
                                                          />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
+                            </TableView.Columns>
+                        </TableView>
 
                         <GridSplitter Grid.Column="1"
                                       ResizeDirection="Columns"
@@ -554,7 +537,7 @@
                                       ColumnDefinitions="*"
                                       Margin="0,0,0,10">
 
-                                    <TextBlock Text="{Binding SelectedAgent.Name}"
+                                    <TextBlock Text="{Binding SelectedAgent?.Name}"
                                                FontSize="18"
                                                FontWeight="Bold"
                                                TextTrimming="CharacterEllipsis"/>
@@ -612,34 +595,20 @@
                     <Grid Grid.Row="1"
                           ColumnDefinitions="*,5,*">
 
-                        <DataGrid Grid.Column="0"
-                                  x:CompileBindings="False"
-                                  ItemsSource="{Binding SkillsDataView}"
-                                  SelectedItem="{Binding SelectedSkill, Mode=TwoWay}"
-                                  AutoGenerateColumns="False"
-                                  IsReadOnly="True"
-                                  CanUserResizeColumns="True"
-                                  CanUserReorderColumns="True"
-                                  CanUserSortColumns="True"
-                                  GridLinesVisibility="All"
-                                  HeadersVisibility="Column"
-                                  HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Auto"
-                                  SelectionMode="Single"
-                                  RowHeight="40">
+                        <TableView Grid.Column="0"
+                                   x:CompileBindings="False"
+                                   ItemsSource="{Binding SkillsDataView}"
+                                   SelectedItem="{Binding SelectedSkill, Mode=TwoWay}"
+                                   CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                   SelectionMode="Single" Classes="all-grid rows-40">
+                            <TableView.Columns>
+                                <TableViewColumn Header="ID"
+                                                 Binding="{Binding ID}"
+                                                 Width="Auto">
 
-                            <DataGrid.Resources>
-                                <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
-                            </DataGrid.Resources>
-
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="ID"
-                                                    Binding="{Binding ID}"
-                                                    Width="Auto">
-
-                                    <DataGridTextColumn.CellTheme>
-                                        <ControlTheme TargetType="DataGridCell"
-                                                      BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn.CellTheme>
+                                        <ControlTheme TargetType="TableViewCell"
+                                                      BasedOn="{StaticResource {x:Type TableViewCell}}">
 
                                             <Setter Property="ContextMenu">
                                                 <ContextMenu>
@@ -650,32 +619,31 @@
                                             </Setter>
 
                                         </ControlTheme>
-                                    </DataGridTextColumn.CellTheme>
+                                    </TableViewColumn.CellTheme>
 
-                                </DataGridTextColumn>
+                                </TableViewColumn>
 
-                                <DataGridTemplateColumn Header="Icon"
-                                                        Width="60"
-                                                        CanUserSort="False">
+                                <TableViewColumn Header="Icon"
+                                                 Width="60">
 
-                                    <DataGridTemplateColumn.CellTemplate>
+                                    <TableViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <Image Source="{Binding IconImage}"
                                                    Width="32"
                                                    Height="32"
                                                    Stretch="Uniform"/>
                                         </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
+                                    </TableViewColumn.CellTemplate>
 
-                                </DataGridTemplateColumn>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn
+                                <TableViewColumn
                                     Binding="{Binding Name}"
                                     Width="Auto">
 
-                                    <DataGridTextColumn.CellTheme>
-                                        <ControlTheme TargetType="DataGridCell"
-                                                      BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn.CellTheme>
+                                        <ControlTheme TargetType="TableViewCell"
+                                                      BasedOn="{StaticResource {x:Type TableViewCell}}">
 
                                             <Setter Property="ContextMenu">
                                                 <ContextMenu>
@@ -686,9 +654,9 @@
                                             </Setter>
 
                                         </ControlTheme>
-                                    </DataGridTextColumn.CellTheme>
+                                    </TableViewColumn.CellTheme>
 
-                                    <DataGridTextColumn.HeaderTemplate>
+                                    <TableViewColumn.HeaderTemplate>
                                         <DataTemplate>
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="Name" />
@@ -696,15 +664,15 @@
                                                          PlaceholderText="Filter Skill Name" />
                                             </StackPanel>
                                         </DataTemplate>
-                                    </DataGridTextColumn.HeaderTemplate>
-                                </DataGridTextColumn>
+                                    </TableViewColumn.HeaderTemplate>
+                                </TableViewColumn>
 
-                                <DataGridTextColumn Header="Type"
-                                                    Binding="{Binding SkillType}"
-                                                    Width="100"/>
+                                <TableViewColumn Header="Type"
+                                                 Binding="{Binding SkillType}"
+                                                 Width="100"/>
 
-                            </DataGrid.Columns>
-                        </DataGrid>
+                            </TableView.Columns>
+                        </TableView>
 
                         <GridSplitter Grid.Column="1"
                                       ResizeDirection="Columns"
@@ -722,7 +690,7 @@
                                       ColumnDefinitions="*"
                                       Margin="0,0,0,10">
 
-                                    <TextBlock Text="{Binding SelectedSkill.Name}"
+                                    <TextBlock Text="{Binding SelectedSkill?.Name}"
                                                FontSize="18"
                                                FontWeight="Bold"
                                                TextTrimming="CharacterEllipsis"/>
@@ -802,28 +770,19 @@
                     <TabControl Grid.Row="1">
 
                         <TabItem Header="Effects">
-                            <DataGrid ItemsSource="{Binding EffectGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding EffectGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -832,19 +791,19 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="DefaultDuration"
-                                                        Binding="{Binding DefaultDuration}"
-                                                        Width="180"/>
+                                    <TableViewColumn Header="DefaultDuration"
+                                                     Binding="{Binding DefaultDuration}"
+                                                     Width="180"/>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -853,36 +812,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Markers">
-                            <DataGrid ItemsSource="{Binding MarkerGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding MarkerGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -891,19 +841,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridCheckBoxColumn Header="Commander Tag"
-                                                            Binding="{Binding IsCommanderTag}"
-                                                            Width="150"/>
+                                    <TableViewColumn Header="Commander Tag" Width="150">
+                                        <TableViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsCommanderTag}"
+                                                          IsHitTestVisible="False"
+                                                          Focusable="False"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                            </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -912,36 +870,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Emotes">
-                            <DataGrid ItemsSource="{Binding EmoteGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding EmoteGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -950,15 +899,15 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -967,36 +916,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Skills">
-                            <DataGrid ItemsSource="{Binding SkillGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding SkillGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -1005,15 +945,15 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -1022,36 +962,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Species">
-                            <DataGrid ItemsSource="{Binding SpeciesGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding SpeciesGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -1060,15 +991,15 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -1077,36 +1008,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Teams">
-                            <DataGrid ItemsSource="{Binding TeamGUIDsView}"
-                                      AutoGenerateColumns="False"
-                                      x:CompileBindings="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding TeamGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -1115,15 +1037,15 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -1132,36 +1054,27 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                         <TabItem Header="Transformations">
-                            <DataGrid ItemsSource="{Binding TransformationGUIDsView}"
-                                      x:CompileBindings="False"
-                                      AutoGenerateColumns="False"
-                                      IsReadOnly="True"
-                                      CanUserResizeColumns="True"
-                                      CanUserReorderColumns="True"
-                                      CanUserSortColumns="True"
-                                      GridLinesVisibility="All"
-                                      HeadersVisibility="Column"
-                                      HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Auto"
-                                      SelectionMode="Extended"
-                                      RowHeight="28">
+                            <TableView ItemsSource="{Binding TransformationGUIDsView}"
+                                       x:CompileBindings="False"
+                                       CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                       SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                                <DataGrid.Columns>
+                                <TableView.Columns>
 
-                                    <DataGridTextColumn Header="ContentID"
-                                                        Binding="{Binding ContentID}"
-                                                        Width="150">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="ContentID"
+                                                     Binding="{Binding ContentID}"
+                                                     Width="150">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy Content ID"
@@ -1170,15 +1083,15 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                    <DataGridTextColumn Header="GUID"
-                                                        Binding="{Binding GUID}"
-                                                        Width="350">
-                                        <DataGridTextColumn.CellTheme>
-                                            <ControlTheme TargetType="DataGridCell"
-                                                          BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <TableViewColumn Header="GUID"
+                                                     Binding="{Binding GUID}"
+                                                     Width="350">
+                                        <TableViewColumn.CellTheme>
+                                            <ControlTheme TargetType="TableViewCell"
+                                                          BasedOn="{StaticResource {x:Type TableViewCell}}">
                                                 <Setter Property="ContextMenu">
                                                     <ContextMenu>
                                                         <MenuItem Header="Copy GUID"
@@ -1187,11 +1100,11 @@
                                                     </ContextMenu>
                                                 </Setter>
                                             </ControlTheme>
-                                        </DataGridTextColumn.CellTheme>
-                                    </DataGridTextColumn>
+                                        </TableViewColumn.CellTheme>
+                                    </TableViewColumn>
 
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                </TableView.Columns>
+                            </TableView>
                         </TabItem>
 
                     </TabControl>
@@ -1200,29 +1113,20 @@
 
             <TabItem Header="Gadget Animation">
 
-                <DataGrid ItemsSource="{Binding GadgetAnimationView}"
-                          AutoGenerateColumns="False"
-                          x:CompileBindings="False"
-                          IsReadOnly="True"
-                          CanUserResizeColumns="True"
-                          CanUserReorderColumns="True"
-                          CanUserSortColumns="True"
-                          GridLinesVisibility="All"
-                          HeadersVisibility="Column"
-                          HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Auto"
-                          SelectionMode="Extended"
-                          RowHeight="28">
+                <TableView ItemsSource="{Binding GadgetAnimationView}"
+                           x:CompileBindings="False"
+                           CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                           SelectionMode="Multiple" Classes="all-grid rows-28">
 
-                    <DataGrid.Columns>
+                    <TableView.Columns>
 
-                        <DataGridTextColumn Header="Data"
-                                            Binding="{Binding Data}"
-                                            Width="*">
+                        <TableViewColumn Header="Data"
+                                         Binding="{Binding Data}"
+                                         Width="*">
 
-                            <DataGridTextColumn.CellTheme>
-                                <ControlTheme TargetType="DataGridCell"
-                                              BasedOn="{StaticResource {x:Type DataGridCell}}">
+                            <TableViewColumn.CellTheme>
+                                <ControlTheme TargetType="TableViewCell"
+                                              BasedOn="{StaticResource {x:Type TableViewCell}}">
 
                                     <Setter Property="ContextMenu">
                                         <ContextMenu>
@@ -1233,13 +1137,13 @@
                                     </Setter>
 
                                 </ControlTheme>
-                            </DataGridTextColumn.CellTheme>
+                            </TableViewColumn.CellTheme>
 
-                        </DataGridTextColumn>
+                        </TableViewColumn>
 
-                    </DataGrid.Columns>
+                    </TableView.Columns>
 
-                </DataGrid>
+                </TableView>
 
             </TabItem>
 
@@ -1261,31 +1165,17 @@
                         </Grid>
                     </Border>
 
-                    <DataGrid Grid.Row="1"
-                              x:CompileBindings="False"
-                              ItemsSource="{Binding CombatItemsView}"
-                              AutoGenerateColumns="False"
-                              IsReadOnly="True"
-                              CanUserResizeColumns="True"
-                              CanUserReorderColumns="True"
-                              CanUserSortColumns="True"
-                              GridLinesVisibility="All"
-                              HeadersVisibility="Column"
-                              HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto"
-                              SelectionMode="Extended"
-                              RowHeight="28">
+                    <TableView Grid.Row="1"
+                               x:CompileBindings="False"
+                               ItemsSource="{Binding CombatItemsView}"
+                               CanUserResizeColumns="True" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                               SelectionMode="Multiple" Classes="all-grid rows-28">
+                        <TableView.Columns>
 
-                        <DataGrid.Resources>
-                            <x:Double x:Key="DataGridSortIconMinWidth">0</x:Double>
-                        </DataGrid.Resources>
-
-                        <DataGrid.Columns>
-
-                            <DataGridTextColumn
+                            <TableViewColumn
                                 Binding="{Binding IsStateChange}"
                                 Width="230">
-                                <DataGridTextColumn.HeaderTemplate>
+                                <TableViewColumn.HeaderTemplate>
                                     <DataTemplate>
                                         <StackPanel Spacing="4">
                                             <TextBlock Text="State Change" />
@@ -1293,136 +1183,136 @@
                                                      PlaceholderText="Filter State Change" />
                                         </StackPanel>
                                     </DataTemplate>
-                                </DataGridTextColumn.HeaderTemplate>
-                            </DataGridTextColumn>
+                                </TableViewColumn.HeaderTemplate>
+                            </TableViewColumn>
 
-                            <DataGridTextColumn Header="Time"
-                                                Binding="{Binding Time}"
-                                                Width="200"/>
+                            <TableViewColumn Header="Time"
+                                             Binding="{Binding Time}"
+                                             Width="200"/>
 
-                            <DataGridTextColumn Header="Src Agent"
-                                                Binding="{Binding SrcAgent}"
-                                                Width="200"/>
+                            <TableViewColumn Header="Src Agent"
+                                             Binding="{Binding SrcAgent}"
+                                             Width="200"/>
 
-                            <DataGridTextColumn Header="Dst Agent"
-                                                Binding="{Binding DstAgent}"
-                                                Width="200"/>
+                            <TableViewColumn Header="Dst Agent"
+                                             Binding="{Binding DstAgent}"
+                                             Width="200"/>
 
-                            <DataGridTextColumn Header="Value"
-                                                Binding="{Binding Value}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Value"
+                                             Binding="{Binding Value}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Buff Dmg"
-                                                Binding="{Binding BuffDmg}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Buff Dmg"
+                                             Binding="{Binding BuffDmg}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Overstack Value"
-                                                Binding="{Binding OverstackValue}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Overstack Value"
+                                             Binding="{Binding OverstackValue}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Skill ID"
-                                                Binding="{Binding SkillID}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Skill ID"
+                                             Binding="{Binding SkillID}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Src Inst ID"
-                                                Binding="{Binding SrcInstid}"
-                                                Width="95"/>
+                            <TableViewColumn Header="Src Inst ID"
+                                             Binding="{Binding SrcInstid}"
+                                             Width="95"/>
 
-                            <DataGridTextColumn Header="Dst Inst ID"
-                                                Binding="{Binding DstInstid}"
-                                                Width="95"/>
+                            <TableViewColumn Header="Dst Inst ID"
+                                             Binding="{Binding DstInstid}"
+                                             Width="95"/>
 
-                            <DataGridTextColumn Header="Src Master Inst ID"
-                                                Binding="{Binding SrcMasterInstid}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Src Master Inst ID"
+                                             Binding="{Binding SrcMasterInstid}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Dst Master Inst ID"
-                                                Binding="{Binding DstMasterInstid}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Dst Master Inst ID"
+                                             Binding="{Binding DstMasterInstid}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="IFF"
-                                                Binding="{Binding IFF}"
-                                                Width="85"/>
+                            <TableViewColumn Header="IFF"
+                                             Binding="{Binding IFF}"
+                                             Width="85"/>
 
-                            <DataGridTextColumn Header="IFF Enum"
-                                                Binding="{Binding IFFEnum}"
-                                                Width="100"/>
+                            <TableViewColumn Header="IFF Enum"
+                                             Binding="{Binding IFFEnum}"
+                                             Width="100"/>
 
-                            <DataGridTextColumn Header="Is Buff"
-                                                Binding="{Binding IsBuff}"
-                                                Width="85"/>
+                            <TableViewColumn Header="Is Buff"
+                                             Binding="{Binding IsBuff}"
+                                             Width="85"/>
 
-                            <DataGridTextColumn Header="Result"
-                                                Binding="{Binding Result}"
-                                                Width="85"/>
+                            <TableViewColumn Header="Result"
+                                             Binding="{Binding Result}"
+                                             Width="85"/>
 
-                            <DataGridTextColumn Header="Result Enum"
-                                                Binding="{Binding ResultEnum}"
-                                                Width="85"/>
+                            <TableViewColumn Header="Result Enum"
+                                             Binding="{Binding ResultEnum}"
+                                             Width="85"/>
 
-                            <DataGridTextColumn Header="Activation"
-                                                Binding="{Binding IsActivation}"
-                                                Width="125"/>
+                            <TableViewColumn Header="Activation"
+                                             Binding="{Binding IsActivation}"
+                                             Width="125"/>
 
-                            <DataGridTextColumn Header="Activation Enum"
-                                                Binding="{Binding IsActivationEnum}"
-                                                Width="105"/>
+                            <TableViewColumn Header="Activation Enum"
+                                             Binding="{Binding IsActivationEnum}"
+                                             Width="105"/>
 
-                            <DataGridTextColumn Header="Buff Remove"
-                                                Binding="{Binding IsBuffRemove}"
-                                                Width="135"/>
+                            <TableViewColumn Header="Buff Remove"
+                                             Binding="{Binding IsBuffRemove}"
+                                             Width="135"/>
 
-                            <DataGridTextColumn Header="Buff Remove Enum"
-                                                Binding="{Binding IsBuffRemoveEnum}"
-                                                Width="110"/>
+                            <TableViewColumn Header="Buff Remove Enum"
+                                             Binding="{Binding IsBuffRemoveEnum}"
+                                             Width="110"/>
 
-                            <DataGridTextColumn Header="Is Ninety"
-                                                Binding="{Binding IsNinety}"
-                                                Width="90"/>
+                            <TableViewColumn Header="Is Ninety"
+                                             Binding="{Binding IsNinety}"
+                                             Width="90"/>
 
-                            <DataGridTextColumn Header="Is Fifty"
-                                                Binding="{Binding IsFifty}"
-                                                Width="85"/>
+                            <TableViewColumn Header="Is Fifty"
+                                             Binding="{Binding IsFifty}"
+                                             Width="85"/>
 
-                            <DataGridTextColumn Header="Is Moving"
-                                                Binding="{Binding IsMoving}"
-                                                Width="90"/>
+                            <TableViewColumn Header="Is Moving"
+                                             Binding="{Binding IsMoving}"
+                                             Width="90"/>
 
-                            <DataGridTextColumn Header="Is Flanking"
-                                                Binding="{Binding IsFlanking}"
-                                                Width="100"/>
+                            <TableViewColumn Header="Is Flanking"
+                                             Binding="{Binding IsFlanking}"
+                                             Width="100"/>
 
-                            <DataGridTextColumn Header="Is Shields"
-                                                Binding="{Binding IsShields}"
-                                                Width="100"/>
+                            <TableViewColumn Header="Is Shields"
+                                             Binding="{Binding IsShields}"
+                                             Width="100"/>
 
-                            <DataGridTextColumn Header="Is Offcycle"
-                                                Binding="{Binding IsOffcycle}"
-                                                Width="105"/>
+                            <TableViewColumn Header="Is Offcycle"
+                                             Binding="{Binding IsOffcycle}"
+                                             Width="105"/>
 
-                            <DataGridTextColumn Header="Pad"
-                                                Binding="{Binding Pad}"
-                                                Width="140"/>
+                            <TableViewColumn Header="Pad"
+                                             Binding="{Binding Pad}"
+                                             Width="140"/>
 
-                            <DataGridTextColumn Header="Pad1"
-                                                Binding="{Binding Pad1}"
-                                                Width="75"/>
+                            <TableViewColumn Header="Pad1"
+                                             Binding="{Binding Pad1}"
+                                             Width="75"/>
 
-                            <DataGridTextColumn Header="Pad2"
-                                                Binding="{Binding Pad2}"
-                                                Width="75"/>
+                            <TableViewColumn Header="Pad2"
+                                             Binding="{Binding Pad2}"
+                                             Width="75"/>
 
-                            <DataGridTextColumn Header="Pad3"
-                                                Binding="{Binding Pad3}"
-                                                Width="75"/>
+                            <TableViewColumn Header="Pad3"
+                                             Binding="{Binding Pad3}"
+                                             Width="75"/>
 
-                            <DataGridTextColumn Header="Pad4"
-                                                Binding="{Binding Pad4}"
-                                                Width="75"/>
+                            <TableViewColumn Header="Pad4"
+                                             Binding="{Binding Pad4}"
+                                             Width="75"/>
 
-                        </DataGrid.Columns>
+                        </TableView.Columns>
 
-                    </DataGrid>
+                    </TableView>
 
                 </Grid>
 

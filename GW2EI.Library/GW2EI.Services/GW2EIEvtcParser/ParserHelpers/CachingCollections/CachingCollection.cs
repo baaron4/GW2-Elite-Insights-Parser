@@ -4,8 +4,8 @@ namespace GW2EIEvtcParser;
 
 public class CachingCollection<T>(ParsedEvtcLog log) : AbstractCachingCollection<T>(log)
 {
-    readonly int _initialSecondaryCap = 20;
-    private readonly Dictionary<long, Dictionary<long, T>> _cache = new(20);
+    readonly int _initialSecondaryCap = 1;
+    private readonly Dictionary<long, Dictionary<long, T>> _cache = new(8);
 
     public bool TryGetValue(long start, long end, [NotNullWhen(true)] out T? value)
     {

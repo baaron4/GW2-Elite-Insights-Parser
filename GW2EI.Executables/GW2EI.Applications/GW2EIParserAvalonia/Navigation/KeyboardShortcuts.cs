@@ -4,7 +4,7 @@ using Avalonia.Input;
 using GW2EIParserAvalonia.Services;
 using GW2EIParserAvalonia.ViewModels;
 
-namespace GW2EIParserAvalonia;
+namespace GW2EIParserAvalonia.Navigation;
 
 internal static class KeyboardShortcuts
 {

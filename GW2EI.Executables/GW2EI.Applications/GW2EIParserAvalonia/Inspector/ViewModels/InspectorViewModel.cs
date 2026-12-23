@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GW2EIEvtcParser;
 using GW2EIEvtcParser.ParsedData;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 
 namespace GW2EIParserAvalonia.ViewModels;
@@ -145,7 +145,7 @@ internal partial class InspectorViewModel : ObservableObject
             .ToDictionary(group => group.Key, group => group.ToList());
         _visibleCombatEvents.ReplaceRange(_allCombatEvents);
 
-        CombatEventsView = new DataGridCollectionView(_visibleCombatEvents)
+        CombatEventsView = new FilteredCollectionView(_visibleCombatEvents)
         {
             Filter = FilterCombatEvents
         };

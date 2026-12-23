@@ -1,6 +1,6 @@
 ﻿using System;
-using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GW2EIParserAvalonia.Collections;
 using GW2EIParserAvalonia.Models;
 using GW2EIParserAvalonia.Services;
 
@@ -15,7 +15,7 @@ internal partial class InspectorViewModel : ObservableObject
     {
         SelectedAgentProperties.ReplaceRange(EventInspector.Inspect(value));
     }
-    public DataGridCollectionView AgentsDataView { get; }
+    public FilteredCollectionView AgentsDataView { get; }
     [ObservableProperty]
     public partial string? AgentSpeciesFilter { get; set; }
 

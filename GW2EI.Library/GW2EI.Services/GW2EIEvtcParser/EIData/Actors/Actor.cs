@@ -121,7 +121,7 @@ public abstract class Actor
     public IReadOnlyList<HealthDamageEvent> GetDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitDamageEvents(log);
-        DamageEventByDstCache ??= new(AgentItem, log);
+        DamageEventByDstCache ??= new(DamageEventByDst.Count, log);
         if (!DamageEventByDstCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -155,7 +155,7 @@ public abstract class Actor
     public IReadOnlyList<HealthDamageEvent> GetDamageTakenEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitDamageTakenEvents(log);
-        DamageTakenEventsBySrcCache ??= new(AgentItem, log);
+        DamageTakenEventsBySrcCache ??= new(DamageTakenEventsBySrc.Count, log);
         if (!DamageTakenEventsBySrcCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -188,9 +188,10 @@ public abstract class Actor
     private readonly Dictionary<ParserHelper.DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedHitDamageEvents = [];
     public IReadOnlyList<HealthDamageEvent> GetHitDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, ParserHelper.DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedHitDamageEvents.TryGetValue(damageType, out var hitDamageEventsPerPhasePerTarget))
         {
-            hitDamageEventsPerPhasePerTarget = new(AgentItem, log);
+            hitDamageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedHitDamageEvents[damageType] = hitDamageEventsPerPhasePerTarget;
         }
 
@@ -206,9 +207,10 @@ public abstract class Actor
     private readonly Dictionary<ParserHelper.DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedHitDamageTakenEvents = [];
     public IReadOnlyList<HealthDamageEvent> GetHitDamageTakenEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, ParserHelper.DamageType damageType)
     {
+        InitDamageTakenEvents(log);
         if (!_typedHitDamageTakenEvents.TryGetValue(damageType, out var damageTakenEventsPerPhasePerTarget))
         {
-            damageTakenEventsPerPhasePerTarget = new(AgentItem, log);
+            damageTakenEventsPerPhasePerTarget = new(DamageTakenEventsBySrc.Count, log);
             _typedHitDamageTakenEvents[damageType] = damageTakenEventsPerPhasePerTarget;
         }
         if (!damageTakenEventsPerPhasePerTarget.TryGetValue(start, end, target, out var dls))
@@ -223,9 +225,10 @@ public abstract class Actor
     private readonly Dictionary<ParserHelper.DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedHitOrAbsorbedDamageEvents = [];
     public IReadOnlyList<HealthDamageEvent> GetHitAndAbsorbedDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, ParserHelper.DamageType damageType)
     {
+        InitDamageEvents(log);
         if (!_typedHitOrAbsorbedDamageEvents.TryGetValue(damageType, out var damageEventsPerPhasePerTarget))
         {
-            damageEventsPerPhasePerTarget = new(AgentItem, log);
+            damageEventsPerPhasePerTarget = new(DamageEventByDst.Count, log);
             _typedHitOrAbsorbedDamageEvents[damageType] = damageEventsPerPhasePerTarget;
         }
 
@@ -241,9 +244,10 @@ public abstract class Actor
     private readonly Dictionary<ParserHelper.DamageType, CachingCollectionWithTarget<List<HealthDamageEvent>>> _typedNonHitDamageTakenEvents = [];
     public IReadOnlyList<HealthDamageEvent> GetHitAndAbsorbedDamageTakenEvents(SingleActor? target, ParsedEvtcLog log, long start, long end, ParserHelper.DamageType damageType)
     {
+        InitDamageTakenEvents(log);
         if (!_typedNonHitDamageTakenEvents.TryGetValue(damageType, out var nonHitDamageTakenEventsPerPhasePerTarget))
         {
-            nonHitDamageTakenEventsPerPhasePerTarget = new(AgentItem, log);
+            nonHitDamageTakenEventsPerPhasePerTarget = new(DamageTakenEventsBySrc.Count, log);
             _typedNonHitDamageTakenEvents[damageType] = nonHitDamageTakenEventsPerPhasePerTarget;
         }
         if (!nonHitDamageTakenEventsPerPhasePerTarget.TryGetValue(start, end, target, out var dls))
@@ -262,7 +266,7 @@ public abstract class Actor
     public IReadOnlyList<BreakbarDamageEvent> GetBreakbarDamageEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitBreakbarDamageEvents(log);
-        BreakbarDamageEventByDstCache ??= new(AgentItem, log);
+        BreakbarDamageEventByDstCache ??= new(BreakbarDamageEventsByDst.Count, log);
         if (!BreakbarDamageEventByDstCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -295,7 +299,7 @@ public abstract class Actor
     public IReadOnlyList<BreakbarDamageEvent> GetBreakbarDamageTakenEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitBreakbarDamageTakenEvents(log);
-        BreakbarDamageTakenEventBySrcCache ??= new(AgentItem, log);
+        BreakbarDamageTakenEventBySrcCache ??= new(BreakbarDamageTakenEventsBySrc.Count, log);
         if (!BreakbarDamageTakenEventBySrcCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -330,7 +334,7 @@ public abstract class Actor
     public IReadOnlyList<CrowdControlEvent> GetOutgoingCrowdControlEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitOutgoingCrowdControlEvents(log);
-        OutgoingCrowdControlEventByDstCache ??= new(AgentItem, log);
+        OutgoingCrowdControlEventByDstCache ??= new(OutgoingCrowdControlEventsByDst.Count, log);
         if (!OutgoingCrowdControlEventByDstCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)
@@ -363,7 +367,7 @@ public abstract class Actor
     public IReadOnlyList<CrowdControlEvent> GetIncomingCrowdControlEvents(SingleActor? target, ParsedEvtcLog log, long start, long end)
     {
         InitIncomingCrowdControlEvents(log);
-        IncomingCrowdControlEventBySrcCache ??= new(AgentItem, log);
+        IncomingCrowdControlEventBySrcCache ??= new(IncomingCrowdControlEventsBySrc.Count, log);
         if (!IncomingCrowdControlEventBySrcCache.TryGetValue(start, end, target, out var list))
         {
             if (target != null)

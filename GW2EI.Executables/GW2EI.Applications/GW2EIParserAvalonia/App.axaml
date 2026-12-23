@@ -1,16 +1,38 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:navigation="using:GW2EIParserAvalonia.Navigation"
              x:Class="GW2EIParserAvalonia.App"
              xmlns:local="using:GW2EIParserAvalonia"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme />
-        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+        <Fluent2Theme />
+
+        <Style Selector="TableView">
+            <Setter
+                Property="navigation:TableViewCellNavigation.IsEnabled"
+                Value="True" />
+
+            <Setter
+                Property="KeyboardNavigation.TabNavigation"
+                Value="Continue" />
+        </Style>
+
+        <Style Selector="TableViewCell">
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <Style Selector="TableViewCell Button">
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+
     </Application.Styles>
 </Application>

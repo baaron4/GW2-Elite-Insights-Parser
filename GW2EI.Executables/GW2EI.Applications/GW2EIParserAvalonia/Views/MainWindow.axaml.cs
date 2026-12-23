@@ -11,6 +11,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GW2EIEvtcParser.ParserHelpers;
+using GW2EIParserAvalonia.Navigation;
 using GW2EIParserAvalonia.Services;
 using GW2EIParserAvalonia.ViewModels;
 using GW2EIParserCommons.Properties;
@@ -40,6 +41,11 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void MainWindow_KeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Handled && (e.Key is Key.Left or Key.Right or Key.Up or Key.Down))
+        {
+            return;
+        }
+
         if (DataContext is not MainWindowViewModel viewModel)
         {
             return;
@@ -57,15 +63,23 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private bool ActivateCurrentCellCommand()
     {
-        if (LogFilesGrid.SelectedItem is not LogFileViewModel log || LogFilesGrid.CurrentColumn is not DataGridColumn column)
+        var cell = TableViewCellNavigation.GetFocusedCell(LogFilesGrid);
+        if (LogFilesGrid.SelectedItem is not LogFileViewModel log || cell?.Column is not TableViewColumn column)
         {
             return false;
         }
 
-        switch (column.SortMemberPath)
+        switch (column.Name)
         {
             case "RemoveAction":
+                var removedRowIndex = LogFilesGrid.Items.IndexOf(log);
                 log.RemoveCommand.Execute(null);
+
+                if (removedRowIndex >= 0)
+                {
+                    TableViewCellNavigation.FocusCellAfterRemoval(LogFilesGrid, removedRowIndex, column);
+                }
+
                 return true;
             case "ParseCancelAction":
                 log.ActionCommand.Execute(null);
@@ -268,8 +282,8 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void LogFilesGrid_DoubleTapped(object? sender, TappedEventArgs e)
     {
-        var row = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>();
-        var header = (e.Source as Visual)?.FindAncestorOfType<DataGridColumnHeader>();
+        var row = (e.Source as Visual)?.FindAncestorOfType<TableViewRow>();
+        var header = (e.Source as Visual)?.FindAncestorOfType<TableViewColumnHeader>();
         if (header != null || row != null)
         {
             return;

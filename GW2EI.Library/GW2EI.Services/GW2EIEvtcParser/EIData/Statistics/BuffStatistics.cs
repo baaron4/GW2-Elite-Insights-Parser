@@ -56,6 +56,7 @@ public class BuffStatistics
             double totalActiveExtended = 0;
             bool hasGeneration = false;
             int activePlayerCount = 0;
+            int fullActivePlayerCount = 0;
 
             foreach (KeyValuePair<Player, BuffDistribution> buffDistributionByPlayer in buffDistributionPerPlayer)
             {
@@ -86,6 +87,10 @@ public class BuffStatistics
                     if (playerActiveDuration > 0)
                     {
                         activePlayerCount++;
+                        if (playerActiveDuration == phaseDuration)
+                        {
+                            fullActivePlayerCount++;
+                        }
                         totalActiveGeneration += generation / playerActiveDuration;
                         totalActiveGenerationPresence += generationPresence / playerActiveDuration;
                         totalActiveOverstack += overstack / playerActiveDuration;
@@ -96,7 +101,7 @@ public class BuffStatistics
                     }
                 }
             }
-
+            bool doActive = fullActivePlayerCount != playerCount;
             if (hasGeneration)
             {
                 totalGeneration /= phaseDuration;
@@ -108,9 +113,7 @@ public class BuffStatistics
                 totalExtended /= phaseDuration;
 
                 var uptime = new BuffStatistics();
-                var uptimeActive = new BuffStatistics();
-                buffs[boon.ID] = uptime;
-                activeBuffs[boon.ID] = uptimeActive;
+                var uptimeActive = doActive ? new BuffStatistics() : uptime;
                 if (boon.Type == BuffType.Duration)
                 {
                     uptime.Generation = Math.Round(100.0 * totalGeneration / playerCount, ParserHelper.BuffDigit);
@@ -120,7 +123,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round(100.0 * (totalExtension) / playerCount, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round(100.0 * (totalExtended) / playerCount, ParserHelper.BuffDigit);
                     //
-                    if (activePlayerCount > 0)
+                    if (doActive && activePlayerCount > 0)
                     {
                         uptimeActive.Generation = Math.Round(100.0 * totalActiveGeneration / activePlayerCount, ParserHelper.BuffDigit);
                         uptimeActive.Overstack = Math.Round(100.0 * (totalActiveOverstack + totalActiveGeneration) / activePlayerCount, ParserHelper.BuffDigit);
@@ -140,7 +143,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round((totalExtension) / playerCount, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round((totalExtended) / playerCount, ParserHelper.BuffDigit);
                     //
-                    if (activePlayerCount > 0)
+                    if (doActive && activePlayerCount > 0)
                     {
                         uptimeActive.Generation = Math.Round(totalActiveGeneration / activePlayerCount, ParserHelper.BuffDigit);
                         uptimeActive.GenerationPresence = Math.Round(100.0 * totalActiveGenerationPresence / activePlayerCount, ParserHelper.BuffDigit);
@@ -151,6 +154,8 @@ public class BuffStatistics
                         uptimeActive.Extended = Math.Round((totalActiveExtended) / activePlayerCount, ParserHelper.BuffDigit);
                     }
                 }
+                buffs[boon.ID] = uptime;
+                activeBuffs[boon.ID] = uptimeActive;
             }
         }
 
@@ -169,12 +174,14 @@ public class BuffStatistics
 
         long phaseDuration = end - start;
         long playerActiveDuration = dstActor.GetActiveDuration(log, start, end);
+        bool doActive = phaseDuration != playerActiveDuration;
+
         foreach (Buff buff in dstActor.GetTrackedBuffs(log))
         {
             if (buffDistribution.HasBuffID(buff.ID))
             {
                 var uptime = new BuffStatistics();
-                var uptimeActive = new BuffStatistics();
+                var uptimeActive = doActive ? new BuffStatistics() : uptime;
                 buffs[buff.ID] = uptime;
                 activeBuffs[buff.ID] = uptimeActive;
                 double generationValue = buffDistribution.GetGeneration(buff.ID, dstActor.AgentItem);
@@ -194,7 +201,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round(100.0 * extensionValue / phaseDuration, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round(100.0 * extendedValue / phaseDuration, ParserHelper.BuffDigit);
                     //
-                    if (playerActiveDuration > 0)
+                    if (doActive && playerActiveDuration > 0)
                     {
                         uptimeActive.Uptime = Math.Round(100.0 * uptimeValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Generation = Math.Round(100.0 * generationValue / playerActiveDuration, ParserHelper.BuffDigit);
@@ -203,6 +210,7 @@ public class BuffStatistics
                         uptimeActive.UnknownExtended = Math.Round(100.0 * unknownExtensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.ByExtension = Math.Round(100.0 * extensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Extended = Math.Round(100.0 * extendedValue / playerActiveDuration, ParserHelper.BuffDigit);
+
                     }
                 }
                 else if (buff.Type == BuffType.Intensity)
@@ -215,7 +223,7 @@ public class BuffStatistics
                     uptime.ByExtension = Math.Round(extensionValue / phaseDuration, ParserHelper.BuffDigit);
                     uptime.Extended = Math.Round(extendedValue / phaseDuration, ParserHelper.BuffDigit);
                     //
-                    if (playerActiveDuration > 0)
+                    if (doActive && playerActiveDuration > 0)
                     {
                         uptimeActive.Uptime = Math.Round(uptimeValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Generation = Math.Round(generationValue / playerActiveDuration, ParserHelper.BuffDigit);
@@ -224,13 +232,14 @@ public class BuffStatistics
                         uptimeActive.UnknownExtended = Math.Round(unknownExtensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.ByExtension = Math.Round(extensionValue / playerActiveDuration, ParserHelper.BuffDigit);
                         uptimeActive.Extended = Math.Round(extendedValue / playerActiveDuration, ParserHelper.BuffDigit);
+
                     }
                     //
                     if (buffPresence.TryGetValue(buff.ID, out long presenceValueBoon))
                     {
                         uptime.Presence = Math.Round(100.0 * presenceValueBoon / phaseDuration, ParserHelper.BuffDigit);
                         //
-                        if (playerActiveDuration > 0)
+                        if (doActive && playerActiveDuration > 0)
                         {
                             uptimeActive.Presence = Math.Round(100.0 * presenceValueBoon / playerActiveDuration, ParserHelper.BuffDigit);
                         }
@@ -239,12 +248,14 @@ public class BuffStatistics
                     {
                         uptime.GenerationPresence = Math.Round(100.0 * presenceValueByBoon / phaseDuration, ParserHelper.BuffDigit);
                         //
-                        if (playerActiveDuration > 0)
+                        if (doActive && playerActiveDuration > 0)
                         {
                             uptimeActive.GenerationPresence = Math.Round(100.0 * presenceValueByBoon / playerActiveDuration, ParserHelper.BuffDigit);
                         }
                     }
                 }
+                buffs[buff.ID] = uptime;
+                activeBuffs[buff.ID] = playerActiveDuration == phaseDuration ? uptime : uptimeActive;
             }
         }
         return (buffs, activeBuffs);
