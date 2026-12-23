@@ -209,6 +209,6 @@ public abstract class OperationController : ParserController
         {
             Console.WriteLine("Generated" + $": {generatedFile}" + Environment.NewLine);
         }
-        Console.WriteLine(prefix + $"{EvtcFile}: {Status}" + Environment.NewLine);
+        Console.WriteLine(prefix + $"{EvtcFile.Path}: {Status}" + Environment.NewLine);
     }
 }
