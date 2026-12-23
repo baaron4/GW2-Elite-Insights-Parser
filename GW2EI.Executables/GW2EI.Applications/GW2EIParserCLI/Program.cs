@@ -33,7 +33,6 @@ internal static class Program
         string pathToWatch = null;
         if (args.Length > 0)
         {
-            int parserArgOffset = 0;
 
             if (args.Contains("-update"))
             {
@@ -79,73 +78,88 @@ internal static class Program
                 return 0;
             }
 
+            var indicesProcessed = new HashSet<int>(args.Length);
             if (args.Contains("-cache"))
             {
                 ProgramHelper.APIController.WriteAPISkillsToFile(ProgramHelper.SkillAPICacheLocation);
                 ProgramHelper.APIController.WriteAPIMapsToFile(ProgramHelper.MapAPICacheLocation);
                 ProgramHelper.APIController.WriteAPITraitsToFile(ProgramHelper.TraitAPICacheLocation);
                 ProgramHelper.APIController.WriteAPISpecsToFile(ProgramHelper.SpecAPICacheLocation);
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-cache"));
             }
 
             if (args.Contains("-schema"))
             {
                 JSONBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-schema"));
             }
 
             if (args.Contains("-populate_from"))
             {
                 int argPos = Array.IndexOf(args, "-populate_from");
-                var addPath = args[argPos + 1];
                 try
                 {
+                    var addPath = args[argPos + 1];
                     var duration = long.Parse(args[argPos + 2]);
                     logFiles.AddRange(ProgramHelper.FetchSupportedFormatsFrom(addPath, duration, DateTime.Now));
                 }
                 catch (Exception)
                 {
+                    Console.WriteLine("Missing arguments for -populate_from");
                     PrintHelp();
                     return 1;
                 }
-                parserArgOffset += 3;
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
+                indicesProcessed.Add(argPos + 2);
             }
 
             if (args.Contains("-discord_batch"))
             {
                 batchDiscord = true;
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-discord_batch"));
             }
 
             if (args.Contains("-watch"))
             {
                 int argPos = Array.IndexOf(args, "-watch");
-                pathToWatch = args[argPos + 1];
-                parserArgOffset += 2;
+                try
+                {
+                    pathToWatch = args[argPos + 1];
+                }
+                catch (Exception)
+                {
+                    Console.WriteLine("Missing arguments for -watch");
+                    PrintHelp();
+                    return 1;
+                }
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
             }
 
             if (args.Contains("-c"))
             {
-                if (args.Length - parserArgOffset >= 2)
+                int argPos = Array.IndexOf(args, "-c");
+                try
                 {
-                    // Do not access settings before this, else this will not work
-                    int argPos = Array.IndexOf(args, "-c");
-
                     CustomSettingsManager.ReadConfig(args[argPos + 1]);
-
-                    parserArgOffset += 2;
                 }
-                else
+                catch(Exception)
                 {
-                    Console.WriteLine("More arguments required for option -c:");
-                    Console.WriteLine("GuildWars2EliteInsights.exe -c [config path] [logs]");
-                    return 0;
+                    Console.WriteLine("Missing arguments for -c");
+                    PrintHelp();
+                    return 1;
                 }
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
             }
 
-            for (int i = parserArgOffset; i < args.Length; i++)
+            for (int i = 0; i < args.Length; i++)
             {
-                logFiles.Add(args[i]);
+                if (!indicesProcessed.Contains(i))
+                {
+                    logFiles.Add(args[i]);
+                }
             }
 
         }
@@ -166,8 +180,6 @@ internal static class Program
 
     static void PrintHelp()
     {
-        Console.WriteLine($"{Path.GetFileName(Environment.ProcessPath)} [arguments] [logs...]");
-        Console.WriteLine("");
         Console.WriteLine("-c [config path] : use another config file");
         Console.WriteLine("-h : help");
         Console.WriteLine("-v : show current version");
