@@ -429,7 +429,7 @@ public sealed class ProgramHelper : IDisposable
                             // We need to create a parser that matches Wingman's expected settings
                             var parser = new EvtcParser(expectedSettings, APIController);
                             originalController.UpdateProgressWithCancellationCheck("Wingman: Setting mismatch, creating a new ParsedEvtcLog, this will extend total processing duration if file generation is also requested");
-                            logToUse = parser.ParseLog(originalController, inputFile.FileInfo, out ParsingFailureReason? failureReason, !Settings.SingleThreaded)!;
+                            logToUse = parser.ParseLog(originalController, inputFile, out ParsingFailureReason? failureReason, !Settings.SingleThreaded)!;
                         }
 
                         byte[] jsonFile, htmlFile;
