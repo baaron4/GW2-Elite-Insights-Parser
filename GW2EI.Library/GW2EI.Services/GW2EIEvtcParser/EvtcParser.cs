@@ -1,5 +1,4 @@
-﻿using System.IO.Compression;
-using System.Text;
+﻿using System.Text;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -42,18 +41,31 @@ public class EvtcParser
     /// <exception cref="EvtcFileException"></exception>
     public RawEvtcLog? ParseRawLog(ParserController operation, FileInfo evtc, out ParsingFailureReason? parsingFailureReason, bool useEIPreProcess)
     {
+        return ParseRawLog(operation, new EvtcFile(evtc), out parsingFailureReason, useEIPreProcess);
+    }
+    /// <summary>
+    /// Parses the given log without any EI logic. <br></br>
+    /// On parsing failure, <see cref="ParsingFailureReason"/> will be filled with the reason of the failure and the method will return <see langword="null"/>.
+    /// </summary>
+    /// <param name="operation">Operation object bound to the UI.</param>
+    /// <param name="evtc">The EvtcFile for the log to parse.</param>
+    /// <param name="parsingFailureReason">The reason why the parsing failed, if applicable.</param>
+    /// <returns>The <see cref="RawEvtcLog"/> log.</returns>
+    /// <exception cref="EvtcFileException"></exception>
+    public RawEvtcLog? ParseRawLog(ParserController operation, EvtcFile evtc, out ParsingFailureReason? parsingFailureReason, bool useEIPreProcess)
+    {
         parsingFailureReason = null;
         try
         {
-            if (!evtc.Exists)
+            if (!evtc.FileInfo.Exists)
             {
-                throw new EvtcFileException("File " + evtc.FullName + " does not exist");
+                throw new EvtcFileException("File " + evtc.Path + " does not exist");
             }
-            if (!SupportedFileFormats.IsSupportedFormat(evtc.Name))
+            if (!evtc.IsValidFormat)
             {
-                throw new EvtcFileException("Not EVTC");
+                throw new EvtcFileException("Not evtc");
             }
-            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc.FullName);
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc);
             operation.SetFileSize(stream.Length / (1024L * 1024L));
             if (operation.FileSize > _parserSettings.TooBigLimit)
             {
@@ -134,18 +146,33 @@ public class EvtcParser
     /// <exception cref="EvtcFileException"></exception>
     public ParsedEvtcLog? ParseLog(ParserController operation, FileInfo evtc, out ParsingFailureReason? parsingFailureReason, bool multiThreadAcceleration = false)
     {
+        return ParseLog(operation, new EvtcFile(evtc), out parsingFailureReason, multiThreadAcceleration);
+    }
+
+    /// <summary>
+    /// Parses the given log. <br></br>
+    /// On parsing failure, <see cref="ParsingFailureReason"/> will be filled with the reason of the failure and the method will return <see langword="null"/>.
+    /// </summary>
+    /// <param name="operation">Operation object bound to the UI.</param>
+    /// <param name="evtc">The EvtcFile for the log to parse.</param>
+    /// <param name="parsingFailureReason">The reason why the parsing failed, if applicable.</param>
+    /// <param name="multiThreadAcceleration">Will preprocess buff simulation using multi threading.</param>
+    /// <returns>The <see cref="ParsedEvtcLog"/> log.</returns>
+    /// <exception cref="EvtcFileException"></exception>
+    public ParsedEvtcLog? ParseLog(ParserController operation, EvtcFile evtc, out ParsingFailureReason? parsingFailureReason, bool multiThreadAcceleration = false)
+    {
         parsingFailureReason = null;
         try
         {
-            if (!evtc.Exists)
+            if (!evtc.FileInfo.Exists)
             {
-                throw new EvtcFileException("File " + evtc.FullName + " does not exist");
+                throw new EvtcFileException("File " + evtc.Path + " does not exist");
             }
-            if (!SupportedFileFormats.IsSupportedFormat(evtc.Name))
+            if (!evtc.IsValidFormat)
             {
-                throw new EvtcFileException("Not EVTC");
+                throw new EvtcFileException("Not evtc");
             }
-            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc.FullName);
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc);
             operation.SetFileSize(stream.Length / (1024L * 1024L));
             if (operation.FileSize > _parserSettings.TooBigLimit)
             {

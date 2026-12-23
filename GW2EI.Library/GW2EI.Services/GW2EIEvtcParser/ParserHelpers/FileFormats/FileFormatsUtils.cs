@@ -8,25 +8,25 @@ namespace GW2EIEvtcParser.ParserHelpers;
 /// </summary>
 public static class FileFormatsUtils
 {
-    public static Stream SupportedEvtcFileToStream(string filePath)
+    public static Stream SupportedEvtcFileToStream(EvtcFile inputFile)
     {
-        if (filePath.EndsWith(SupportedFileFormats.EvtcBr, StringComparison.OrdinalIgnoreCase))
+        if (inputFile.Format == SupportedFileFormats.EvtcBr)
         {
-            return ReadBrotliToMemoryStream(filePath);
-        } 
-        else if (filePath.EndsWith(SupportedFileFormats.EvtcZip, StringComparison.OrdinalIgnoreCase) || filePath.EndsWith(SupportedFileFormats.ZEvtc, StringComparison.OrdinalIgnoreCase))
-        {
-            return ReadZipToMemoryStream(filePath);
+            return ReadBrotliToMemoryStream(inputFile);
         }
-        var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read)
+        else if (inputFile.Format == SupportedFileFormats.EvtcZip || inputFile.Format == SupportedFileFormats.ZEvtc)
+        {
+            return ReadZipToMemoryStream(inputFile);
+        }
+        var fs = new FileStream(inputFile.Path, FileMode.Open, FileAccess.Read, FileShare.Read)
         {
             Position = 0
         };
         return fs;
     }
-    private static MemoryStream ReadBrotliToMemoryStream(string filePath)
+    private static MemoryStream ReadBrotliToMemoryStream(EvtcFile inputFile)
     {
-        using var fileStream = File.OpenRead(filePath);
+        using var fileStream = File.OpenRead(inputFile.Path);
         using var brotliStream = new BrotliStream(fileStream, CompressionMode.Decompress);
 
         var memoryStream = new MemoryStream();
@@ -35,9 +35,9 @@ public static class FileFormatsUtils
         memoryStream.Position = 0;
         return memoryStream;
     }
-    private static MemoryStream ReadZipToMemoryStream(string filePath)
+    private static MemoryStream ReadZipToMemoryStream(EvtcFile inputFile)
     {
-        using var fileStream = File.OpenRead(filePath);
+        using var fileStream = File.OpenRead(inputFile.Path);
         using var arch = new ZipArchive(fileStream, ZipArchiveMode.Read);
         if (arch.Entries.Count != 1)
         {
@@ -52,50 +52,50 @@ public static class FileFormatsUtils
         return memoryStream;
     }
 
-    public static (byte[],string) SupportedEvtcFileToZipBytes(FileInfo file)
+    public static (byte[], string) SupportedEvtcFileToZipBytes(EvtcFile inputFile)
     {
-        if (SupportedFileFormats.IsCompressedFormat(file.FullName))
+        if (inputFile.IsCompressed)
         {
-            if (file.FullName.EndsWith(SupportedFileFormats.EvtcBr, StringComparison.OrdinalIgnoreCase))
+            if (inputFile.Format == SupportedFileFormats.EvtcBr)
             {
-                return BrotliFileToZipBytes(file);
+                return BrotliFileToZipBytes(inputFile);
             }
-            return (File.ReadAllBytes(file.FullName), file.Name);
+            return (File.ReadAllBytes(inputFile.Path), inputFile.Name);
         }
-        return UncompressedFileToZipBytes(file);
+        return UncompressedFileToZipBytes(inputFile);
     }
 
-    private static (byte[], string) BrotliFileToZipBytes( FileInfo brotliFile, CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
+    private static (byte[], string) BrotliFileToZipBytes(EvtcFile inputFile, CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
     {
-        string entryName = brotliFile.Name.Replace(SupportedFileFormats.EvtcBr, SupportedFileFormats.Evtc);
+        string entryName = inputFile.BaseName + SupportedFileFormats.Evtc;
         using var zipMemoryStream = new MemoryStream();
         using (var archive = new ZipArchive(zipMemoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
             ZipArchiveEntry entry = archive.CreateEntry(entryName, zipCompressionLevel);
 
-            using FileStream fileStream = brotliFile.OpenRead();
+            using FileStream fileStream = inputFile.FileInfo.OpenRead();
             using var brotliStream = new BrotliStream(fileStream, CompressionMode.Decompress);
             using Stream entryStream = entry.Open();
 
             brotliStream.CopyTo(entryStream);
         }
 
-        return (zipMemoryStream.ToArray(), entryName.Replace(SupportedFileFormats.Evtc, SupportedFileFormats.EvtcZip));
+        return (zipMemoryStream.ToArray(), inputFile.BaseName + SupportedFileFormats.EvtcZip);
     }
-    private static (byte[],string) UncompressedFileToZipBytes( FileInfo file,CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
+    private static (byte[], string) UncompressedFileToZipBytes(EvtcFile inputFile, CompressionLevel zipCompressionLevel = CompressionLevel.Optimal)
     {
-        string entryName = file.Name;
+        string entryName = inputFile.Name;
         using var zipMemoryStream = new MemoryStream();
         using (var archive = new ZipArchive(zipMemoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
             ZipArchiveEntry entry = archive.CreateEntry(entryName, zipCompressionLevel);
 
-            using FileStream fileStream = file.OpenRead();
+            using FileStream fileStream = inputFile.FileInfo.OpenRead();
             using Stream entryStream = entry.Open();
 
             fileStream.CopyTo(entryStream);
         }
 
-        return (zipMemoryStream.ToArray(), entryName.Replace(SupportedFileFormats.Evtc, SupportedFileFormats.EvtcZip));
+        return (zipMemoryStream.ToArray(), inputFile.BaseName + SupportedFileFormats.EvtcZip);
     }
 }

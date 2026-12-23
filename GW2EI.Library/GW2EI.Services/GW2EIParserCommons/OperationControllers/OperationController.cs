@@ -2,6 +2,7 @@
 using GW2EIEvtcParser;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.LogLogic;
+using GW2EIEvtcParser.ParserHelpers;
 
 namespace GW2EIParserCommons;
 
@@ -88,7 +89,7 @@ public abstract class OperationController : ParserController
     /// <summary>
     /// Location of the file being parsed
     /// </summary>
-    public string InputFile { get; }
+    public EvtcFile EvtcFile { get; }
     /// <summary>
     /// Location of the output
     /// </summary>
@@ -136,7 +137,7 @@ public abstract class OperationController : ParserController
     protected OperationController(string location, string status)
     {
         Status = status;
-        InputFile = location;
+        EvtcFile = new EvtcFile(location);
         _GeneratedFiles = [];
         _OpenableFiles = [];
         _OpenableLogTracesFiles = [];
@@ -208,6 +209,6 @@ public abstract class OperationController : ParserController
         {
             Console.WriteLine("Generated" + $": {generatedFile}" + Environment.NewLine);
         }
-        Console.WriteLine(prefix + $"{InputFile}: {Status}" + Environment.NewLine);
+        Console.WriteLine(prefix + $"{EvtcFile}: {Status}" + Environment.NewLine);
     }
 }

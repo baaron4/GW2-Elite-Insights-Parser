@@ -135,6 +135,10 @@ internal sealed partial class MainWindowViewModel : ObservableObject, IDisposabl
         }
 
         var logFileViewModel = new LogFileViewModel(path);
+        if (!logFileViewModel.Operation.EvtcFile.IsValidFormat)
+        {
+            return;
+        }
 
         logFileViewModel.ParseRequested += LogFile_ParseRequested;
         logFileViewModel.ReParseRequested += LogFile_ParseRequested;

@@ -346,7 +346,7 @@ public sealed class ProgramHelper : IDisposable
         return message;
     }
     #endregion DISCORD
-    private string[] UploadOperation(FileInfo fInfo, ParsedEvtcLog originalLog, OperationController originalController)
+    private string[] UploadOperation(EvtcFile inputFile, ParsedEvtcLog originalLog, OperationController originalController)
     {
         //Upload Process
         string[] uploadresult = ["", ""];
@@ -355,10 +355,10 @@ public sealed class ProgramHelper : IDisposable
             return uploadresult;
         }
         byte[] fileBytes = [];
-        string fileName = fInfo.Name;
+        string fileName = inputFile.Name;
         if (Settings.UploadToDPSReports || Settings.UploadToWingman)
         {
-            (fileBytes, fileName) = FileFormatsUtils.SupportedEvtcFileToZipBytes(fInfo);
+            (fileBytes, fileName) = FileFormatsUtils.SupportedEvtcFileToZipBytes(inputFile);
         }
         if (Settings.UploadToDPSReports)
         {
@@ -396,7 +396,7 @@ public sealed class ProgramHelper : IDisposable
             else
             {
                 string accName = originalLog.LogMetadata.PoV != null ? originalLog.LogMetadata.PoVAccount : "-";
-                var creationTime = new DateTimeOffset(fInfo.CreationTime).ToUnixTimeSeconds();
+                var creationTime = new DateTimeOffset(inputFile.FileInfo.CreationTime).ToUnixTimeSeconds();
                 if (WingmanController.CheckUploadPossible(fileBytes.Length, fileName, creationTime, accName, originalLog.LogData.TriggerID, str => originalController.UpdateProgress("Wingman: " + str)))
                 {
                     try
@@ -429,7 +429,7 @@ public sealed class ProgramHelper : IDisposable
                             // We need to create a parser that matches Wingman's expected settings
                             var parser = new EvtcParser(expectedSettings, APIController);
                             originalController.UpdateProgressWithCancellationCheck("Wingman: Setting mismatch, creating a new ParsedEvtcLog, this will extend total processing duration if file generation is also requested");
-                            logToUse = parser.ParseLog(originalController, fInfo, out ParsingFailureReason? failureReason, !Settings.SingleThreaded)!;
+                            logToUse = parser.ParseLog(originalController, inputFile.FileInfo, out ParsingFailureReason? failureReason, !Settings.SingleThreaded)!;
                         }
 
                         byte[] jsonFile, htmlFile;
@@ -496,7 +496,7 @@ public sealed class ProgramHelper : IDisposable
                 throw new InvalidOperationException("ParseLogForInspection must have a valid inspection mode");
             }
             operation.Start();
-            var fInfo = new FileInfo(operation.InputFile);
+            var inputFile = operation.EvtcFile;
 
             var parser = new EvtcParser(new EvtcParserSettings(
                                             Settings.CustomTooShort,
@@ -518,9 +518,9 @@ public sealed class ProgramHelper : IDisposable
             ParsingFailureReason? failureReason;
             EvtcLog? inspectLog = inspectMode switch
             {
-                InspectionMode.EI => parser.ParseLog(operation, fInfo, out failureReason, false),
-                InspectionMode.RawWithEIPreProcess => parser.ParseRawLog(operation, fInfo, out failureReason, true),
-                _ => parser.ParseRawLog(operation, fInfo, out failureReason, false),
+                InspectionMode.EI => parser.ParseLog(operation, inputFile, out failureReason, false),
+                InspectionMode.RawWithEIPreProcess => parser.ParseRawLog(operation, inputFile, out failureReason, true),
+                _ => parser.ParseRawLog(operation, inputFile, out failureReason, false),
             };
             failureReason?.Throw();
             return inspectLog;
@@ -544,7 +544,7 @@ public sealed class ProgramHelper : IDisposable
         try
         {
             operation.Start();
-            var fInfo = new FileInfo(operation.InputFile);
+            var inputFile = operation.EvtcFile;
 
             var parser = new EvtcParser(new EvtcParserSettings(
                                             Settings.CustomTooShort,
@@ -565,10 +565,10 @@ public sealed class ProgramHelper : IDisposable
                                         APIController);
 
             //Process evtc here
-            ParsedEvtcLog? log = parser.ParseLog(operation, fInfo, out var failureReason, !Settings.SingleThreaded && HasFormat());
+            ParsedEvtcLog? log = parser.ParseLog(operation, inputFile, out var failureReason, !Settings.SingleThreaded && HasFormat());
             failureReason?.Throw();
             operation.BasicMetaData = new OperationController.OperationBasicMetaData(log!);
-            string[] uploadStrings = UploadOperation(fInfo, log!, operation);
+            string[] uploadStrings = UploadOperation(inputFile, log!, operation);
             if (uploadStrings[0].Contains("https"))
             {
                 operation.DPSReportLink = uploadStrings[0];
@@ -587,7 +587,7 @@ public sealed class ProgramHelper : IDisposable
                 }
             }
             //Creating File
-            GenerateFiles(log!, operation, uploadStrings, fInfo);
+            GenerateFiles(log!, operation, uploadStrings, inputFile);
         }
         catch (Exception ex)
         {
@@ -644,14 +644,14 @@ public sealed class ProgramHelper : IDisposable
         operation.AddFile(outputFile);
     }
 
-    private DirectoryInfo GetSaveDirectory(FileInfo fInfo)
+    private DirectoryInfo GetSaveDirectory(EvtcFile inputFile)
     {
         //save location
         DirectoryInfo? saveDirectory;
         if (Settings.SaveAtOut || string.IsNullOrWhiteSpace(Settings.OutLocation) || string.IsNullOrEmpty(Settings.OutLocation))
         {
             //Default save directory
-            saveDirectory = fInfo.Directory;
+            saveDirectory = inputFile.FileInfo.Directory;
             if (saveDirectory == null || !saveDirectory.Exists)
             {
                 throw new InvalidOperationException("Save directory does not exist");
@@ -672,15 +672,11 @@ public sealed class ProgramHelper : IDisposable
     {
         if (Settings.SaveOutTrace)
         {
-            var fInfo = new FileInfo(operation.InputFile);
+            var inputFile = operation.EvtcFile;
 
-            string fName = Path.GetFileNameWithoutExtension(fInfo.FullName);
-            if (!fInfo.Exists)
-            {
-                fInfo = new FileInfo(AppDomain.CurrentDomain.BaseDirectory);
-            }
+            string fName = inputFile.BaseName;
 
-            DirectoryInfo saveDirectory = GetSaveDirectory(fInfo);
+            DirectoryInfo saveDirectory = GetSaveDirectory(inputFile);
 
             string outputFile = Path.Combine(saveDirectory.FullName, $"{fName}.log");
             operation.AddOpenableLogTraceFile(outputFile);
@@ -693,12 +689,12 @@ public sealed class ProgramHelper : IDisposable
         }
     }
 
-    private void GenerateFiles(ParsedEvtcLog log, OperationController operation, string[] uploadStrings, FileInfo fInfo)
+    private void GenerateFiles(ParsedEvtcLog log, OperationController operation, string[] uploadStrings, EvtcFile inputFile)
     {
         using var _t = new AutoTrace("Generate files");
         operation.UpdateProgressWithCancellationCheck("Program: Creating File(s)");
 
-        DirectoryInfo saveDirectory = GetSaveDirectory(fInfo);
+        DirectoryInfo saveDirectory = GetSaveDirectory(inputFile);
 
         string resultStr;
         string resultSuffix;
@@ -722,7 +718,7 @@ public sealed class ProgramHelper : IDisposable
         }
         string logLengthTerm = Settings.AddDuration ? "_" + (log.LogData.LogDuration / 1000).ToString() + "s" : "";
         string PoVClassTerm = Settings.AddPoVProf && log.LogMetadata.PoV != null ? "_" + log.LogMetadata.PoV.Spec.ToString().ToLower(System.Globalization.CultureInfo.CurrentCulture) : "";
-        string fName = Path.GetFileNameWithoutExtension(fInfo.FullName);
+        string fName = inputFile.BaseName;
         fName = $"{fName}{PoVClassTerm}_{log.LogData.Logic.Extension}{logLengthTerm}_{resultSuffix}";
 
         var uploadResults = new UploadResults(uploadStrings[0]);

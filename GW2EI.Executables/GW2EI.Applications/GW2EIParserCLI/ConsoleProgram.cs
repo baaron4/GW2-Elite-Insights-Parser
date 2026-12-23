@@ -43,7 +43,13 @@ public class ConsoleProgram : IDisposable
     public int ParseAll(List<string> logFiles)
     {
         using var _t = new AutoTrace("ParseAll");
-        logFiles.ForEach(logFile => Operations.Add(new ConsoleOperationController(logFile)));
+        logFiles.ForEach(logFile => {
+            var controller = new ConsoleOperationController(logFile);
+            if (controller.EvtcFile.IsValidFormat)
+            {
+                Operations.Add(controller);
+            }
+        });
         if (FileWatcher.EnableRaisingEvents)
         {
             var exit = new AutoResetEvent(false);
@@ -194,7 +200,7 @@ public class ConsoleProgram : IDisposable
                 Thread.Sleep(10);
             }
 
-            if (string.IsNullOrWhiteSpace(operation.InputFile)) { Debugger.Break(); }
+            if (string.IsNullOrWhiteSpace(operation.EvtcFile.Path)) { Debugger.Break(); }
 
             ParseLog(operation, state.ProgramHelper);
         }

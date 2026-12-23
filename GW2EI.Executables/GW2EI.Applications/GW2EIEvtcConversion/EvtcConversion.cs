@@ -1,5 +1,6 @@
 ﻿using System.IO.Compression;
 using System.Reflection;
+using GW2EIEvtcParser.ParserHelpers;
 using static GW2EIEvtcParser.ParserHelpers.SupportedFileFormats;
 
 namespace GW2EIEvtcConversion;
@@ -18,7 +19,7 @@ public sealed class EvtcConversion
     private const int BufferSize = 64 * 1024;
     private const FileOptions Options = FileOptions.Asynchronous | FileOptions.SequentialScan;
 
-    public static async Task<EvtcConversionResult> ConvertAsync(InputFile inputFile, string targetExtension, EvtcConversionOptions options, CancellationToken cancellationToken = default)
+    public static async Task<EvtcConversionResult> ConvertAsync(EvtcFile inputFile, string targetExtension, EvtcConversionOptions options, CancellationToken cancellationToken = default)
     {
         string outputPath = Path.Combine(Path.GetDirectoryName(inputFile.Path)!, inputFile.BaseName + targetExtension);
         string temporaryPath = outputPath + TmpBr;
@@ -55,7 +56,7 @@ public sealed class EvtcConversion
         }
     }
 
-    private static async Task WriteOutputAsync(InputFile inputFile, string targetFormat, Stream output, EvtcConversionOptions options, CancellationToken cancellationToken)
+    private static async Task WriteOutputAsync(EvtcFile inputFile, string targetFormat, Stream output, EvtcConversionOptions options, CancellationToken cancellationToken)
     {
         switch (targetFormat)
         {
@@ -82,7 +83,7 @@ public sealed class EvtcConversion
         }
     }
 
-    private static async Task CopyEvtcToAsync(InputFile inputFile, Stream destination, CancellationToken cancellationToken)
+    private static async Task CopyEvtcToAsync(EvtcFile inputFile, Stream destination, CancellationToken cancellationToken)
     {
         await using var input = new FileStream(inputFile.Path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, Options);
 
@@ -251,7 +252,7 @@ public sealed class EvtcConversion
             }
             inputFormats.Remove(targetFormat);
             // Files
-            List<InputFile> files = [];
+            List<EvtcFile> files = [];
             {
                 if (args.Contains("-path"))
                 {
@@ -273,8 +274,8 @@ public sealed class EvtcConversion
                         }
                         if (Path.Exists(file))
                         {
-                            var inputFile = InputFile.FromPath(file);
-                            if (inputFile != null)
+                            var inputFile = new EvtcFile(file);
+                            if (inputFile.IsValidFormat)
                             {
                                 Console.WriteLine($"Adding {file}");
                                 directoriesToCleanUp.Add(Path.GetDirectoryName(file)!);
@@ -311,13 +312,13 @@ public sealed class EvtcConversion
             int converted = 0;
             int failed = 0;
             int deleted = 0;
-            var successfullyConverted = new List<InputFile>();
+            var successfullyConverted = new List<EvtcFile>();
             {
                 Console.WriteLine();
                 Console.WriteLine($"Starting conversion {string.Join(',', inputFormats)} -> {targetFormat}");
                 for (int i = 0; i < selectedFiles.Count; i++)
                 {
-                    InputFile inputFile = selectedFiles[i];
+                    EvtcFile inputFile = selectedFiles[i];
 
                     Console.WriteLine();
                     Console.WriteLine($"[{i + 1:N0}/{selectedFiles.Count:N0}] {Path.GetFileName(inputFile.Path)}");
@@ -384,10 +385,10 @@ public sealed class EvtcConversion
         }
     }
 
-    private static List<InputFile> CollectFiles(string inputPath)
+    private static List<EvtcFile> CollectFiles(string inputPath)
     {
         string fullPath = Path.GetFullPath(inputPath);
-        var files = new List<InputFile>();
+        var files = new List<EvtcFile>();
 
         if (Directory.Exists(fullPath))
         {
@@ -403,10 +404,9 @@ public sealed class EvtcConversion
             {
                 foreach (string file in Directory.EnumerateFiles(fullPath, "*", options))
                 {
-                    var inputFile = InputFile.FromPath(file);
-                    bool supported = inputFile is not null;
+                    var inputFile = new EvtcFile(file);
 
-                    if (inputFile is not null)
+                    if (inputFile.IsValidFormat)
                     {
                         files.Add(inputFile);
                     }
@@ -419,9 +419,9 @@ public sealed class EvtcConversion
         }
         else if (File.Exists(fullPath))
         {
-            var inputFile = InputFile.FromPath(fullPath);
+            var inputFile = new EvtcFile(fullPath);
 
-            if (inputFile is not null)
+            if (inputFile.IsValidFormat)
             {
                 files.Add(inputFile);
             }
@@ -438,7 +438,7 @@ public sealed class EvtcConversion
         return [.. files.OrderBy(file => file.Path, PathComparer)];
     }
 
-    private static int DeleteOriginal(InputFile successfullyConverted)
+    private static int DeleteOriginal(EvtcFile successfullyConverted)
     {
         int deleted = 0;
         try
