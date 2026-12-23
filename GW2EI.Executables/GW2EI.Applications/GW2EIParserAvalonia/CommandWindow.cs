@@ -67,12 +67,11 @@ internal class CommandWindow
                 ConfigPath = configPath
             };
         }
-
-        int parserArgOffset = 0;
+        var indicesProcessed = new HashSet<int>(_args.Length);
 
         if (_args.Contains("-p"))
         {
-            parserArgOffset += 1;
+            indicesProcessed.Add(_args.IndexOf("-p"));
         }
         else if (OperatingSystem.IsWindows())
         {
@@ -100,15 +99,6 @@ internal class CommandWindow
 
         if (_args.Contains("-h"))
         {
-            Console.WriteLine($"{_args[0]} [arguments] [logs...]");
-            Console.WriteLine("");
-            Console.WriteLine("-c [config path] : use another config file");
-            Console.WriteLine("-h : help");
-            Console.WriteLine("-v : show current version");
-            Console.WriteLine("-p : disable windows specific functions");
-            Console.WriteLine("-inspect_raw : will launch an inspector window on the first given log file, content will be the raw data as present in the evtc. If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
-            Console.WriteLine("-inspect_ei_partial : will launch an inspector window on the first given log file, content will be pre-processed by ei (gadget identifications, buff formula deduction, etc). If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
-            Console.WriteLine("-inspect_ei_full : will launch an inspector window on the first given log file, content will be fully processed by ei (partial + custom events and agents). If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
             return TextOutputCommandLineOptions;
         }
 
@@ -120,47 +110,69 @@ internal class CommandWindow
 
         if (_args.Contains("-c"))
         {
-            if (_args.Length - parserArgOffset >= 2)
+            int argPos = Array.IndexOf(_args, "-c");
+            try
             {
-                // Do not access settings before this, else this will not work
-                int argPos = Array.IndexOf(_args, "-c");
-
-                configPath = _args[argPos + 1];
-                CustomSettingsManager.ReadConfig(configPath);
-
-                parserArgOffset += 2;
+                CustomSettingsManager.ReadConfig(_args[argPos + 1]);
             }
-            else
+            catch (Exception)
             {
-                Console.WriteLine("More arguments required for option -c:");
-                Console.WriteLine("GuildWars2EliteInsights.exe -c [config path] [logs]");
+                Console.WriteLine("Missing arguments for -c");
+                PrintHelp();
                 return null;
             }
+            indicesProcessed.Add(argPos);
+            indicesProcessed.Add(argPos + 1);
         }
 
         var inspectMode = ProgramHelper.InspectionMode.NotApplicable;
-        if (_args.Contains("-inspect_raw"))
+        if (_args.Contains("-inspect_ei_full"))
         {
-            parserArgOffset += 1;
-            inspectMode = ProgramHelper.InspectionMode.Raw;
-        }
-        else if (_args.Contains("-inspect_ei_partial"))
-        {
-            parserArgOffset += 1;
-            inspectMode = ProgramHelper.InspectionMode.RawWithEIPreProcess;
-        }
-        else if (_args.Contains("-inspect_ei_full"))
-        {
-            parserArgOffset += 1;
+            indicesProcessed.Add(_args.IndexOf("-inspect_ei_full"));
             inspectMode = ProgramHelper.InspectionMode.EI;
         }
-
-        for (int i = parserArgOffset; i < _args.Length; i++)
+        if (_args.Contains("-inspect_ei_partial"))
         {
-            logFiles.Add(_args[i]);
-            if (inspectMode != ProgramHelper.InspectionMode.NotApplicable)
+            indicesProcessed.Add(_args.IndexOf("-inspect_ei_partial"));
+            inspectMode = ProgramHelper.InspectionMode.RawWithEIPreProcess;
+        }
+        if (_args.Contains("-inspect_raw"))
+        {
+            indicesProcessed.Add(_args.IndexOf("-inspect_raw"));
+            inspectMode = ProgramHelper.InspectionMode.Raw;
+        }
+        if (_args.Contains("-inspect_mode"))
+        {
+            int argPos = Array.IndexOf(_args, "-inspect_mode");
+            try
             {
-                break;
+                var mode = _args[argPos + 1];
+                inspectMode = mode switch
+                {
+                    "2" => ProgramHelper.InspectionMode.RawWithEIPreProcess,
+                    "3" => ProgramHelper.InspectionMode.EI,
+                    _ => ProgramHelper.InspectionMode.Raw,
+                };
+            }
+            catch (Exception)
+            {
+                Console.WriteLine("Missing arguments for -inspect_mode");
+                PrintHelp();
+                return null;
+            }
+            indicesProcessed.Add(argPos);
+            indicesProcessed.Add(argPos + 1);
+        }
+
+        for (int i = 0; i < _args.Length; i++)
+        {
+            if (!indicesProcessed.Contains(i))
+            {
+                logFiles.Add(_args[i]);
+                if (inspectMode != ProgramHelper.InspectionMode.NotApplicable)
+                {
+                    break;
+                }
             }
         }
 
@@ -175,5 +187,21 @@ internal class CommandWindow
             ConfigPath = configPath,
             InspectMode = inspectMode
         };
+    }
+
+    public static void PrintHelp()
+    {
+        Console.WriteLine("-c [config path] : use another config file");
+        Console.WriteLine("-h : help");
+        Console.WriteLine("-v : show current version");
+        Console.WriteLine("-p : disable windows specific functions");
+        Console.WriteLine("-inspect_raw : LEGACY, will launch an inspector window on the first given log file, content will be the raw data as present in the evtc. If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
+        Console.WriteLine("-inspect_ei_partial : LEGACY, will launch an inspector window on the first given log file, content will be pre-processed by ei (gadget identifications, buff formula deduction, etc). If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
+        Console.WriteLine("-inspect_ei_full : LEGACY, will launch an inspector window on the first given log file, content will be fully processed by ei (partial + custom events and agents). If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored.");
+        Console.WriteLine("-inspect_mode [mode]: will launch an inspector window on the first given log file. If no log files are provided, the default app will launch instead. If the parsing is faulty, application will close. Log files after the first are ignored. Content will depend on given mode:");
+        Console.WriteLine("     1 : content will be the raw data as present in the evtc");
+        Console.WriteLine("     2 : content will be pre-processed by ei (gadget identifications, buff formula deduction, etc)");
+        Console.WriteLine("     3 : content will be fully processed by ei (partial + custom events and agents)");
+        Console.WriteLine("     Invalid mode will default to 1");
     }
 }
