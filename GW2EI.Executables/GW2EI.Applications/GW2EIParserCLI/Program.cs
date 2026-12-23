@@ -13,8 +13,12 @@ internal static class Program
 {
     private const int ArgFaulty = 1;
     [STAThread]
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
+        if (args.Contains("/compressor"))
+        {
+            return await GW2EIEvtcConversion.EvtcConversion.ProcessArgs(args.Where(x => x != "/compressor").ToArray());
+        }
         Console.WriteLine($"{Process.GetCurrentProcess().ProcessName} {Assembly.GetEntryAssembly().GetName().Version}" + Environment.NewLine);
 
         // Migrate previous settings if version changed
@@ -177,5 +181,7 @@ internal static class Program
         Console.WriteLine("-cache : will update the API caches");
         Console.WriteLine("-schema : will generate JSON schema matching GW2EIJson.JsonLog");
         Console.WriteLine("-update : will check for the latest update available on GitHub and restart the application");
+        Console.WriteLine("");
+        Console.WriteLine("/compressor : will put the CLI in evtc compression mode. Do /compressor -h to see its options. All parsing related arguments will be ignored.");
     }
 }
