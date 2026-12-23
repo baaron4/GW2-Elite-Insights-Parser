@@ -23,7 +23,7 @@ public sealed class EvtcConversion
     {
         string outputPath = Path.Combine(Path.GetDirectoryName(inputFile.Path)!, inputFile.BaseName + targetExtension);
         string temporaryPath = outputPath + TmpBr;
-        long inputSize = new FileInfo(inputFile.Path).Length;
+        long inputSize = inputFile.FileInfo.Length;
         bool temporaryFileCreated = false;
 
         try
@@ -38,7 +38,7 @@ public sealed class EvtcConversion
 
             File.Move(temporaryPath, outputPath, options.OverwriteExisting);
 
-            return new EvtcConversionResult(inputFile.Path, outputPath, inputSize, new FileInfo(outputPath).Length);
+            return new EvtcConversionResult(inputFile.Path, outputPath, inputSize, inputFile.FileInfo.Length);
         }
         finally
         {
