@@ -99,6 +99,7 @@ internal class CommandWindow
 
         if (_args.Contains("-h"))
         {
+            PrintHelp();
             return TextOutputCommandLineOptions;
         }
 
