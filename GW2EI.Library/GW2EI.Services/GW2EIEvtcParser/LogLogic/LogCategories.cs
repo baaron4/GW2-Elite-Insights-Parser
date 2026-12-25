@@ -12,6 +12,7 @@ public class LogCategories
         Story,
         OpenWorld,
         Convergence,
+        Dungeon,
         UnknownEncounter,
         Unknown,
     };
@@ -37,6 +38,15 @@ public class LogCategories
         LonelyTower,
         Kinfall,
         SolitaryThrone,
+        //Dungeons
+        AscalonianCatacombs,
+        CaudecusManor,
+        TwilightArbor,
+        SorrowsEmbrace,
+        CitadelOfFlame,
+        HonorOfTheWaves,
+        CrucibleOfEternity,
+        RuinedCityOfArah,
         //
         Grothmar,
         Bjora,
@@ -135,6 +145,23 @@ public class LogCategories
                 return "Silent Surf";
             case SubLogCategory.LonelyTower:
                 return "Lonely Tower";
+            //
+            case SubLogCategory.AscalonianCatacombs:
+                return "Ascalonian Catacombs";
+            case SubLogCategory.CaudecusManor:
+                return "Caudecus's Manor";
+            case SubLogCategory.TwilightArbor:
+                return "Twilight Arbor";
+            case SubLogCategory.SorrowsEmbrace:
+                return "Sorrow's Embrace";
+            case SubLogCategory.CitadelOfFlame:
+                return "Citadel of Flame";
+            case SubLogCategory.HonorOfTheWaves:
+                return "Honor of the Waves";
+            case SubLogCategory.CrucibleOfEternity:
+                return "Crucible of Eternity";
+            case SubLogCategory.RuinedCityOfArah:
+                return "The Ruined City of Arah";
             //
             case SubLogCategory.UnknownEncounter:
                 return "Unknown Encounter";
