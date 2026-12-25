@@ -144,7 +144,7 @@ internal static class Program
                 {
                     CustomSettingsManager.ReadConfig(args[argPos + 1]);
                 }
-                catch(Exception)
+                catch (Exception)
                 {
                     Console.WriteLine("Missing arguments for -c");
                     PrintHelp();
