@@ -143,17 +143,15 @@ internal class StabilityTestEvtc
         return splitLogFiles;
     }
 
-    [Test]
-    public void TestEvtc([Values(0, 1, 2, 3)] int startIndex)
+    private static void DoTest(int startIndex, string format, string crashDataPrefix)
     {
-
         string testLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + PathToFiles + "/StabilityTest";
         if (!Directory.Exists(testLocation))
         {
             Directory.CreateDirectory(testLocation);
         }
         Assert.IsTrue(Directory.Exists(testLocation), "Test Directory missing");
-        var toCheck = Directory.EnumerateFiles(testLocation, "*.evtc", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
+        var toCheck = Directory.EnumerateFiles(testLocation, $"*.{format}", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
         toCheck = toCheck.OrderBy(x =>
         {
             var fInfo = new FileInfo(x.File);
@@ -168,68 +166,33 @@ internal class StabilityTestEvtc
         toCheck.ForEach(evtcTestItem => Loop(evtcTestItem)); ;
         //Parallel.ForEach(GetSplitList(toCheck), evtcTestItems => evtcTestItems.ForEach(evtcTestItem => Loop(evtcTestItem)));
 
-        GenerateCrashData(toCheck, "evtc" + startIndex, true);
+        GenerateCrashData(toCheck, crashDataPrefix + startIndex, true);
 
         Assert.IsTrue(!toCheck.Any(x => x.Failed), "Check Crashes folder");
+    }
+
+    [Test]
+    public void TestEvtc([Values(0, 1, 2, 3)] int startIndex)
+    {
+        DoTest(startIndex, "evtc", "evtc");
     }
 
     [Test]
     public void TestEvtcZip([Values(0, 1, 2, 3)] int startIndex)
     {
-        string testLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + PathToFiles + "/StabilityTest";
-        if (!Directory.Exists(testLocation))
-        {
-            Directory.CreateDirectory(testLocation);
-        }
-        Assert.IsTrue(Directory.Exists(testLocation), "Test Directory missing");
-        var toCheck = Directory.EnumerateFiles(testLocation, "*.evtc.zip", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
-        toCheck = toCheck.OrderBy(x =>
-        {
-            var fInfo = new FileInfo(x.File);
-            return fInfo.Exists ? fInfo.Length : 0;
-        }).Take(new Range(500 * startIndex, 500 * startIndex + 499)).ToList();
-        TestContext.Progress.WriteLine($"Testing {toCheck.Count} items");
-        TestContext.Progress.WriteLine($"Total Size {toCheck.Sum(x =>
-        {
-            var fInfo = new FileInfo(x.File);
-            return fInfo.Exists ? fInfo.Length : 0;
-        }) / 1e6} mb");
-        toCheck.ForEach(evtcTestItem => Loop(evtcTestItem)); ;
-        //Parallel.ForEach(GetSplitList(toCheck), evtcTestItems => evtcTestItems.ForEach(evtcTestItem => Loop(evtcTestItem)));
-
-        GenerateCrashData(toCheck, "evtczip" + startIndex, true);
-
-        Assert.IsTrue(!toCheck.Any(x => x.Failed), "Check Crashes folder");
+        DoTest(startIndex, "evtc.zip", "evtczip");
     }
 
     [Test]
-    public void TestZevtc([Values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40)] int startIndex)
+    public void TestZevtc([Values(0, 1, 2, 3, 4, 5)] int startIndex)
     {
-        string testLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + PathToFiles + "/StabilityTest";
-        if (!Directory.Exists(testLocation))
-        {
-            Directory.CreateDirectory(testLocation);
-        }
-        Assert.IsTrue(Directory.Exists(testLocation), "Test Directory missing");
+        DoTest(startIndex, "zevtc", "zevtc");
+    }
 
-        var toCheck = Directory.EnumerateFiles(testLocation, "*.zevtc", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
-        toCheck = toCheck.OrderBy(x =>
-        {
-            var fInfo = new FileInfo(x.File);
-            return fInfo.Exists ? fInfo.Length : 0;
-        }).Take(new Range(500 * startIndex, 500 * startIndex + 499)).ToList();
-        TestContext.Progress.WriteLine($"Testing {toCheck.Count} items");
-        TestContext.Progress.WriteLine($"Total Size {toCheck.Sum(x =>
-        {
-            var fInfo = new FileInfo(x.File);
-            return fInfo.Exists ? fInfo.Length : 0;
-        }) / 1e6} mb");
-        toCheck.ForEach(evtcTestItem => Loop(evtcTestItem));
-        //Parallel.ForEach(GetSplitList(toCheck), evtcTestItems => evtcTestItems.ForEach(evtcTestItem => Loop(evtcTestItem)));
-
-        GenerateCrashData(toCheck, "zevtc" + startIndex, true);
-
-        Assert.IsTrue(!toCheck.Any(x => x.Failed), "Check Crashes folder");
+    [Test]
+    public void TestEvtcBR([Values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40)] int startIndex)
+    {
+        DoTest(startIndex, "evtc.br", "evtcbr");
     }
 
     [Test]
@@ -241,38 +204,25 @@ internal class StabilityTestEvtc
             Directory.CreateDirectory(testLocation);
         }
         int failedCount = 0;
-        var toCheck = Directory.EnumerateFiles(testLocation, "*.zevtc", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
-        foreach (EVTCTestItem evtcTestItem in toCheck)
+        Dictionary<string, string> toCheckCrash = new() {
+            { "zevtc", "zevtc_remaining"},
+            { "evtc", "evtc_remaining"},
+            { "evtc.zip", "evtczip_remaining"},
+            { "evtc.br", "evtcbr_remaining"},
+        };
+        foreach (var pair in toCheckCrash)
         {
-            if (Loop(evtcTestItem))
+            var toCheck = Directory.EnumerateFiles(testLocation, $"*.{pair.Key}", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
+            foreach (EVTCTestItem evtcTestItem in toCheck)
             {
-                File.Delete(evtcTestItem.File);
+                if (Loop(evtcTestItem))
+                {
+                    File.Delete(evtcTestItem.File);
+                }
             }
+            GenerateCrashData(toCheck, pair.Value, false);
+            failedCount += toCheck.Count(x => x.Failed);
         }
-        GenerateCrashData(toCheck, "zevtc_remaining", false);
-        failedCount += toCheck.Count(x => x.Failed);
-
-        toCheck = Directory.EnumerateFiles(testLocation, "*.evtc", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
-        foreach (EVTCTestItem evtcTestItem in toCheck)
-        {
-            if (Loop(evtcTestItem))
-            {
-                File.Delete(evtcTestItem.File);
-            }
-        }
-        GenerateCrashData(toCheck, "evtc_remaining", false);
-        failedCount += toCheck.Count(x => x.Failed);
-
-        toCheck = Directory.EnumerateFiles(testLocation, "*.evtc.zip", SearchOption.AllDirectories).Select(x => new EVTCTestItem(x)).ToList();
-        foreach (EVTCTestItem evtcTestItem in toCheck)
-        {
-            if (Loop(evtcTestItem))
-            {
-                File.Delete(evtcTestItem.File);
-            }
-        }
-        GenerateCrashData(toCheck, "evtczip_remaining", false);
-        failedCount += toCheck.Count(x => x.Failed);
 
         Assert.IsTrue(failedCount == 0, "Check Crashes folder");
     }

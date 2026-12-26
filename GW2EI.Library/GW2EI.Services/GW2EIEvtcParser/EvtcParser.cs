@@ -1,5 +1,4 @@
-﻿using System.IO.Compression;
-using System.Text;
+﻿using System.Text;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -42,47 +41,37 @@ public class EvtcParser
     /// <exception cref="EvtcFileException"></exception>
     public RawEvtcLog? ParseRawLog(ParserController operation, FileInfo evtc, out ParsingFailureReason? parsingFailureReason, bool useEIPreProcess)
     {
+        return ParseRawLog(operation, new EvtcFile(evtc), out parsingFailureReason, useEIPreProcess);
+    }
+    /// <summary>
+    /// Parses the given log without any EI logic. <br></br>
+    /// On parsing failure, <see cref="ParsingFailureReason"/> will be filled with the reason of the failure and the method will return <see langword="null"/>.
+    /// </summary>
+    /// <param name="operation">Operation object bound to the UI.</param>
+    /// <param name="evtc">The EvtcFile for the log to parse.</param>
+    /// <param name="parsingFailureReason">The reason why the parsing failed, if applicable.</param>
+    /// <returns>The <see cref="RawEvtcLog"/> log.</returns>
+    /// <exception cref="EvtcFileException"></exception>
+    public RawEvtcLog? ParseRawLog(ParserController operation, EvtcFile evtc, out ParsingFailureReason? parsingFailureReason, bool useEIPreProcess)
+    {
         parsingFailureReason = null;
         try
         {
-            if (!evtc.Exists)
+            if (!evtc.FileInfo.Exists)
             {
-                throw new EvtcFileException("File " + evtc.FullName + " does not exist");
+                throw new EvtcFileException("File " + evtc.Path + " does not exist");
             }
-            if (!SupportedFileFormats.IsSupportedFormat(evtc.Name))
+            if (!evtc.IsValidFormat)
             {
-                throw new EvtcFileException("Not EVTC");
+                throw new EvtcFileException("Not evtc");
             }
-            RawEvtcLog? evtcLog;
-            using var fs = new FileStream(evtc.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (SupportedFileFormats.IsCompressedFormat(evtc.Name))
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc);
+            operation.SetFileSize(stream.Length / (1024L * 1024L));
+            if (operation.FileSize > _parserSettings.TooBigLimit)
             {
-                using var arch = new ZipArchive(fs, ZipArchiveMode.Read);
-                if (arch.Entries.Count != 1)
-                {
-                    throw new EvtcFileException("Invalid Archive");
-                }
-
-                using Stream data = arch.Entries[0].Open();
-                using var ms = new MemoryStream();
-                data.CopyTo(ms);
-                operation.SetFileSize(ms.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                ms.Position = 0;
-                evtcLog = ParseRawLog(operation, ms, out parsingFailureReason, useEIPreProcess);
+                throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
             }
-            else
-            {
-                operation.SetFileSize(evtc.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                evtcLog = ParseRawLog(operation, fs, out parsingFailureReason, useEIPreProcess);
-            }
+            var evtcLog = ParseRawLog(operation, stream, out parsingFailureReason, useEIPreProcess);
             return evtcLog;
         }
         catch (Exception ex)
@@ -157,47 +146,39 @@ public class EvtcParser
     /// <exception cref="EvtcFileException"></exception>
     public ParsedEvtcLog? ParseLog(ParserController operation, FileInfo evtc, out ParsingFailureReason? parsingFailureReason, bool multiThreadAcceleration = false)
     {
+        return ParseLog(operation, new EvtcFile(evtc), out parsingFailureReason, multiThreadAcceleration);
+    }
+
+    /// <summary>
+    /// Parses the given log. <br></br>
+    /// On parsing failure, <see cref="ParsingFailureReason"/> will be filled with the reason of the failure and the method will return <see langword="null"/>.
+    /// </summary>
+    /// <param name="operation">Operation object bound to the UI.</param>
+    /// <param name="evtc">The EvtcFile for the log to parse.</param>
+    /// <param name="parsingFailureReason">The reason why the parsing failed, if applicable.</param>
+    /// <param name="multiThreadAcceleration">Will preprocess buff simulation using multi threading.</param>
+    /// <returns>The <see cref="ParsedEvtcLog"/> log.</returns>
+    /// <exception cref="EvtcFileException"></exception>
+    public ParsedEvtcLog? ParseLog(ParserController operation, EvtcFile evtc, out ParsingFailureReason? parsingFailureReason, bool multiThreadAcceleration = false)
+    {
         parsingFailureReason = null;
         try
         {
-            if (!evtc.Exists)
+            if (!evtc.FileInfo.Exists)
             {
-                throw new EvtcFileException("File " + evtc.FullName + " does not exist");
+                throw new EvtcFileException("File " + evtc.Path + " does not exist");
             }
-            if (!SupportedFileFormats.IsSupportedFormat(evtc.Name))
+            if (!evtc.IsValidFormat)
             {
-                throw new EvtcFileException("Not EVTC");
+                throw new EvtcFileException("Not evtc");
             }
-            ParsedEvtcLog? evtcLog;
-            using var fs = new FileStream(evtc.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (SupportedFileFormats.IsCompressedFormat(evtc.Name))
+            using var stream = FileFormatsUtils.SupportedEvtcFileToStream(evtc);
+            operation.SetFileSize(stream.Length / (1024L * 1024L));
+            if (operation.FileSize > _parserSettings.TooBigLimit)
             {
-                using var arch = new ZipArchive(fs, ZipArchiveMode.Read);
-                if (arch.Entries.Count != 1)
-                {
-                    throw new EvtcFileException("Invalid Archive");
-                }
-
-                using Stream data = arch.Entries[0].Open();
-                using var ms = new MemoryStream();
-                data.CopyTo(ms);
-                operation.SetFileSize(ms.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                ms.Position = 0;
-                evtcLog = ParseLog(operation, ms, out parsingFailureReason, multiThreadAcceleration);
+                throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
             }
-            else
-            {
-                operation.SetFileSize(evtc.Length / (1024L * 1024L));
-                if (operation.FileSize > _parserSettings.TooBigLimit)
-                {
-                    throw new TooBigException(operation.FileSize, _parserSettings.TooBigLimit);
-                }
-                evtcLog = ParseLog(operation, fs, out parsingFailureReason, multiThreadAcceleration);
-            }
+            var evtcLog = ParseLog(operation, stream, out parsingFailureReason, multiThreadAcceleration);
             return evtcLog;
         }
         catch (Exception ex)
