@@ -303,6 +303,7 @@ internal static class GuardianHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Guardian;
+        (long start, long end) lifespan;
 
         // Ring of Warding (Hammer 5)
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.GuardianRingOfWarding, out var ringOfWardings))
@@ -310,7 +311,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, RingOfWarding, SkillModeCategory.CC);
             foreach (EffectEvent effect in ringOfWardings)
             {
-                var lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectRingOfWarding);
             }
         }
@@ -321,7 +322,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, LineOfWarding, SkillModeCategory.CC);
             foreach (EffectEvent effect in lineOfWardings)
             {
-                var lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectLineOfWarding);
             }
         }
@@ -332,7 +333,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, WallOfReflection, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in wallOfReflections)
             {
-                var lifespan = effect.ComputeDynamicLifespan(log, 10000); // 10s with trait
+                lifespan = effect.ComputeDynamicLifespan(log, 10000); // 10s with trait
                 AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectWallOfReflection);
             }
         }
@@ -343,7 +344,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, SanctuaryGuardian, SkillModeCategory.CC | SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in sanctuaries)
             {
-                var lifespan = effect.ComputeDynamicLifespan(log, 7000); // 7s with trait
+                lifespan = effect.ComputeDynamicLifespan(log, 7000); // 7s with trait
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectSanctuary);
             }
         }
@@ -354,7 +355,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, ShieldOfTheAvenger, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in shieldOfTheAvengers)
             {
-                var lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectShieldOfTheAvenger);
             }
         }
@@ -366,7 +367,7 @@ internal static class GuardianHelper
             foreach (EffectEvent effect in signetOfMercy)
             {
                 // Only displays if fully channeled.
-                var lifespan = effect.ComputeLifespanWithSecondaryEffectAndPosition(log, EffectGUIDs.GuardianGenericLightEffect, effect.Duration);
+                lifespan = effect.ComputeLifespanWithSecondaryEffectAndPosition(log, EffectGUIDs.GuardianGenericLightEffect, effect.Duration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectSignetOfMercy);
             }
         }
@@ -465,7 +466,7 @@ internal static class GuardianHelper
             foreach (EffectEvent effect in huntersWards)
             {
                 long duration = log.LogData.Logic.SkillMode == LogLogic.LogLogic.SkillModeEnum.WvW ? 3000 : 5000;
-                var lifespan = effect.ComputeDynamicLifespan(log, duration);
+                lifespan = effect.ComputeDynamicLifespan(log, duration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 140, EffectImages.EffectHuntersWard); // radius approximation
             }
         }
@@ -507,7 +508,7 @@ internal static class GuardianHelper
             foreach (EffectEvent effect in symbolsOfIgnition)
             {
                 var radius = effect.IsScaled ? effect.Scale * 240.0f : 180.0f;
-                var lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, (uint)radius, EffectImages.EffectSymbolOfIgnition);
             }
         }
@@ -519,7 +520,7 @@ internal static class GuardianHelper
             var skill = new SkillModeDescriptor(player, Spec.Guardian, SolarStorm);
             foreach (EffectEvent effect in solarStorms)
             {
-                var lifespan = effect.ComputeLifespan(log, 2000); // 2000 apromixated duration
+                lifespan = effect.ComputeLifespan(log, 2000); // 2000 apromixated duration
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectSolarStorm);
             }
             // Spear Impact
@@ -527,7 +528,7 @@ internal static class GuardianHelper
             {
                 foreach (EffectEvent effect in spearImpacts)
                 {
-                    var lifespan = effect.ComputeLifespan(log, 500); // 500 as a visual display
+                    lifespan = effect.ComputeLifespan(log, 500); // 500 as a visual display
                     var connector = new PositionConnector(effect.Position);
                     replay.Decorations.Add(new CircleDecoration(180, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
                 }
@@ -568,11 +569,13 @@ internal static class GuardianHelper
     internal static void AddSymbolDecorations(PlayerActor player, ParsedEvtcLog log, CombatReplay replay, SkillModeDescriptor skill, (Guid regular, Guid large) effects, long duration, string icon)
     {
         var durationLarge = duration + 2000;
+        (long start, long end) lifespan;
+
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effects.regular, out var symbols))
         {
             foreach (EffectEvent effect in symbols)
             {
-                var lifespan = effect.ComputeLifespan(log, duration);
+                lifespan = effect.ComputeLifespan(log, duration);
                 AddCircleSkillDecoration(replay, effect, Colors.Guardian, skill, lifespan, 180, icon);
             }
         }
@@ -580,7 +583,7 @@ internal static class GuardianHelper
         {
             foreach (EffectEvent effect in symbolsLarge)
             {
-                var lifespan = effect.ComputeLifespan(log, durationLarge);
+                lifespan = effect.ComputeLifespan(log, durationLarge);
                 AddCircleSkillDecoration(replay, effect, Colors.Guardian, skill, lifespan, 240, icon);
             }
         }
@@ -588,6 +591,8 @@ internal static class GuardianHelper
 
     internal static void AddSymbolDecorationsWithLesserUncertainty(List<AnimatedCastEvent> mainSkillCasts, PlayerActor player, ParsedEvtcLog log, CombatReplay replay, SkillModeDescriptor mainSkill, SkillModeDescriptor lesserSkill, SkillModeDescriptor uncertainSkill, Guid effectGUID, uint radius, long duration, string icon)
     {
+        (long start, long end) lifespan;
+
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effectGUID, out var symbols))
         {
             var symbolIndex = 0;
@@ -617,7 +622,7 @@ internal static class GuardianHelper
                     else
                     {
                         var skill = lesserSkill;
-                        var lifespan = symbolEffect.ComputeLifespan(log, duration);
+                        lifespan = symbolEffect.ComputeLifespan(log, duration);
                         AddCircleSkillDecoration(replay, symbolEffect, Colors.Guardian, skill, lifespan, radius, icon);
                     }
                 }
@@ -627,7 +632,7 @@ internal static class GuardianHelper
             {
                 var symbolEffect = symbols[symbolIndex];
                 var skill = lesserSkill;
-                var lifespan = symbolEffect.ComputeLifespan(log, duration);
+                lifespan = symbolEffect.ComputeLifespan(log, duration);
                 AddCircleSkillDecoration(replay, symbolEffect, Colors.Guardian, skill, lifespan, radius, icon);
             }
             foreach (var pair in candidateMainSymbols)
@@ -635,7 +640,7 @@ internal static class GuardianHelper
                 SkillModeDescriptor skill = pair.Value.Count == 1 ? mainSkill : uncertainSkill;
                 foreach (EffectEvent effect in pair.Value)
                 {
-                    var lifespan = effect.ComputeLifespan(log, duration);
+                    lifespan = effect.ComputeLifespan(log, duration);
                     AddCircleSkillDecoration(replay, effect, Colors.Guardian, skill, lifespan, radius, icon);
                 }
 

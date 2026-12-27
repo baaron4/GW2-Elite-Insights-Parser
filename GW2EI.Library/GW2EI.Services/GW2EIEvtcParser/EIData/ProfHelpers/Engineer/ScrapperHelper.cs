@@ -73,6 +73,7 @@ internal static class ScrapperHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Engineer;
+        (long start, long end) lifespan;
 
         // Function Gyro
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ScrapperFunctionGyro, out var functionGyros))
@@ -80,7 +81,7 @@ internal static class ScrapperHelper
             var skill = new SkillModeDescriptor(player, Spec.Scrapper, FunctionGyro);
             foreach (EffectEvent effect in functionGyros)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectFunctionGyro);
             }
         }
@@ -90,7 +91,7 @@ internal static class ScrapperHelper
             var skill = new SkillModeDescriptor(player, Spec.Scrapper, DefenseField, SkillModeCategory.ProjectileManagement | SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in defenseFields)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectDefenseField);
             }
         }

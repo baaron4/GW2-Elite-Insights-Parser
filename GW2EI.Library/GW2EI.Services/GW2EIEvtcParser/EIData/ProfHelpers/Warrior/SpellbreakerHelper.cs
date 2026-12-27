@@ -76,6 +76,7 @@ internal static class SpellbreakerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Warrior;
+        (long start, long end) lifespan;
 
         // Winds of Disenchantment
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.SpellbreakerWindsOfDisenchantment, out var windsOfDisenchantments))
@@ -83,7 +84,7 @@ internal static class SpellbreakerHelper
             var skill = new SkillModeDescriptor(player, Spec.Spellbreaker, WindsOfDisenchantment, SkillModeCategory.Strip | SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in windsOfDisenchantments)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectWindsOfDisenchantment);
             }
         }

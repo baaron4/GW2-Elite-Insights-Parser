@@ -163,6 +163,7 @@ internal static class LuminaryHelper
 
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
+        (long start, long end) lifespan;
         {
             var duration = 4000;
             var durationLarge = duration + 2000;
@@ -210,7 +211,7 @@ internal static class LuminaryHelper
                         else
                         {
                             var skill = lesserSymbolfOfResolutionSkill;
-                            var lifespan = symbolEffect.ComputeLifespan(log, duration);
+                            lifespan = symbolEffect.ComputeLifespan(log, duration);
                             AddCircleSkillDecoration(replay, symbolEffect, Colors.Guardian, skill, lifespan, radius, EffectImages.EffectSymbolOfResolution);
                         }
                     }
@@ -220,7 +221,7 @@ internal static class LuminaryHelper
                 {
                     var symbolEffect = symbols[symbolIndex];
                     var skill = lesserSymbolfOfResolutionSkill;
-                    var lifespan = symbolEffect.ComputeLifespan(log, duration);
+                    lifespan = symbolEffect.ComputeLifespan(log, duration);
                     AddCircleSkillDecoration(replay, symbolEffect, Colors.Guardian, skill, lifespan, radius, EffectImages.EffectSymbolOfResolution);
                 }
                 foreach (var pair in candidateMainSymbols)
@@ -240,7 +241,7 @@ internal static class LuminaryHelper
                     ;
                     foreach (EffectEvent effect in pair.Value)
                     {
-                        var lifespan = effect.ComputeLifespan(log, duration);
+                        lifespan = effect.ComputeLifespan(log, duration);
                         AddCircleSkillDecoration(replay, effect, Colors.Guardian, skill, lifespan, radius, icon);
                     }
 
@@ -254,7 +255,7 @@ internal static class LuminaryHelper
             {
                 foreach (EffectEvent effect in luminousStaffLarges)
                 {
-                    var lifespan = effect.ComputeLifespan(log, durationLarge);
+                    lifespan = effect.ComputeLifespan(log, durationLarge);
                     AddCircleSkillDecoration(replay, effect, Colors.Guardian, luminousStaffSkill, lifespan, radiusLarge, EffectImages.EffectLuminousStaff);
                 }
             }

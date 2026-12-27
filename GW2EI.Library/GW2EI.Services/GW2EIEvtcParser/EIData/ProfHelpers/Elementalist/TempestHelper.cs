@@ -77,6 +77,7 @@ internal static class TempestHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Elementalist;
+        (long start, long end) lifespan;
 
         // Overload Fire
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.TempestOverloadFire2, out var overloadsFire))
@@ -90,7 +91,7 @@ internal static class TempestHelper
                     {
                         continue;
                     }
-                    (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                    lifespan = effect.ComputeLifespan(log, 5000);
                     AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectOverloadFire);
                 }
             }
@@ -108,7 +109,7 @@ internal static class TempestHelper
                     {
                         continue;
                     }
-                    (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                    lifespan = effect.ComputeLifespan(log, 4000);
                     AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectOverloadAir);
                 }
             }

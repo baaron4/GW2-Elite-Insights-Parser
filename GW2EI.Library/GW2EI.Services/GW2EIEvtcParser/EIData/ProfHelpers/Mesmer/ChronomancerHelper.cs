@@ -228,6 +228,7 @@ internal static class ChronomancerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Mesmer;
+        (long start, long end) lifespan;
 
         // Well of Eternity
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ChronomancerWellOfEternity, out var wellsOfEternity))
@@ -235,7 +236,7 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfEternity, SkillModeCategory.Heal);
             foreach (EffectEvent effect in wellsOfEternity)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfEternity);
             }
         }
@@ -245,10 +246,9 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfEternity, SkillModeCategory.Heal);
             foreach (EffectEvent effect in wellsOfEternityPulses)
             {
-                int effectTimeStart = (int)effect.Time;
-                int effectTimeEnd = effectTimeStart + 1000;
+                lifespan = (effect.Time, effect.Time + 1000);
                 var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(effectTimeEnd).UsingSkillMode(skill));
+                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(lifespan.end).UsingSkillMode(skill));
             }
         }
 
@@ -258,10 +258,8 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfAction);
             foreach (EffectEvent effect in wellsOfAction)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
-                var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectWellOfAction, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                lifespan = effect.ComputeLifespan(log, 3000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfAction);
 
                 // Well pulses - Hard coded because the effects don't have a Src
                 int pulseTimeDelay = 0;
@@ -269,8 +267,11 @@ internal static class ChronomancerHelper
                 {
                     int effectTimeStart = (int)effect.Time + pulseTimeDelay;
                     int effectTimeEnd = effectTimeStart + 300;
-                    if (effectTimeStart > lifespan.Item2) { break; }
-                    var circle = (CircleDecoration)new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill);
+                    if (effectTimeStart > lifespan.end)
+                    {
+                        break;
+                    }
+                    var circle = (CircleDecoration)new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, new PositionConnector(effect.Position)).UsingFilled(false).UsingSkillMode(skill);
                     if (i < 3)
                     {
                         // Pulse inwards
@@ -292,7 +293,7 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfCalamity);
             foreach (EffectEvent effect in wellsOfCalamity)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfCalamity);
             }
         }
@@ -302,10 +303,9 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfCalamity);
             foreach (EffectEvent effect in wellsOfCalamityPulses)
             {
-                int effectTimeStart = (int)effect.Time;
-                int effectTimeEnd = effectTimeStart + 1000;
+                lifespan = (effect.Time, effect.Time + 1000);
                 var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(effectTimeEnd, true).UsingSkillMode(skill));
+                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(lifespan.end, true).UsingSkillMode(skill));
             }
         }
 
@@ -315,7 +315,7 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfPrecognition, SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in wellsOfPrecognition)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfPrecognition);
             }
         }
@@ -338,10 +338,8 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, WellOfRecall_Senility);
             foreach (EffectEvent effect in wellsOfSenility)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
-                var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectWellOfSenility, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                lifespan = effect.ComputeLifespan(log, 3000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfSenility);
 
                 // Well pulses - Hard coded because the effects don't have a Src
                 int pulseTimeDelay = 0;
@@ -349,8 +347,11 @@ internal static class ChronomancerHelper
                 {
                     int effectTimeStart = (int)effect.Time + pulseTimeDelay;
                     int effectTimeEnd = effectTimeStart + 300;
-                    if (effectTimeStart > lifespan.Item2) { break; }
-                    var circle = (CircleDecoration)new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill);
+                    if (effectTimeStart > lifespan.end)
+                    {
+                        break;
+                    }
+                    var circle = (CircleDecoration)new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, new PositionConnector(effect.Position)).UsingFilled(false).UsingSkillMode(skill);
                     if (i < 3)
                     {
                         // Pulse inwards
@@ -372,7 +373,7 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, GravityWell, SkillModeCategory.CC);
             foreach (EffectEvent effect in gravityWells)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectGravityWell);
             }
         }
@@ -382,10 +383,9 @@ internal static class ChronomancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Chronomancer, GravityWell, SkillModeCategory.CC);
             foreach (EffectEvent effect in gravityWellPulses)
             {
-                int effectTimeStart = (int)effect.Time;
-                int effectTimeEnd = effectTimeStart + 1000;
+                lifespan = (effect.Time, effect.Time + 1000);
                 var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, (effectTimeStart, effectTimeEnd), color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(effectTimeEnd, true).UsingSkillMode(skill));
+                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingGrowingEnd(lifespan.end, true).UsingSkillMode(skill));
             }
         }
     }

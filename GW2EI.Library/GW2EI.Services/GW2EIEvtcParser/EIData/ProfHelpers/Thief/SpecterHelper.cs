@@ -84,6 +84,7 @@ internal static class SpecterHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Thief;
+        (long start, long end) lifespan;
 
         // Well of Gloom
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.SpecterWellOfGloom4, out var wellsOfGloom))
@@ -91,7 +92,7 @@ internal static class SpecterHelper
             var skill = new SkillModeDescriptor(player, Spec.Specter, WellOfGloom, SkillModeCategory.Heal);
             foreach (EffectEvent effect in wellsOfGloom)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfGloom);
             }
         }
@@ -101,7 +102,7 @@ internal static class SpecterHelper
             var skill = new SkillModeDescriptor(player, Spec.Specter, WellOfBounty, SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in wellsOfBounty)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfBounty);
             }
         }
@@ -111,7 +112,7 @@ internal static class SpecterHelper
             var skill = new SkillModeDescriptor(player, Spec.Specter, WellOfTears);
             foreach (EffectEvent effect in wellsOfTears)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfTears);
             }
         }
@@ -122,9 +123,9 @@ internal static class SpecterHelper
             var skillDamage = new SkillModeDescriptor(player, Spec.Specter, WellOfSilence);
             foreach (EffectEvent effect in wellsOfSilence)
             {
-                (long start, long end) = effect.ComputeLifespan(log, 5000);
-                (long start, long end) lifespanCC = (start, start + 1000);
-                (long start, long end) lifespanDamage = (lifespanCC.end, end);
+                lifespan = effect.ComputeLifespan(log, 5000);
+                (long start, long end) lifespanCC = (lifespan.start, lifespan.start + 1000);
+                (long start, long end) lifespanDamage = (lifespanCC.end, lifespan.end);
                 // CC on first pulse
                 AddCircleSkillDecoration(replay, effect, color, skillCC, lifespanCC, 240, EffectImages.EffectWellOfSilence);
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 240, EffectImages.EffectWellOfSilence);
@@ -136,7 +137,7 @@ internal static class SpecterHelper
             var skill = new SkillModeDescriptor(player, Spec.Specter, WellOfSorrow);
             foreach (EffectEvent effect in wellsOfSorrow)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfSorrow);
             }
         }
@@ -146,7 +147,7 @@ internal static class SpecterHelper
             var skill = new SkillModeDescriptor(player, Spec.Specter, Shadowfall);
             foreach (EffectEvent effect in shadowfalls)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 2250);
+                lifespan = effect.ComputeLifespan(log, 2250);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectShadowfall);
             }
         }

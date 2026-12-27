@@ -416,6 +416,7 @@ internal static class ElementalistHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Elementalist;
+        (long start, long end) lifespan;
 
         // Meteor Shower - Outer circle
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ElementalistMeteorShowerCircle, out var meteorShowerCircles))
@@ -423,7 +424,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, MeteorShower);
             foreach (EffectEvent effect in meteorShowerCircles)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 9000);
+                lifespan = effect.ComputeDynamicLifespan(log, 9000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectMeteorShower);
             }
             // The meteors
@@ -431,11 +432,11 @@ internal static class ElementalistHelper
             {
                 foreach (EffectEvent effect in meteorShowersMeteors)
                 {
-                    (long start, long end) = effect.ComputeLifespan(log, 1330);
+                    lifespan = effect.ComputeLifespan(log, 1330);
                     var connector = new PositionConnector(effect.Position);
                     // -750 to make the decoration faster than in game
-                    replay.Decorations.Add(new CircleDecoration(180, (end - 750, end), color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
-                    replay.Decorations.Add(new CircleDecoration(180, (end - 750, end), color, 0.2, connector).UsingFilled(false).UsingGrowingEnd(end, true).UsingSkillMode(skill));
+                    replay.Decorations.Add(new CircleDecoration(180, (lifespan.end - 750, lifespan.end), color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+                    replay.Decorations.Add(new CircleDecoration(180, (lifespan.end - 750, lifespan.end), color, 0.2, connector).UsingFilled(false).UsingGrowingEnd(lifespan.end, true).UsingSkillMode(skill));
                 }
             }
         }
@@ -446,7 +447,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, StaticFieldStaff, SkillModeCategory.CC);
             foreach (EffectEvent effect in staticFieldsStaff)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectStaticField);
             }
         }
@@ -457,7 +458,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, StaticFieldLightingHammer, SkillModeCategory.CC);
             foreach (EffectEvent effect in staticFieldsHammer)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectStaticField);
             }
         }
@@ -468,7 +469,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Updraft, SkillModeCategory.CC);
             foreach (EffectEvent effect in updrafts)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 750);
+                lifespan = effect.ComputeLifespan(log, 750);
                 var connector = new PositionConnector(effect.Position);
                 var circle = (CircleDecoration)new CircleDecoration(240, lifespan, color, 0.3, connector).UsingFilled(false).UsingSkillMode(skill);
                 replay.Decorations.AddWithGrowing(circle, lifespan.Item2, true);
@@ -495,7 +496,7 @@ internal static class ElementalistHelper
                     skill = new SkillModeDescriptor(player, Spec.Elementalist, FirestormGlyphOfStormsOrFieryGreatsword);
                     icon = EffectImages.EffectFirestormGlyphOrFieryGreatsword;
                 }
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 10000);
+                lifespan = effect.ComputeDynamicLifespan(log, 10000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, icon);
             }
         }
@@ -512,7 +513,7 @@ internal static class ElementalistHelper
                     {
                         continue;
                     }
-                    (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                    lifespan = effect.ComputeLifespan(log, 4000);
                     AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectGeyser);
                 }
             }
@@ -524,7 +525,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Meteor);
             foreach (EffectEvent effect in meteors)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 1000);
+                lifespan = effect.ComputeLifespan(log, 1000);
                 AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 120, 240, EffectImages.EffectMeteor);
             }
         }
@@ -549,7 +550,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, LesserVolcano);
             foreach (EffectEvent effect in lesserVolcano)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4400);
+                lifespan = effect.ComputeLifespan(log, 4400);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectLesserVolcano);
                 // Hits landing from the volcano
                 AddVolcanoProjectileHitDecorations(log, player, replay, skill, color, effect.Time, effect.Duration);
@@ -562,7 +563,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Volcano);
             foreach (EffectEvent effect in volcano)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4500);
+                lifespan = effect.ComputeLifespan(log, 4500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectVolcano);
                 // Hits landing from the volcano
                 AddVolcanoProjectileHitDecorations(log, player, replay, skill, color, effect.Time, effect.Duration);
@@ -575,7 +576,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Undertow, SkillModeCategory.CC);
             foreach (EffectEvent effect in undertows)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 1000); // logged duration of 0 - overriding it to 1000 like the others
+                lifespan = effect.ComputeLifespan(log, 1000); // logged duration of 0 - overriding it to 1000 like the others
                 AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 120, 240, EffectImages.EffectUndertow);
             }
         }
@@ -600,7 +601,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, FulgorSkill);
             foreach (EffectEvent effect in fulgors)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectFulgor);
             }
         }
@@ -611,7 +612,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Twister, SkillModeCategory.CC);
             foreach (EffectEvent effect in twisters)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 1000);
+                lifespan = effect.ComputeDynamicLifespan(log, 1000);
                 AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 120, 240, EffectImages.EffectTwister);
             }
         }
@@ -636,7 +637,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Fissure);
             foreach (EffectEvent effect in fissures)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 1000); // logged duration of 0 - overriding it to 1000 like the others
+                lifespan = effect.ComputeDynamicLifespan(log, 1000); // logged duration of 0 - overriding it to 1000 like the others
                 AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 120, 240, EffectImages.EffectFissure);
             }
         }
@@ -672,9 +673,9 @@ internal static class ElementalistHelper
         {
             foreach (EffectEvent hitEffect in volcanoHits.Where(x => x.Time > volcanoStartTime && x.Time < volcanoStartTime + volcanoDuraiton))
             {
-                (long, long) lifespanHit = hitEffect.ComputeLifespan(log, 500); // Logged duration of 0, setting 500 as a visual display
+                (long start, long end) lifespan = hitEffect.ComputeLifespan(log, 500); // Logged duration of 0, setting 500 as a visual display
                 var connector = new PositionConnector(hitEffect.Position);
-                replay.Decorations.Add(new CircleDecoration(200, lifespanHit, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+                replay.Decorations.Add(new CircleDecoration(200, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
             }
         }
     }
@@ -694,7 +695,7 @@ internal static class ElementalistHelper
         var skill = new SkillModeDescriptor(player, Spec.Elementalist, skillID);
         foreach (EffectEvent effect in effects)
         {
-            (long, long) lifespan = effect.ComputeDynamicLifespan(log, 7000);
+            (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, 7000);
             AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, icon);
         }
     }

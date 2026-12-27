@@ -108,6 +108,7 @@ internal static class ScourgeHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Necromancer;
+        (long start, long end) lifespan;
 
         // Sand Swell portal locations
         if (log.CombatData.TryGetGroupedEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ScourgeSandSwellPortal, out var sandswellPortals))
@@ -118,7 +119,7 @@ internal static class ScourgeHelper
                 AttachedDecoration? first = null;
                 foreach (EffectEvent effect in group)
                 {
-                    (long, long) lifespan = effect.ComputeLifespan(log, 8000, player.AgentItem, PathUses);
+                    lifespan = effect.ComputeLifespan(log, 8000, player.AgentItem, PathUses);
                     var connector = new PositionConnector(effect.Position);
                     replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
                     AttachedDecoration icon = new IconDecoration(EffectImages.PortalSandswell, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
@@ -144,7 +145,7 @@ internal static class ScourgeHelper
                 uint radius = (uint)(effect.GUIDEvent.GUID == EffectGUIDs.ScourgeShadeSandSavant ? 300 : 180);
 
                 int expectedDuration = GetExpectedShadeDuration(log.LogData, log.CombatData.GetGW2BuildEvent());
-                (long, long) lifespan = effect.ComputeLifespan(log, expectedDuration);
+                lifespan = effect.ComputeLifespan(log, expectedDuration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, radius, EffectImages.EffectShade);
             }
         }

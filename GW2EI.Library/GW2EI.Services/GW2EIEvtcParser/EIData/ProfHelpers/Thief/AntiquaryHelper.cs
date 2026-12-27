@@ -163,6 +163,7 @@ internal static class AntiquaryHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Thief;
+        (long start, long end) lifespan;
 
         // Skritt Scuffle
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.AntiquarySkrittScuffle, out var skrittScuffle))
@@ -170,7 +171,7 @@ internal static class AntiquaryHelper
             var skill = new SkillModeDescriptor(player, Spec.Antiquary, SkrittScuffle);
             foreach (EffectEvent effect in skrittScuffle)
             {
-                (long start, long end) lifespan = effect.ComputeLifespan(log, 15000);
+                lifespan = effect.ComputeLifespan(log, 15000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectSkrittScuffle);
             }
         }
@@ -181,7 +182,7 @@ internal static class AntiquaryHelper
             var skill = new SkillModeDescriptor(player, Spec.Antiquary, ChakShield, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in chakShield)
             {
-                (long start, long end) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectChakShield);
             }
         }

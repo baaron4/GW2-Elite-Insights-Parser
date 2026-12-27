@@ -73,6 +73,7 @@ internal static class GaleshotHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Ranger;
+        (long start, long end) lifespan;
 
         // Mistral
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.GaleshotMistral, out var mistral))
@@ -80,7 +81,7 @@ internal static class GaleshotHelper
             var skill = new SkillModeDescriptor(player, Spec.Galeshot, MistralSkill);
             foreach (EffectEvent effect in mistral)
             {
-                (long start, long end) lifespan = effect.ComputeLifespan(log, 6000);
+                lifespan = effect.ComputeLifespan(log, 6000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 300, EffectImages.EffectMistral);
             }
         }

@@ -91,6 +91,7 @@ internal static class DruidHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Ranger;
+        (long start, long end) lifespan;
 
         // Glyph of the Stars
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.DruidGlyphOfTheStars, out var glyphOfTheStars))
@@ -98,7 +99,7 @@ internal static class DruidHelper
             var skill = new SkillModeDescriptor(player, Spec.Druid, GlyphOfTheStars, SkillModeCategory.Heal | SkillModeCategory.ImportantBuffs | SkillModeCategory.Cleanse);
             foreach (EffectEvent effect in glyphOfTheStars)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectGlyphOfTheStars);
             }
         }
@@ -109,7 +110,7 @@ internal static class DruidHelper
             var skill = new SkillModeDescriptor(player, Spec.Druid, GlyphOfTheStarsCA, SkillModeCategory.Heal | SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in glyphOfTheStarsCA)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectGlyphOfTheStarsCA);
             }
         }

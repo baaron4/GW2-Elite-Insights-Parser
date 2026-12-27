@@ -116,6 +116,7 @@ internal static class HarbingerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Necromancer;
+        (long start, long end) lifespan;
 
         // Vital Draw
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.HarbingerVitalDrawAoE, out var vitalDraws))
@@ -123,7 +124,7 @@ internal static class HarbingerHelper
             var skill = new SkillModeDescriptor(player, Spec.Harbinger, VitalDraw, SkillModeCategory.CC);
             foreach (EffectEvent effect in vitalDraws)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, (uint)(effect.Scale * 240), EffectImages.EffectVitalDraw);
             }
         }
