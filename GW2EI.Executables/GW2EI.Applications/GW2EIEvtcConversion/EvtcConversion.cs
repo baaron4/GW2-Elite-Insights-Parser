@@ -36,7 +36,7 @@ public sealed class EvtcConversion
 
             File.Move(temporaryPath, outputPath, options.OverwriteExisting);
 
-            return new EvtcConversionResult(inputFile.Path, outputPath, inputSize, inputFile.FileInfo.Length);
+            return new EvtcConversionResult(inputFile.Path, outputPath, inputSize, new FileInfo(outputPath).Length);
         }
         finally
         {
