@@ -47,6 +47,8 @@ internal class CommandWindow
 
     internal static readonly CommandLineOptions TextOutputCommandLineOptions = new();
 
+    internal static readonly CommandLineOptions CompressorCommandLineOptions = new();
+
     private readonly string[] _args;
 
     public CommandWindow(string[]? args)
@@ -66,6 +68,10 @@ internal class CommandWindow
                 LogFiles = logFiles,
                 ConfigPath = configPath
             };
+        }
+        if (_args.Contains("/compressor"))
+        {
+            return CompressorCommandLineOptions;
         }
         var indicesProcessed = new HashSet<int>(_args.Length);
 
@@ -203,5 +209,7 @@ internal class CommandWindow
         Console.WriteLine("     2 : content will be pre-processed by ei (gadget identifications, buff formula deduction, etc)");
         Console.WriteLine("     3 : content will be fully processed by ei (partial + custom events and agents)");
         Console.WriteLine("     Invalid mode will default to 1");
+        Console.WriteLine("");
+        Console.WriteLine("/compressor : will put the app in evtc compression mode, CLI only. Do /compressor -h to see its options. All parsing related arguments will be ignored.");
     }
 }
