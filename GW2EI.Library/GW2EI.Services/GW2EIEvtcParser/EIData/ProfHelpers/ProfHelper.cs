@@ -1038,10 +1038,11 @@ internal static class ProfHelper
     /// <param name="opacity">The decoration opacity.</param>
     internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5)
     {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(Math.Min(width, height) * 0.75));
         var connector = new PositionConnector(effect.Position);
         var rotationConnector = new AngleConnector(effect.Rotation.Z);
         replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
     }
 
     /// <summary>
@@ -1060,9 +1061,10 @@ internal static class ProfHelper
     /// <param name="opacity">The decoration opacity.</param>
     internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5)
     {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(Math.Min(width, height) * 0.75));
         var rotationConnector = new AngleConnector(effect.Rotation.Z);
         replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
     }
 
     /// <summary>
