@@ -142,14 +142,8 @@ internal static class VirtuosoHelper
             {
                 (long, long) lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = (PositionConnector)new PositionConnector(effect.Position).WithOffset(new(0f, 600.0f, 0), true);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
                 // 30 units width is a guess
-                replay.Decorations.Add(new RectangleDecoration(30, 1200, lifespan, color, 0.5, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectThousandCuts, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, connector, lifespan, 30, 1200, EffectImages.EffectThousandCuts);
             }
         }
     }

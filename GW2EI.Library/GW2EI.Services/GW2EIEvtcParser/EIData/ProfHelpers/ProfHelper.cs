@@ -995,11 +995,12 @@ internal static class ProfHelper
     /// <param name="lifespan">Decoration lifespan.</param>
     /// <param name="radius">Circle radius.</param>
     /// <param name="icon">The skill icon.</param>
-    internal static void AddCircleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon)
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddCircleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon, double opacity = 0.5)
     {
         uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
         var connector = new PositionConnector(effect.Position);
-        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(false).UsingSkillMode(skill));
         replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
     }
 
@@ -1014,12 +1015,54 @@ internal static class ProfHelper
     /// <param name="innerRadius">Inner doughnut radius.</param>
     /// <param name="outerRadius">Outer doughnut radius.</param>
     /// <param name="icon">The skill icon.</param>
-    internal static void AddDoughnutSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint innerRadius, uint outerRadius, string icon)
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddDoughnutSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint innerRadius, uint outerRadius, string icon, double opacity = 0.5)
     {
         uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * outerRadius)));
         var connector = new PositionConnector(effect.Position);
-        replay.Decorations.Add(new DoughnutDecoration(innerRadius, outerRadius, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+        replay.Decorations.Add(new DoughnutDecoration(innerRadius, outerRadius, lifespan, color, opacity, connector).UsingFilled(false).UsingSkillMode(skill));
         replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+    }
+
+    /// <summary>
+    /// Adds generic rectangle decorations, to be used for player skills.
+    /// </summary>
+    /// <param name="replay">The Combat Replay.</param>
+    /// <param name="effect">The Effect Event.</param>
+    /// <param name="color">The specialization color.</param>
+    /// <param name="skill">The source skill.</param>
+    /// <param name="lifespan">Decoration lifespan.</param>
+    /// <param name="width">The rectangle width.</param>
+    /// <param name="height">The rectangle height.</param>
+    /// <param name="icon">The skill icon.</param>
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5)
+    {
+        var connector = new PositionConnector(effect.Position);
+        var rotationConnector = new AngleConnector(effect.Rotation.Z);
+        replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
+        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+    }
+
+    /// <summary>
+    /// Adds generic rectangle decorations, to be used for player skills.<br></br>
+    /// Gets <see cref="PositionConnector"></see> as parameter to be used for shifted spawn positions.
+    /// </summary>
+    /// <param name="replay">The Combat Replay.</param>
+    /// <param name="effect">The Effect Event.</param>
+    /// <param name="color">The specialization color.</param>
+    /// <param name="skill">The source skill.</param>
+    /// <param name="connector">The custom position connector.</param>
+    /// <param name="lifespan">Decoration lifespan.</param>
+    /// <param name="width">The rectangle width.</param>
+    /// <param name="height">The rectangle height.</param>
+    /// <param name="icon">The skill icon.</param>
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5)
+    {
+        var rotationConnector = new AngleConnector(effect.Rotation.Z);
+        replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
+        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
     }
 
     /// <summary>
@@ -1031,12 +1074,13 @@ internal static class ProfHelper
     /// <param name="skill">The source skill.</param>
     /// <param name="radius">The missile radius.</param>
     /// <param name="icon">The skill icon.</param>
-    internal static void AddHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon)
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5)
     {
         uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
         CombatReplayDecorationContainer.AddHomingMissile(log, missileEvent, (_, lifespan, connector) =>
         {
-            replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+            replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(false).UsingSkillMode(skill));
             replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
         });
     }
@@ -1050,11 +1094,12 @@ internal static class ProfHelper
     /// <param name="skill">The source skill.</param>
     /// <param name="radius">The missile radius.</param>
     /// <param name="icon">The skill icon.</param>
-    internal static void AddHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon)
+    /// <param name="opacity">The decoration opacity.</param>
+    internal static void AddHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5)
     {
         foreach (MissileEvent missileEvent in missileEvents)
         {
-            AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon);
+            AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity);
         }
     }
 

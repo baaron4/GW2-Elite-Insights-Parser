@@ -532,10 +532,7 @@ internal static class MesmerHelper
             foreach (EffectEvent effect in veils)
             {
                 (long, long) lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 6000 : 7000); // 7s with trait pre March 2024
-                var connector = new PositionConnector(effect.Position);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(500, 70, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectVeil, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectVeil);
             }
         }
         // Null Field

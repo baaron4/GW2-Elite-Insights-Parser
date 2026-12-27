@@ -322,10 +322,7 @@ internal static class GuardianHelper
             foreach (EffectEvent effect in lineOfWardings)
             {
                 var lifespan = effect.ComputeLifespan(log, 5000);
-                var connector = new PositionConnector(effect.Position);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(500, 70, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectLineOfWarding, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectLineOfWarding);
             }
         }
 
@@ -336,10 +333,7 @@ internal static class GuardianHelper
             foreach (EffectEvent effect in wallOfReflections)
             {
                 var lifespan = effect.ComputeDynamicLifespan(log, 10000); // 10s with trait
-                var connector = new PositionConnector(effect.Position);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(500, 70, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectWallOfReflection, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectWallOfReflection);
             }
         }
 

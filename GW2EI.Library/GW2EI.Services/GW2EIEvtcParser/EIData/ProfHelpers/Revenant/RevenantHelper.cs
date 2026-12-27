@@ -335,7 +335,7 @@ internal static class RevenantHelper
                 (long, long) lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = new PositionConnector(effect.Position);
                 var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(240, 360, lifespan, Colors.DarkTeal.WithAlpha(0.1f).ToString(), connector).UsingRotationConnector(rotationConnector).UsingSkillMode(inspiringReinforcementSkill));
+                replay.Decorations.Add(new RectangleDecoration(240, 360, lifespan, Colors.DarkTeal, 0.1, connector).UsingRotationConnector(rotationConnector).UsingSkillMode(inspiringReinforcementSkill));
             }
         }
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.RevenantInspiringReinforcement, out var inspiringReinforcements))
@@ -344,14 +344,7 @@ internal static class RevenantHelper
             {
                 (long, long) lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = (PositionConnector)new PositionConnector(effect.Position).WithOffset(new(0, -420.0f, 0), true); // 900 units in front, 60 behind
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(240, 960, lifespan, color, 0.5, connector)
-                    .UsingFilled(false)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(inspiringReinforcementSkill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectInspiringReinforcement, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(inspiringReinforcementSkill));
+                AddRectangleSkillDecoration(replay, effect, color, inspiringReinforcementSkill, connector, lifespan, 240, 960, EffectImages.EffectInspiringReinforcement);
             }
         }
 
@@ -406,10 +399,7 @@ internal static class RevenantHelper
             foreach (EffectEvent effect in coalescenceOfRuin)
             {
                 (long, long) lifespan = effect.ComputeLifespan(log, 2000);
-                var connector = new PositionConnector(effect.Position);
-                var rotation = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(180, 400, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotation).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectCoalescenceOfRuin, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 180, 400, EffectImages.EffectCoalescenceOfRuin);
             }
         }
 

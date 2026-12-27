@@ -801,10 +801,7 @@ internal static class RangerHelper
                     if (sublimeConversions2.Any(x => x.IsAtTime(effect)))
                     {
                         (long, long) lifespan = effect.ComputeLifespan(log, 5000);
-                        var connector = new PositionConnector(effect.Position);
-                        var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                        replay.Decorations.Add(new RectangleDecoration(400, 60, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                        replay.Decorations.Add(new IconDecoration(EffectImages.EffectSublimeConversion, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                        AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 400, 60, EffectImages.EffectSublimeConversion);
                     }
                 }
             }
