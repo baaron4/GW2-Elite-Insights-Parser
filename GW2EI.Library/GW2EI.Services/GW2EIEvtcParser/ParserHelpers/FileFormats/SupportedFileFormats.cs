@@ -5,28 +5,39 @@
 /// </summary>
 public static class SupportedFileFormats
 {
+    public const string Evtc = ".evtc";
+    public const string ZEvtc = ".zevtc";
+    public const string EvtcZip = ".evtc.zip";
+    public const string EvtcBr = ".evtc.br";
+    public const string TmpZip = ".tmp.zip";
+    public const string TmpBr = ".tmp.br";
+
     /// <summary>
     /// Supported compressed file formats.
     /// <list type="bullet">
     /// <item>.zevtc</item>
     /// <item>.evtc.zip</item>
+    /// <item>.evtc.br</item>
     /// </list>
     /// </summary>
     private static readonly HashSet<string> _compressedFiles =
     [
-        ".zevtc",
-        ".evtc.zip",
+        ZEvtc,
+        EvtcZip,
+        EvtcBr,
     ];
 
     /// <summary>
     /// Temporary compressed file formats.
     /// <list type="bullet">
     /// <item>.tmp.zip</item>
+    /// <item>.tmp.br</item>
     /// </list>
     /// </summary>
     private static readonly HashSet<string> _tmpCompressedFiles =
     [
-        ".tmp.zip"
+        TmpZip,
+        TmpBr,
     ];
 
     /// <summary>
@@ -43,7 +54,7 @@ public static class SupportedFileFormats
     /// <item>.evtc</item>
     /// </list>
     /// </summary>
-    private static readonly HashSet<string> _supportedFiles = [.. _compressedFiles, ".evtc"];
+    private static readonly HashSet<string> _supportedFiles = [.. _compressedFiles, Evtc];
 
     /// <summary>
     /// Supported file formats.

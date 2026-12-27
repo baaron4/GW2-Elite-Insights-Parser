@@ -17,7 +17,7 @@ internal class ConsoleResultObject
     };
 
     private readonly OperationController Controller;
-    public string FileName => Controller.InputFile;
+    public string FileName => Controller.EvtcFile.Path;
 
     public bool Parsed => Controller.Parsed;
     public string Reason => Controller.Reason.ToString();

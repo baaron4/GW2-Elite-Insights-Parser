@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -42,6 +43,12 @@ internal partial class App : Application
             else if (CommandLineOptions == CommandWindow.TextOutputCommandLineOptions)
             {
                 EarlyShutdown(desktop, 0);
+                return;
+            } 
+            else if (CommandLineOptions == CommandWindow.CompressorCommandLineOptions)
+            {
+                EarlyShutdown(desktop,
+                GW2EIEvtcConversion.EvtcConversion.ProcessArgs(desktop.Args!.Where(x => x != "/compressor").ToArray()));
                 return;
             }
 

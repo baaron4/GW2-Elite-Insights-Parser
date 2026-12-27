@@ -83,16 +83,16 @@ internal sealed partial class MainForm : Form
         bool any = false;
         foreach (string file in filesArray)
         {
-            if (_logsFiles.Contains(file))
+            var operation = new FormOperationController(file, "Ready to parse", DgvFiles, OperatorBindingSource);
+            if (_logsFiles.Contains(file) || !operation.EvtcFile.IsValidFormat)
             {
-                //Don't add doubles
+                //Don't add doubles or invalid formats
                 continue;
             }
             any = true;
             _logsFiles.Add(file);
             AddTraceMessage("UI: Added " + file);
 
-            var operation = new FormOperationController(file, "Ready to parse", DgvFiles, OperatorBindingSource);
 
             if (Settings.Default.AutoParse)
             {
@@ -113,7 +113,7 @@ internal sealed partial class MainForm : Form
         _runningCount++;
         _settingsForm.ConditionalSettingDisable(_anyRunning);
         operation.ToQueuedState();
-        AddTraceMessage("Operation: Queued " + operation.InputFile);
+        AddTraceMessage("Operation: Queued " + operation.EvtcFile.Path);
 #pragma warning disable CA2000
         var cancelTokenSource = new CancellationTokenSource();// Prepare task
 #pragma warning restore CA2000
@@ -122,14 +122,14 @@ internal sealed partial class MainForm : Form
             Task task = Task.Run(() =>
             {
                 operation.ToRunState(cancelTokenSource);
-                AddTraceMessage("Operation: Parsing " + operation.InputFile);
+                AddTraceMessage("Operation: Parsing " + operation.EvtcFile.Path);
                 _programHelper.DoWork(operation);
             }, cancelTokenSource.Token)
                 .ContinueWith(t =>
                 {
                     cancelTokenSource.Dispose();
                     _runningCount--;
-                    AddTraceMessage("Operation: Parsed " + operation.InputFile);
+                    AddTraceMessage("Operation: Parsed " + operation.EvtcFile.Path);
                     // Exception management
                     if (t.IsFaulted)
                     {
@@ -399,8 +399,8 @@ internal sealed partial class MainForm : Form
         }
         auxList.Sort((form1, form2) =>
         {
-            string right = new FileInfo(form2.InputFile).Name;
-            string left = new FileInfo(form1.InputFile).Name;
+            string right = form2.EvtcFile.Name;
+            string left = form2.EvtcFile.Name;
             return _fileNameSorting * string.Compare(left, right, StringComparison.Ordinal);
         });
         OperatorBindingSource.Clear();
@@ -535,9 +535,9 @@ internal sealed partial class MainForm : Form
             case 0:
                 if (e.Button == MouseButtons.Left)
                 {
-                    if (File.Exists(operation.InputFile))
+                    if (operation.EvtcFile.FileInfo.Exists)
                     {
-                        OpenFileWithDefaultApp(new FileInfo(operation.InputFile).DirectoryName);
+                        OpenFileWithDefaultApp(operation.EvtcFile.FileInfo.DirectoryName);
                     }
                 }
                 break;

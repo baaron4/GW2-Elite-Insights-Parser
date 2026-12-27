@@ -184,6 +184,11 @@ public static class DPSReportController
     {
         string fileName = fi.Name;
         byte[] fileContents = File.ReadAllBytes(fi.FullName);
+        return UploadUsingEI(fileContents, fileName, traceHandler, userToken, anonymous, detailedWvW);
+    }
+
+    public static DPSReportUploadObject? UploadUsingEI(byte[] fileContents, string fileName, TraceHandler traceHandler, string? userToken, bool anonymous = false, bool detailedWvW = false)
+    {
         HttpContent contentCreator()
         {
             var multiPartContent = new MultipartFormDataContent("----MyGreatBoundary");
