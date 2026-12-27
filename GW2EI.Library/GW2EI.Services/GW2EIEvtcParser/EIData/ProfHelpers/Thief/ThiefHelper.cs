@@ -240,11 +240,7 @@ internal static class ThiefHelper
             foreach (EffectEvent enter in shadowPortalActiveEntrance)
             {
                 (long, long) lifespan = enter.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
-                var connector = new PositionConnector(enter.Position);
-                replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                AttachedDecoration icon = new IconDecoration(EffectImages.PortalShadowPortalPrepare, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
-                replay.Decorations.Add(icon);
-                entranceDecorations.Add(icon);
+                AddCircleSkillDecoration(replay, enter, color, skill, lifespan, 90, EffectImages.PortalShadowPortalPrepare, 0.5, true);
             }
         }
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowPortalActiveExit, out var shadowPortalActiveExit))

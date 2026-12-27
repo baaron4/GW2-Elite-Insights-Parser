@@ -733,10 +733,8 @@ internal static class RangerHelper
             foreach (EffectEvent effect in healingSpringsInactive)
             {
                 (long, long) lifespan = effect.ComputeDynamicLifespan(log, 300000);
-                var connector = new PositionConnector(effect.Position);
                 // Halved the saturation of the circle and icon to distinguish between inactive and active.
-                replay.Decorations.Add(new CircleDecoration(180, lifespan, color, 0.25, connector).UsingFilled(false).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectHealingSpring, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.25f, lifespan, connector).UsingSkillMode(skill));
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectHealingSpring, 0.25, false);
             }
         }
         // Healing Spring - Active
