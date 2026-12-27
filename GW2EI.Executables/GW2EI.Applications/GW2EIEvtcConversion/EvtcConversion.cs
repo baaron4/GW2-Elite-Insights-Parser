@@ -311,12 +311,13 @@ public sealed class EvtcConversion
             int converted = 0;
             int failed = 0;
             int deleted = 0;
+            selectedFiles.Sort((x, y) => (int)(x.FileInfo.Length - y.FileInfo.Length));
             {
                 Console.WriteLine();
                 Console.WriteLine($"Starting conversion {string.Join(',', inputFormats)} -> {targetFormat}");
                 if (parallel)
                 {
-                    Parallel.ForEach(selectedFiles, (inputFile) =>
+                    Parallel.ForEach(selectedFiles,  new() { MaxDegreeOfParallelism = 8}, (inputFile) =>
                     {
                         List<string> consoleMessages = new(10);
                         consoleMessages.Add("");
