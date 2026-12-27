@@ -19,7 +19,7 @@ public sealed class EvtcConversion
     private const int BufferSize = 64 * 1024;
     private const FileOptions Options = FileOptions.SequentialScan;
 
-    public static EvtcConversionResult Convert(EvtcFile inputFile, string targetExtension, EvtcConversionOptions options)
+    private static EvtcConversionResult Convert(EvtcFile inputFile, string targetExtension, EvtcConversionOptions options, Tracer tracer)
     {
         string outputPath = Path.Combine(Path.GetDirectoryName(inputFile.Path)!, inputFile.BaseName + targetExtension);
         string temporaryPath = outputPath + TmpBr;
@@ -48,7 +48,7 @@ public sealed class EvtcConversion
                 }
                 catch (IOException ex)
                 {
-                    Console.Error.WriteLine($"Failed to delete temporary file: {temporaryPath}. Exception: {ex.Message}");
+                    tracer($"Failed to delete temporary file: {temporaryPath}. Exception: {ex.Message}");
                 }
             }
         }
@@ -284,6 +284,7 @@ public sealed class EvtcConversion
                 }
             }
             bool deleteOriginals = args.Contains("-delete_originals");
+            bool parallel = args.Contains("-parallel");
             // Processing
             var options = new EvtcConversionOptions()
             {
@@ -310,39 +311,76 @@ public sealed class EvtcConversion
             int converted = 0;
             int failed = 0;
             int deleted = 0;
-            var successfullyConverted = new List<EvtcFile>();
             {
                 Console.WriteLine();
                 Console.WriteLine($"Starting conversion {string.Join(',', inputFormats)} -> {targetFormat}");
-                for (int i = 0; i < selectedFiles.Count; i++)
+                if (parallel)
                 {
-                    EvtcFile inputFile = selectedFiles[i];
-
-                    Console.WriteLine();
-                    Console.WriteLine($"[{i + 1:N0}/{selectedFiles.Count:N0}] {Path.GetFileName(inputFile.Path)}");
-
-                    try
+                    Parallel.ForEach(selectedFiles, (inputFile) =>
                     {
-                        var result = Convert(inputFile, targetFormat, options);
+                        List<string> consoleMessages = new(10);
+                        consoleMessages.Add("");
+                        consoleMessages.Add($"{Path.GetFileName(inputFile.Path)}");
 
-                        Console.WriteLine("  SUCCESS");
-                        Console.WriteLine($"  Output: {result.OutputPath}");
-                        Console.WriteLine($"  Input size:  {result.InputSizeBytes:N0} bytes");
-                        Console.WriteLine($"  Output size: {result.OutputSizeBytes:N0} bytes");
-
-                        converted++;
-                        successfullyConverted.Add(inputFile);
-                        if (deleteOriginals)
+                        try
                         {
-                            Console.WriteLine("Deleting converted file.");
-                            deleted += DeleteOriginal(inputFile);
+                            var result = Convert(inputFile, targetFormat, options, (message) => consoleMessages.Add(message));
+
+                            consoleMessages.Add($"  SUCCESS");
+                            consoleMessages.Add($"  Output: {result.OutputPath}");
+                            consoleMessages.Add($"  Input size:  {result.InputSizeBytes:N0} bytes");
+                            consoleMessages.Add($"  Output size: {result.OutputSizeBytes:N0} bytes");
+                            Interlocked.Increment(ref converted);
+                            if (deleteOriginals)
+                            {
+                                consoleMessages.Add($"Deleting converted file.");
+                                int _deleted = DeleteOriginal(inputFile, (message) => consoleMessages.Add(message));
+                                Interlocked.Add(ref deleted, _deleted);
+                            }
                         }
-                    }
-                    catch (Exception ex)
+                        catch (Exception ex)
+                        {
+                            Interlocked.Increment(ref failed);
+                            consoleMessages.Add($"  FAILED.");
+                            consoleMessages.Add($"  Reason: {ex.Message}");
+                        }
+                        finally
+                        {
+                            Console.WriteLine(string.Join('\n', consoleMessages));
+                        }
+                    });
+                } 
+                else
+                {
+                    for (int i = 0; i < selectedFiles.Count; i++)
                     {
-                        failed++;
-                        Console.WriteLine("  FAILED");
-                        Console.WriteLine($"  Reason: {ex.Message}");
+                        EvtcFile inputFile = selectedFiles[i];
+
+                        Console.WriteLine();
+                        Console.WriteLine($"[{i + 1:N0}/{selectedFiles.Count:N0}] {Path.GetFileName(inputFile.Path)}");
+
+                        try
+                        {
+                            var result = Convert(inputFile, targetFormat, options, (message) => Console.Error.WriteLine(message));
+
+                            Console.WriteLine("  SUCCESS");
+                            Console.WriteLine($"  Output: {result.OutputPath}");
+                            Console.WriteLine($"  Input size:  {result.InputSizeBytes:N0} bytes");
+                            Console.WriteLine($"  Output size: {result.OutputSizeBytes:N0} bytes");
+
+                            converted++;
+                            if (deleteOriginals)
+                            {
+                                Console.WriteLine("Deleting converted file.");
+                                deleted += DeleteOriginal(inputFile, (message) => Console.WriteLine(message));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            failed++;
+                            Console.WriteLine("  FAILED");
+                            Console.WriteLine($"  Reason: {ex.Message}");
+                        }
                     }
                 }
 
@@ -436,18 +474,22 @@ public sealed class EvtcConversion
         return [.. files.OrderBy(file => file.Path, PathComparer)];
     }
 
-    private static int DeleteOriginal(EvtcFile successfullyConverted)
+    private delegate void Tracer(string message);
+
+    private static int DeleteOriginal(EvtcFile successfullyConverted, Tracer tracer)
     {
         int deleted = 0;
         try
         {
+            var message = $"Deleted: {Path.GetFileName(successfullyConverted.Path)}";
             File.Delete(successfullyConverted.Path);
             deleted++;
-            Console.WriteLine($"Deleted: {Path.GetFileName(successfullyConverted.Path)}");
+            tracer(message);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Could not delete {successfullyConverted.Path}: {ex.Message}");
+            var message = $"Could not delete {successfullyConverted.Path}: {ex.Message}";
+            tracer(message);
         }
 
         return deleted;
@@ -524,5 +566,6 @@ public sealed class EvtcConversion
         Console.WriteLine("-files [list of files] : optional argument, list of files to process.");
         Console.WriteLine("-keep_existing : if provided, the process will not overwrite existing files, false by default.");
         Console.WriteLine("-delete_originals : if provided, the process will delete files that it has converted, false by default.");
+        Console.WriteLine("-parallel : if provided, the process will compress multiple files at the same time.");
     }
 }
