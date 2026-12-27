@@ -17,9 +17,9 @@ public sealed class EvtcConversion
         long OutputSizeBytes);
 
     private const int BufferSize = 64 * 1024;
-    private const FileOptions Options = FileOptions.Asynchronous | FileOptions.SequentialScan;
+    private const FileOptions Options = FileOptions.SequentialScan;
 
-    public static async Task<EvtcConversionResult> ConvertAsync(EvtcFile inputFile, string targetExtension, EvtcConversionOptions options, CancellationToken cancellationToken = default)
+    public static EvtcConversionResult Convert(EvtcFile inputFile, string targetExtension, EvtcConversionOptions options)
     {
         string outputPath = Path.Combine(Path.GetDirectoryName(inputFile.Path)!, inputFile.BaseName + targetExtension);
         string temporaryPath = outputPath + TmpBr;
@@ -28,13 +28,11 @@ public sealed class EvtcConversion
 
         try
         {
-            await using (FileStream output = new(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, Options))
+            using (FileStream output = new(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, BufferSize, Options))
             {
                 temporaryFileCreated = true;
-                await WriteOutputAsync(inputFile, targetExtension, output, options, cancellationToken).ConfigureAwait(false);
+                WriteOutput(inputFile, targetExtension, output, options);
             }
-
-            cancellationToken.ThrowIfCancellationRequested();
 
             File.Move(temporaryPath, outputPath, options.OverwriteExisting);
 
@@ -56,26 +54,26 @@ public sealed class EvtcConversion
         }
     }
 
-    private static async Task WriteOutputAsync(EvtcFile inputFile, string targetFormat, Stream output, EvtcConversionOptions options, CancellationToken cancellationToken)
+    private static void WriteOutput(EvtcFile inputFile, string targetFormat, Stream output, EvtcConversionOptions options)
     {
         switch (targetFormat)
         {
             case Evtc:
-                await CopyEvtcToAsync(inputFile, output, cancellationToken).ConfigureAwait(false);
+                CopyEvtcTo(inputFile, output);
                 break;
             case ZEvtc:
             case EvtcZip:
                 using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
                 {
                     ZipArchiveEntry entry = archive.CreateEntry(inputFile.BaseName + Evtc, options.CompressionLevel);
-                    await using Stream entryStream = entry.Open();
-                    await CopyEvtcToAsync(inputFile, entryStream, cancellationToken).ConfigureAwait(false);
+                    using Stream entryStream = entry.Open();
+                    CopyEvtcTo(inputFile, entryStream);
                 }
                 break;
             case EvtcBr:
-                await using (var brotliStream = new BrotliStream(output, options.CompressionLevel, leaveOpen: true))
+                using (var brotliStream = new BrotliStream(output, options.CompressionLevel, leaveOpen: true))
                 {
-                    await CopyEvtcToAsync(inputFile, brotliStream, cancellationToken).ConfigureAwait(false);
+                    CopyEvtcTo(inputFile, brotliStream);
                 }
                 break;
             default:
@@ -83,14 +81,14 @@ public sealed class EvtcConversion
         }
     }
 
-    private static async Task CopyEvtcToAsync(EvtcFile inputFile, Stream destination, CancellationToken cancellationToken)
+    private static void CopyEvtcTo(EvtcFile inputFile, Stream destination)
     {
-        await using var input = new FileStream(inputFile.Path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, Options);
+        using var input = new FileStream(inputFile.Path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, Options);
 
         switch (inputFile.Format)
         {
             case Evtc:
-                await input.CopyToAsync(destination, BufferSize, cancellationToken).ConfigureAwait(false);
+                input.CopyTo(destination, BufferSize);
                 break;
             case ZEvtc:
             case EvtcZip:
@@ -106,22 +104,22 @@ public sealed class EvtcConversion
                         throw new InvalidDataException($"Expected exactly one file inside the ZIP archive, but found {entries.Length}.");
                     }
 
-                    await using Stream entryStream = entries[0].Open();
+                    using Stream entryStream = entries[0].Open();
 
-                    await entryStream.CopyToAsync(destination, BufferSize, cancellationToken).ConfigureAwait(false);
+                    entryStream.CopyTo(destination, BufferSize);
                 }
                 break;
             case EvtcBr:
-                await using (var brotliStream = new BrotliStream(input, CompressionMode.Decompress, leaveOpen: true))
+                using (var brotliStream = new BrotliStream(input, CompressionMode.Decompress, leaveOpen: true))
                 {
-                    await brotliStream.CopyToAsync(destination, BufferSize, cancellationToken).ConfigureAwait(false);
+                    brotliStream.CopyTo(destination, BufferSize);
                 }
                 break;
             default:
                 throw new NotSupportedException($"Unsupported input format: {inputFile.Format}");
         }
     }
-    public static async Task<int> ProcessArgs(string[] args)
+    public static int ProcessArgs(string[] args)
     {
         List<string> directoriesToCleanUp = [];
         try
@@ -325,7 +323,7 @@ public sealed class EvtcConversion
 
                     try
                     {
-                        var result = await ConvertAsync(inputFile, targetFormat, options);
+                        var result = Convert(inputFile, targetFormat, options);
 
                         Console.WriteLine("  SUCCESS");
                         Console.WriteLine($"  Output: {result.OutputPath}");

@@ -13,11 +13,11 @@ internal static class Program
 {
     private const int ArgFaulty = 1;
     [STAThread]
-    private static async Task<int> Main(string[] args)
+    private static int Main(string[] args)
     {
         if (args.Contains("/compressor"))
         {
-            return await GW2EIEvtcConversion.EvtcConversion.ProcessArgs(args.Where(x => x != "/compressor").ToArray());
+            return GW2EIEvtcConversion.EvtcConversion.ProcessArgs(args.Where(x => x != "/compressor").ToArray());
         }
         Console.WriteLine($"{Process.GetCurrentProcess().ProcessName} {Assembly.GetEntryAssembly().GetName().Version}" + Environment.NewLine);
 
