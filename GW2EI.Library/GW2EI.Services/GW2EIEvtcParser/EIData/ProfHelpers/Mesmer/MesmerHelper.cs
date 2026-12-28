@@ -501,9 +501,7 @@ internal static class MesmerHelper
                 foreach (EffectEvent effect in group)
                 {
                     lifespan = effect.ComputeLifespan(log, 10000, player.AgentItem, PortalUses);
-                    var connector = new PositionConnector(effect.Position);
-                    replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                    AttachedDecoration icon = new IconDecoration(EffectImages.PortalMesmerExeunt, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
+                    var (circle, icon) = GetCircleIconSkillDecorations(effect, color, skill, lifespan, 90, EffectImages.PortalMesmerExeunt, 0.5, false, 0.7f);
                     if (first == null)
                     {
                         first = icon;
@@ -512,6 +510,7 @@ internal static class MesmerHelper
                     {
                         replay.Decorations.Add(first.LineTo(icon, color, 0.5).UsingSkillMode(skill));
                     }
+                    replay.Decorations.Add(circle);
                     replay.Decorations.Add(icon);
                 }
             }

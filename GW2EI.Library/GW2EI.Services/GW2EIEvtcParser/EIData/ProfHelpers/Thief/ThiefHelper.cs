@@ -250,14 +250,13 @@ internal static class ThiefHelper
             {
                 var skill = new SkillModeDescriptor(player, Spec.Thief, ShadowPortal, SkillModeCategory.Portal);
                 lifespan = exit.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
-                var connector = new PositionConnector(exit.Position);
-                replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                AttachedDecoration icon = new IconDecoration(EffectImages.PortalShadowPortalOpen, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
+                var (circle, icon) = GetCircleIconSkillDecorations(exit, color, skill, lifespan, 90, EffectImages.PortalShadowPortalOpen, 0.5, true, 0.7f);
                 AttachedDecoration? entranceDecoration = entranceDecorations.FirstOrDefault(x => exit.IsAtTime(x.Lifespan.start));
                 if (entranceDecoration != null)
                 {
                     replay.Decorations.Add(entranceDecoration.LineTo(icon, color, 0.5).UsingSkillMode(skill));
                 }
+                replay.Decorations.Add(circle);
                 replay.Decorations.Add(icon);
             }
         }

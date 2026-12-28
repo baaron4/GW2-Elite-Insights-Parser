@@ -1005,6 +1005,15 @@ internal static class ProfHelper
         replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
     }
 
+    internal static (CircleDecoration, IconDecoration) GetCircleIconSkillDecorations(EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
+        var connector = new PositionConnector(effect.Position);
+        var circleDec = (CircleDecoration)new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (circleDec, iconDec);
+    }
+
     /// <summary>
     /// Adds generic doughnut decorations, to be used for player skills.
     /// </summary>
