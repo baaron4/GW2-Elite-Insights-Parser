@@ -472,7 +472,7 @@ internal static class ElementalistHelper
                 lifespan = effect.ComputeLifespan(log, 750);
                 var connector = new PositionConnector(effect.Position);
                 var circle = (CircleDecoration)new CircleDecoration(240, lifespan, color, 0.3, connector).UsingFilled(false).UsingSkillMode(skill);
-                replay.Decorations.AddWithGrowing(circle, lifespan.Item2, true);
+                replay.Decorations.AddWithGrowing(circle, lifespan.end, true);
                 replay.Decorations.Add(new IconDecoration(EffectImages.EffectUpdraft, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
             }
         }
