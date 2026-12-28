@@ -44,7 +44,7 @@ internal partial class App : Application
             {
                 EarlyShutdown(desktop, 0);
                 return;
-            } 
+            }
             else if (CommandLineOptions == CommandWindow.CompressorCommandLineOptions)
             {
                 EarlyShutdown(desktop,

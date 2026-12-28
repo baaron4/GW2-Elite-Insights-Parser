@@ -11,7 +11,7 @@ public class EvtcFile
     public bool IsValidFormat => Format.Length > 0;
     public string Path => FileInfo.FullName;
     public string Name => FileInfo.Name;
-    public EvtcFile(string path) : this (new FileInfo(path))
+    public EvtcFile(string path) : this(new FileInfo(path))
     {
     }
     public EvtcFile(FileInfo fInfo)

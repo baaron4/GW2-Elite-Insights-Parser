@@ -317,7 +317,7 @@ public sealed class EvtcConversion
                 Console.WriteLine($"Starting conversion {string.Join(',', inputFormats)} -> {targetFormat}");
                 if (parallel)
                 {
-                    Parallel.ForEach(selectedFiles,  new() { MaxDegreeOfParallelism = 8}, (inputFile) =>
+                    Parallel.ForEach(selectedFiles, new() { MaxDegreeOfParallelism = 8 }, (inputFile) =>
                     {
                         List<string> consoleMessages = new(10);
                         consoleMessages.Add("");
@@ -350,7 +350,7 @@ public sealed class EvtcConversion
                             Console.WriteLine(string.Join('\n', consoleMessages));
                         }
                     });
-                } 
+                }
                 else
                 {
                     for (int i = 0; i < selectedFiles.Count; i++)

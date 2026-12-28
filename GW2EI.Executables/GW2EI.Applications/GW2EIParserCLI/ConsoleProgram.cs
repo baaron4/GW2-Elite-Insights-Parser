@@ -43,7 +43,8 @@ public class ConsoleProgram : IDisposable
     public int ParseAll(List<string> logFiles)
     {
         using var _t = new AutoTrace("ParseAll");
-        logFiles.ForEach(logFile => {
+        logFiles.ForEach(logFile =>
+        {
             var controller = new ConsoleOperationController(logFile);
             if (controller.EvtcFile.IsValidFormat)
             {
