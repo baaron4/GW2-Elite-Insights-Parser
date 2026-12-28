@@ -250,7 +250,7 @@ internal static class ThiefHelper
             {
                 var skill = new SkillModeDescriptor(player, Spec.Thief, ShadowPortal, SkillModeCategory.Portal);
                 lifespan = exit.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
-                var (circle, icon) = GetCircleIconSkillDecorations(exit, color, skill, lifespan, 90, EffectImages.PortalShadowPortalOpen, 0.5, true, 0.7f);
+                var (circle, icon) = GetCircleSkillDecoration(exit, color, skill, lifespan, 90, EffectImages.PortalShadowPortalOpen, 0.5, true, 0.7f);
                 AttachedDecoration? entranceDecoration = entranceDecorations.FirstOrDefault(x => exit.IsAtTime(x.Lifespan.start));
                 if (entranceDecoration != null)
                 {

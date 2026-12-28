@@ -120,7 +120,7 @@ internal static class ScourgeHelper
                 foreach (EffectEvent effect in group)
                 {
                     lifespan = effect.ComputeLifespan(log, 8000, player.AgentItem, PathUses);
-                    var (circle, icon) = GetCircleIconSkillDecorations(effect, color, skill, lifespan, 90, EffectImages.PortalSandswell, 0.5, false, 0.7f);
+                    var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespan, 90, EffectImages.PortalSandswell, 0.5, false, 0.7f);
                     if (first == null)
                     {
                         first = icon;

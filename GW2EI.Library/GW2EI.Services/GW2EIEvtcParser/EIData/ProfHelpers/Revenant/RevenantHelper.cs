@@ -451,7 +451,7 @@ internal static class RevenantHelper
                 uint radius = 180;
                 long warningDuration = 800; // Overriding logged effect duration of 5100
                 (long start, long end) lifespanWarning = (effect.Time, effect.Time + warningDuration);
-                var (circle, icon) = GetCircleIconSkillDecorations(effect, color, skill, lifespanWarning, radius, EffectImages.EffectAbyssalRaze);
+                var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespanWarning, radius, EffectImages.EffectAbyssalRaze);
                 replay.Decorations.AddWithGrowing(circle, lifespanWarning.end);
                 replay.Decorations.Add(icon);
                 // Hit indicator

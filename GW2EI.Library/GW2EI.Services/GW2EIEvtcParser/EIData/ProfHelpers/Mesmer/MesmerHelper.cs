@@ -499,7 +499,7 @@ internal static class MesmerHelper
                 foreach (EffectEvent effect in group)
                 {
                     lifespan = effect.ComputeLifespan(log, 10000, player.AgentItem, PortalUses);
-                    var (circle, icon) = GetCircleIconSkillDecorations(effect, color, skill, lifespan, 90, EffectImages.PortalMesmerExeunt, 0.5, false, 0.7f);
+                    var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespan, 90, EffectImages.PortalMesmerExeunt, 0.5, false, 0.7f);
                     if (first == null)
                     {
                         first = icon;
