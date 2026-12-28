@@ -486,9 +486,7 @@ internal static class MesmerHelper
             foreach (EffectEvent effect in portalInactives)
             {
                 lifespan = effect.ComputeLifespan(log, 60000, player.AgentItem, PortalWeaving);
-                var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.3, connector).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.PortalMesmerEntre, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 90, EffectImages.PortalMesmerEntre, 0.3, true);
             }
         }
 
@@ -583,14 +581,12 @@ internal static class MesmerHelper
                             radius = 60;
                         }
                         lifespan = (buffApply.Time, despawn.Time);
-                        var connector = new PositionConnector(effect.Position);
 
                         // Portal location
-                        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.3, connector).UsingSkillMode(skill));
-                        replay.Decorations.Add(new IconDecoration(EffectImages.PortalDimensionalAperture, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                        AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 90, EffectImages.PortalDimensionalAperture, 0.3, true);
 
                         // Tether between the portal and the player
-                        replay.Decorations.Add(new LineDecoration(lifespan, color, 0.3, new AgentConnector(player.AgentItem), connector));
+                        replay.Decorations.Add(new LineDecoration(lifespan, color, 0.3, new AgentConnector(player.AgentItem), new PositionConnector(effect.Position)));
                     }
                 }
             }
