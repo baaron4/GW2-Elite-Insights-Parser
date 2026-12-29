@@ -15,6 +15,10 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Contains("/compressor"))
+        {
+            return GW2EIEvtcConversion.EvtcConversion.ProcessArgs(args.Where(x => x != "/compressor").ToArray());
+        }
         Console.WriteLine($"{Process.GetCurrentProcess().ProcessName} {Assembly.GetEntryAssembly().GetName().Version}" + Environment.NewLine);
 
         // Migrate previous settings if version changed
@@ -33,7 +37,6 @@ internal static class Program
         string pathToWatch = null;
         if (args.Length > 0)
         {
-            int parserArgOffset = 0;
 
             if (args.Contains("-update"))
             {
@@ -79,73 +82,88 @@ internal static class Program
                 return 0;
             }
 
+            var indicesProcessed = new HashSet<int>(args.Length);
             if (args.Contains("-cache"))
             {
                 ProgramHelper.APIController.WriteAPISkillsToFile(ProgramHelper.SkillAPICacheLocation);
                 ProgramHelper.APIController.WriteAPIMapsToFile(ProgramHelper.MapAPICacheLocation);
                 ProgramHelper.APIController.WriteAPITraitsToFile(ProgramHelper.TraitAPICacheLocation);
                 ProgramHelper.APIController.WriteAPISpecsToFile(ProgramHelper.SpecAPICacheLocation);
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-cache"));
             }
 
             if (args.Contains("-schema"))
             {
                 JSONBuilder.CreateJSONSchema(ProgramHelper.JSONSchemaLocation);
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-schema"));
             }
 
             if (args.Contains("-populate_from"))
             {
                 int argPos = Array.IndexOf(args, "-populate_from");
-                var addPath = args[argPos + 1];
                 try
                 {
+                    var addPath = args[argPos + 1];
                     var duration = long.Parse(args[argPos + 2]);
                     logFiles.AddRange(ProgramHelper.FetchSupportedFormatsFrom(addPath, duration, DateTime.Now));
                 }
                 catch (Exception)
                 {
+                    Console.WriteLine("Missing arguments for -populate_from");
                     PrintHelp();
                     return 1;
                 }
-                parserArgOffset += 3;
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
+                indicesProcessed.Add(argPos + 2);
             }
 
             if (args.Contains("-discord_batch"))
             {
                 batchDiscord = true;
-                parserArgOffset += 1;
+                indicesProcessed.Add(args.IndexOf("-discord_batch"));
             }
 
             if (args.Contains("-watch"))
             {
                 int argPos = Array.IndexOf(args, "-watch");
-                pathToWatch = args[argPos + 1];
-                parserArgOffset += 2;
+                try
+                {
+                    pathToWatch = args[argPos + 1];
+                }
+                catch (Exception)
+                {
+                    Console.WriteLine("Missing arguments for -watch");
+                    PrintHelp();
+                    return 1;
+                }
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
             }
 
             if (args.Contains("-c"))
             {
-                if (args.Length - parserArgOffset >= 2)
+                int argPos = Array.IndexOf(args, "-c");
+                try
                 {
-                    // Do not access settings before this, else this will not work
-                    int argPos = Array.IndexOf(args, "-c");
-
                     CustomSettingsManager.ReadConfig(args[argPos + 1]);
-
-                    parserArgOffset += 2;
                 }
-                else
+                catch (Exception)
                 {
-                    Console.WriteLine("More arguments required for option -c:");
-                    Console.WriteLine("GuildWars2EliteInsights.exe -c [config path] [logs]");
-                    return 0;
+                    Console.WriteLine("Missing arguments for -c");
+                    PrintHelp();
+                    return 1;
                 }
+                indicesProcessed.Add(argPos);
+                indicesProcessed.Add(argPos + 1);
             }
 
-            for (int i = parserArgOffset; i < args.Length; i++)
+            for (int i = 0; i < args.Length; i++)
             {
-                logFiles.Add(args[i]);
+                if (!indicesProcessed.Contains(i))
+                {
+                    logFiles.Add(args[i]);
+                }
             }
 
         }
@@ -166,16 +184,16 @@ internal static class Program
 
     static void PrintHelp()
     {
-        Console.WriteLine($"{Path.GetFileName(Environment.ProcessPath)} [arguments] [logs...]");
-        Console.WriteLine("");
         Console.WriteLine("-c [config path] : use another config file");
-        Console.WriteLine("-h : help");
-        Console.WriteLine("-v : show current version");
+        Console.WriteLine("-h : shows help and then exits");
+        Console.WriteLine("-v : shows current version and then exits");
         Console.WriteLine("-watch [path to watch] : will put the application in watch mode where evtc files added to the path will be automatically parsed");
         Console.WriteLine("-populate_from [path] [duration] : evtcs inside and under path will be added to the list of logs to be parsed. Duration, in hours, is used to limit the age of the logs, 0 for infinite");
         Console.WriteLine("-discord_batch : will upload logs uploaded to dps.report to the provided discord webhook. Will do nothing without a webhook or no dps.report urls");
         Console.WriteLine("-cache : will update the API caches");
         Console.WriteLine("-schema : will generate JSON schema matching GW2EIJson.JsonLog");
         Console.WriteLine("-update : will check for the latest update available on GitHub and restart the application");
+        Console.WriteLine("");
+        Console.WriteLine("/compressor : will put the CLI in evtc compression mode. Do /compressor -h to see its options. All parsing related arguments will be ignored.");
     }
 }

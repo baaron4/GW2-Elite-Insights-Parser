@@ -182,12 +182,17 @@ public static class WingmanController
 
     public static bool CheckUploadPossible(FileInfo fi, string account, long triggerID, TraceHandler traceHandler)
     {
-        string creationTime = new DateTimeOffset(fi.CreationTime).ToUnixTimeSeconds().ToString();
+        var creationTime = new DateTimeOffset(fi.CreationTime).ToUnixTimeSeconds();
+        return CheckUploadPossible(fi.Length, fi.Name, creationTime, account, triggerID, traceHandler);
+    }
+
+    public static bool CheckUploadPossible(long fileSize, string fileName, long creationTimeInUnixTimeSeconds, string account, long triggerID, TraceHandler traceHandler)
+    {
         var data = new Dictionary<string, string> {
             { "account", account },
-            { "filesize", fi.Length.ToString() },
-            { "timestamp", creationTime },
-            { "file", fi.Name } ,
+            { "filesize", fileSize.ToString() },
+            { "timestamp", creationTimeInUnixTimeSeconds.ToString() },
+            { "file", fileName } ,
             { "triggerID", triggerID.ToString() }
         };
         HttpContent contentCreator()
@@ -204,11 +209,14 @@ public static class WingmanController
     }
     public static bool UploadProcessed(FileInfo fi, string account, byte[] jsonFile, byte[] htmlFile, string suffix, TraceHandler traceHandler, Version parserVersion)
     {
-        //var data = new Dictionary<string, string> { { "account", account }, { "file", File.ReadAllText(fi.FullName) }, { "jsonfile", jsonString }, { "htmlfile", htmlString } };
         byte[] fileBytes = File.ReadAllBytes(fi.FullName);
-        string name = fi.Name;
-        string jsonName = Path.GetFileNameWithoutExtension(fi.Name) + suffix + ".json";
-        string htmlName = Path.GetFileNameWithoutExtension(fi.Name) + suffix + ".html";
+        return UploadProcessed(fileBytes, fi.Name, account, jsonFile, htmlFile, suffix, traceHandler, parserVersion);
+    }
+
+    public static bool UploadProcessed(byte[] fileBytes, string fileName, string account, byte[] jsonFile, byte[] htmlFile, string suffix, TraceHandler traceHandler, Version parserVersion)
+    {
+        string jsonName = Path.GetFileNameWithoutExtension(fileName) + suffix + ".json";
+        string htmlName = Path.GetFileNameWithoutExtension(fileName) + suffix + ".html";
         string jsonString = NoBOMEncodingUTF8.GetString(jsonFile);
         string htmlString = NoBOMEncodingUTF8.GetString(htmlFile);
         var data = new Dictionary<string, string> {
@@ -219,7 +227,7 @@ public static class WingmanController
             var multiPartContent = new MultipartFormDataContent();
             var fileContent = new ByteArrayContent(fileBytes);
             fileContent.Headers.Add("Content-Type", "application/octet-stream");
-            multiPartContent.Add(fileContent, "file", name);
+            multiPartContent.Add(fileContent, "file", fileName);
             var jsonContent = new StringContent(jsonString, NoBOMEncodingUTF8, "text/plain");
             multiPartContent.Add(jsonContent, "jsonfile", jsonName);
             var htmlContent = new StringContent(htmlString, NoBOMEncodingUTF8, "text/plain");
