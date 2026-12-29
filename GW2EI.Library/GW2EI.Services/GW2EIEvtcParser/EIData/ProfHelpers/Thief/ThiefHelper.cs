@@ -231,6 +231,7 @@ internal static class ThiefHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Thief;
+        (long start, long end) lifespan;
 
         // Shadow Portal locations
         var entranceDecorations = new List<AttachedDecoration>();
@@ -239,12 +240,8 @@ internal static class ThiefHelper
             var skill = new SkillModeDescriptor(player, Spec.Thief, PrepareShadowPortal, SkillModeCategory.Portal);
             foreach (EffectEvent enter in shadowPortalActiveEntrance)
             {
-                (long, long) lifespan = enter.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
-                var connector = new PositionConnector(enter.Position);
-                replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                AttachedDecoration icon = new IconDecoration(EffectImages.PortalShadowPortalPrepare, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
-                replay.Decorations.Add(icon);
-                entranceDecorations.Add(icon);
+                lifespan = enter.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
+                AddCircleSkillDecoration(replay, enter, color, skill, lifespan, 90, EffectImages.PortalShadowPortalPrepare, 0.5, true);
             }
         }
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowPortalActiveExit, out var shadowPortalActiveExit))
@@ -252,7 +249,7 @@ internal static class ThiefHelper
             foreach (EffectEvent exit in shadowPortalActiveExit)
             {
                 var skill = new SkillModeDescriptor(player, Spec.Thief, ShadowPortal, SkillModeCategory.Portal);
-                (long, long) lifespan = exit.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
+                lifespan = exit.ComputeLifespan(log, 8000, player.AgentItem, ShadowPortalOpenedBuff);
                 var connector = new PositionConnector(exit.Position);
                 replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
                 AttachedDecoration icon = new IconDecoration(EffectImages.PortalShadowPortalOpen, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
@@ -271,7 +268,7 @@ internal static class ThiefHelper
             var skill = new SkillModeDescriptor(player, Spec.Thief, SealArea, SkillModeCategory.ProjectileManagement | SkillModeCategory.CC);
             foreach (EffectEvent effect in sealAreaAoEs)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 8000);
+                lifespan = effect.ComputeLifespan(log, 8000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectSealArea);
             }
         }
@@ -281,7 +278,7 @@ internal static class ThiefHelper
             var skill = new SkillModeDescriptor(player, Spec.Thief, ShadowRefugeSkill, SkillModeCategory.ImportantBuffs | SkillModeCategory.Heal);
             foreach (EffectEvent effect in shadowRefuges)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectShadowRefuge);
             }
         }

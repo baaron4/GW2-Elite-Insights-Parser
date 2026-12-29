@@ -476,14 +476,16 @@ internal static class MesmerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Mesmer;
+        (long start, long end) lifespan;
         ulong gw2Build = log.CombatData.GetGW2BuildEvent().Build;
+
         // Portal locations
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.MesmerPortalInactive, out var portalInactives))
         {
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, PortalEntre);
             foreach (EffectEvent effect in portalInactives)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 60000, player.AgentItem, PortalWeaving);
+                lifespan = effect.ComputeLifespan(log, 60000, player.AgentItem, PortalWeaving);
                 var connector = new PositionConnector(effect.Position);
                 replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.3, connector).UsingSkillMode(skill));
                 replay.Decorations.Add(new IconDecoration(EffectImages.PortalMesmerEntre, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
@@ -498,7 +500,7 @@ internal static class MesmerHelper
                 AttachedDecoration? first = null;
                 foreach (EffectEvent effect in group)
                 {
-                    (long, long) lifespan = effect.ComputeLifespan(log, 10000, player.AgentItem, PortalUses);
+                    lifespan = effect.ComputeLifespan(log, 10000, player.AgentItem, PortalUses);
                     var connector = new PositionConnector(effect.Position);
                     replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
                     AttachedDecoration icon = new IconDecoration(EffectImages.PortalMesmerExeunt, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
@@ -521,7 +523,7 @@ internal static class MesmerHelper
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, Feedback, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in feedbacks)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 6000 : 7000); // 7s with trait pre March 2024
+                lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 6000 : 7000); // 7s with trait pre March 2024
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectFeedback);
             }
         }
@@ -531,11 +533,8 @@ internal static class MesmerHelper
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, Veil, SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in veils)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 6000 : 7000); // 7s with trait pre March 2024
-                var connector = new PositionConnector(effect.Position);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(500, 70, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectVeil, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 6000 : 7000); // 7s with trait pre March 2024
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectVeil);
             }
         }
         // Null Field
@@ -544,7 +543,7 @@ internal static class MesmerHelper
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, NullField, SkillModeCategory.Strip | SkillModeCategory.Cleanse);
             foreach (EffectEvent effect in nullFields)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 5000 : 6000); // 6s with trait pre March 2024
+                lifespan = effect.ComputeDynamicLifespan(log, gw2Build >= GW2Builds.March2024BalanceAndCerusLegendary ? 5000 : 6000); // 6s with trait pre March 2024
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectNullField);
             }
         }
@@ -555,7 +554,7 @@ internal static class MesmerHelper
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, IllusionOfLifeSkill, SkillModeCategory.Heal);
             foreach (EffectEvent effect in illusionOfLife)
             {
-                (long, long) lifespan = (effect.Time, effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectIllusionOfLife);
             }
         }
@@ -584,7 +583,7 @@ internal static class MesmerHelper
                             // 120 / 2
                             radius = 60;
                         }
-                        (long start, long end) lifespan = (buffApply.Time, despawn.Time);
+                        lifespan = (buffApply.Time, despawn.Time);
                         var connector = new PositionConnector(effect.Position);
 
                         // Portal location
@@ -604,7 +603,7 @@ internal static class MesmerHelper
             var skill = new SkillModeDescriptor(player, Spec.Mesmer, UnstableBladestorm);
             foreach (EffectEvent effect in unstableBladestorm)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 6000);
+                lifespan = effect.ComputeDynamicLifespan(log, 6000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectUnstableBladestorm);
             }
         }
@@ -636,7 +635,7 @@ internal static class MesmerHelper
                     radius = values.radius;
                 }
 
-                (long, long) lifespan = (effect.Time, effect.Time + duration);
+                lifespan = (effect.Time, effect.Time + duration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, radius, EffectImages.EffectMentalCollapse);
             }
         }
@@ -648,9 +647,9 @@ internal static class MesmerHelper
             var skillDamage = new SkillModeDescriptor(player, Spec.Mesmer, ChaosStorm);
             foreach (EffectEvent effect in chaosStorms)
             {
-                (long start, long end) = effect.ComputeLifespan(log, 5000);
-                (long start, long end) lifespanCC = (start, start + 1000);
-                (long start, long end) lifespanDamage = (lifespanCC.end, end);
+                lifespan = effect.ComputeLifespan(log, 5000);
+                (long start, long end) lifespanCC = (lifespan.start, lifespan.start + 1000);
+                (long start, long end) lifespanDamage = (lifespanCC.end, lifespan.end);
                 AddCircleSkillDecoration(replay, effect, color, skillCC, lifespanCC, 240, EffectImages.EffectChaosStorm);
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 240, EffectImages.EffectChaosStorm);
             }

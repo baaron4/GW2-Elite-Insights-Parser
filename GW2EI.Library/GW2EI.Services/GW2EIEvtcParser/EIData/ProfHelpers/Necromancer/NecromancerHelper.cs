@@ -259,6 +259,7 @@ internal static class NecromancerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Necromancer;
+        (long start, long end) lifespan;
 
         // Well of Blood
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerWellOfBlood, out var wellOfBloods))
@@ -266,7 +267,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfBlood, SkillModeCategory.Heal);
             foreach (EffectEvent effect in wellOfBloods)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfBlood);
             }
         }
@@ -276,7 +277,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfSuffering);
             foreach (EffectEvent effect in wellOfSufferings)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 6000);
+                lifespan = effect.ComputeLifespan(log, 6000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfSuffering);
             }
         }
@@ -286,7 +287,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfDarkness);
             foreach (EffectEvent effect in wellOfDarknesses)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfDarkness);
             }
         }
@@ -296,7 +297,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfCorruption);
             foreach (EffectEvent effect in wellOfCorruptions)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfCorruption);
             }
         }
@@ -309,7 +310,7 @@ internal static class NecromancerHelper
                 // The effect doesn't clear up correctly making the effect last 12000ms, only the ring of the AoE disappears.
                 // Duration in PvP is 6000, otherwise 8000.
                 long duration = log.LogData.Logic.SkillMode == LogLogic.LogLogic.SkillModeEnum.sPvP ? 6000 : 8000;
-                (long, long) lifespan = effect.ComputeLifespan(log, duration);
+                lifespan = effect.ComputeLifespan(log, duration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectCorrosivePoisonCloud);
             }
         }
@@ -322,10 +323,9 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, Plaguelands);
             foreach (EffectEvent effect in plaguelandPulses)
             {
-                int start = (int)effect.Time - 500;
-                int end = (int)effect.Time;
+                lifespan = (effect.Time - 500, effect.Time);
                 var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, (start, end), color, 0.5, connector).UsingGrowingEnd(end).UsingSkillMode(skill));
+                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingGrowingEnd(lifespan.end).UsingSkillMode(skill));
             }
         }
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerPlaguelands, out var plaguelands))
@@ -333,7 +333,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, Plaguelands);
             foreach (EffectEvent effect in plaguelands)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 10000);
+                lifespan = effect.ComputeLifespan(log, 10000);
                 var connector = new PositionConnector(effect.Position);
                 replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
                 replay.Decorations.Add(new IconDecoration(EffectImages.EffectPlaguelands, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
@@ -365,7 +365,7 @@ internal static class NecromancerHelper
                     skill = new SkillModeDescriptor(player, Spec.Necromancer, MarkOfBloodOrChillblainsTrigger);
                     icon = EffectImages.EffectMarkOfBloodOrChillblains;
                 }
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, fromDodge ? 6000 : 30000);
+                lifespan = effect.ComputeDynamicLifespan(log, fromDodge ? 6000 : 30000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, icon);
             }
         }
@@ -375,7 +375,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, MarkOfBlood);
             foreach (EffectEvent effect in marksOfBloodActivated)
             {
-                (long, long) lifespan = ((int)effect.Time, (int)effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 300, EffectImages.EffectMarkOfBlood);
             }
         }
@@ -385,7 +385,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, Chillblains);
             foreach (EffectEvent effect in chillblainsActivated)
             {
-                (long, long) lifespan = ((int)effect.Time, (int)effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 300, EffectImages.EffectChillblains);
             }
         }
@@ -396,7 +396,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, PutridMark);
             foreach (EffectEvent effect in putridMarks)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 30000);
+                lifespan = effect.ComputeDynamicLifespan(log, 30000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectPutridMark);
             }
         }
@@ -406,7 +406,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, PutridMark);
             foreach (EffectEvent effect in putridMarksActivated)
             {
-                (long, long) lifespan = ((int)effect.Time, (int)effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 300, EffectImages.EffectPutridMark);
             }
         }
@@ -417,7 +417,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, ReapersMark);
             foreach (EffectEvent effect in reapersMarks)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 30000);
+                lifespan = effect.ComputeDynamicLifespan(log, 30000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectReapersMark);
             }
         }
@@ -427,7 +427,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, ReapersMark, SkillModeCategory.CC);
             foreach (EffectEvent effect in reapersMarksActivated)
             {
-                (long, long) lifespan = ((int)effect.Time, (int)effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 300, EffectImages.EffectReapersMark);
             }
         }
@@ -438,7 +438,7 @@ internal static class NecromancerHelper
             var skill = new SkillModeDescriptor(player, Spec.Necromancer, SignetOfUndeathSkill, SkillModeCategory.Heal);
             foreach (EffectEvent effect in signetOfUndeath)
             {
-                (long, long) lifespan = ((int)effect.Time, (int)effect.Time + 500);
+                lifespan = (effect.Time, effect.Time + 500);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectSignetOfUndeath);
             }
         }
@@ -450,9 +450,14 @@ internal static class NecromancerHelper
             foreach (EffectEvent effect in spectralRings)
             {
                 long duration = log.LogData.Logic.SkillMode == LogLogic.LogLogic.SkillModeEnum.WvW ? 5000 : 8000;
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, duration);
+                lifespan = effect.ComputeDynamicLifespan(log, duration);
                 AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 180, 200, EffectImages.EffectSpectralRing);
             }
         }
+
+        // Epidemic
+        var epiMissiles = log.CombatData.GetMissileEventsBySrcBySkillID(player.AgentItem, Epidemic);
+        var skillEpi = new SkillModeDescriptor(player, Spec.Necromancer, Epidemic);
+        AddHomingMissileSkillDecorations(log, replay, epiMissiles, color, skillEpi, 50, EffectImages.EffectEpidemic);
     }
 }

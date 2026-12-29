@@ -695,6 +695,7 @@ internal static class RangerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Ranger;
+        (long start, long end) lifespan;
 
         // Siege Turtle Hunker Down
         if (log.CombatData.TryGetEffectEventsByMasterWithGUID(player.AgentItem, EffectGUIDs.RangerHunkerDown, out var hunkerDowns))
@@ -702,7 +703,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, HunkerDown_Turtle, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in hunkerDowns)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectHunkerDown);
             }
         }
@@ -712,7 +713,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, Barrage);
             foreach (EffectEvent effect in barrages)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 600); // ~600ms interval
+                lifespan = effect.ComputeLifespan(log, 600); // ~600ms interval
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectBarrage);
             }
         }
@@ -722,7 +723,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, Bonfire);
             foreach (EffectEvent effect in bonfires)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 8000);
+                lifespan = effect.ComputeLifespan(log, 8000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectBonfire);
             }
         }
@@ -732,11 +733,9 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, HealingSpring);
             foreach (EffectEvent effect in healingSpringsInactive)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 300000);
-                var connector = new PositionConnector(effect.Position);
+                lifespan = effect.ComputeDynamicLifespan(log, 300000);
                 // Halved the saturation of the circle and icon to distinguish between inactive and active.
-                replay.Decorations.Add(new CircleDecoration(180, lifespan, color, 0.25, connector).UsingFilled(false).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectHealingSpring, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.25f, lifespan, connector).UsingSkillMode(skill));
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, EffectImages.EffectHealingSpring, 0.25, false);
             }
         }
         // Healing Spring - Active
@@ -746,7 +745,7 @@ internal static class RangerHelper
             foreach (EffectEvent effect in healingSpringsActive)
             {
                 long duration = log.LogMetadata.GW2Build < GW2Builds.March2024BalanceAndCerusLegendary ? 10000 : 5000;
-                (long, long) lifespan = effect.ComputeLifespan(log, duration);
+                lifespan = effect.ComputeLifespan(log, duration);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectHealingSpring);
             }
         }
@@ -756,7 +755,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, FrostTrap);
             foreach (EffectEvent effect in frostTraps)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectFrostTrap);
             }
         }
@@ -766,7 +765,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, FlameTrap);
             foreach (EffectEvent effect in flameTraps)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectFlameTrap);
             }
         }
@@ -776,7 +775,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, VipersNest);
             foreach (EffectEvent effect in vipersNests)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 3000);
+                lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectVipersNest);
             }
         }
@@ -786,7 +785,7 @@ internal static class RangerHelper
             var skill = new SkillModeDescriptor(player, Spec.Ranger, SpikeTrap, SkillModeCategory.CC);
             foreach (EffectEvent effect in spikeTraps)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 2000); // roughly time displayed ingame
+                lifespan = effect.ComputeLifespan(log, 2000); // roughly time displayed ingame
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectSpikeTrap);
             }
         }
@@ -800,11 +799,8 @@ internal static class RangerHelper
                 {
                     if (sublimeConversions2.Any(x => x.IsAtTime(effect)))
                     {
-                        (long, long) lifespan = effect.ComputeLifespan(log, 5000);
-                        var connector = new PositionConnector(effect.Position);
-                        var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                        replay.Decorations.Add(new RectangleDecoration(400, 60, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-                        replay.Decorations.Add(new IconDecoration(EffectImages.EffectSublimeConversion, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                        lifespan = effect.ComputeLifespan(log, 5000);
+                        AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 400, 60, EffectImages.EffectSublimeConversion);
                     }
                 }
             }

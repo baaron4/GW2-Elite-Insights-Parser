@@ -324,6 +324,7 @@ internal static class RevenantHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Revenant;
+        (long start, long end) lifespan;
 
         // Inspiring Reinforcement
         var inspiringReinforcementSkill = new SkillModeDescriptor(player, Spec.Revenant, InspiringReinforcement, SkillModeCategory.ImportantBuffs);
@@ -332,26 +333,19 @@ internal static class RevenantHelper
 
             foreach (EffectEvent effect in inspiringReinforcementParts)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = new PositionConnector(effect.Position);
                 var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(240, 360, lifespan, Colors.DarkTeal.WithAlpha(0.1f).ToString(), connector).UsingRotationConnector(rotationConnector).UsingSkillMode(inspiringReinforcementSkill));
+                replay.Decorations.Add(new RectangleDecoration(240, 360, lifespan, Colors.DarkTeal, 0.1, connector).UsingRotationConnector(rotationConnector).UsingSkillMode(inspiringReinforcementSkill));
             }
         }
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.RevenantInspiringReinforcement, out var inspiringReinforcements))
         {
             foreach (EffectEvent effect in inspiringReinforcements)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = (PositionConnector)new PositionConnector(effect.Position).WithOffset(new(0, -420.0f, 0), true); // 900 units in front, 60 behind
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(240, 960, lifespan, color, 0.5, connector)
-                    .UsingFilled(false)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(inspiringReinforcementSkill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectInspiringReinforcement, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(inspiringReinforcementSkill));
+                AddRectangleSkillDecoration(replay, effect, color, inspiringReinforcementSkill, connector, lifespan, 240, 960, EffectImages.EffectInspiringReinforcement);
             }
         }
 
@@ -361,7 +355,7 @@ internal static class RevenantHelper
             var skill = new SkillModeDescriptor(player, Spec.Revenant, ProtectiveSolaceSkill, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in protectiveSolaceEffectEvents.Where(x => x.IsAroundDst))
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 0, effect.Dst, ProtectiveSolaceTabletBuff); // manually disabled or when no more resources
+                lifespan = effect.ComputeDynamicLifespan(log, 0, effect.Dst, ProtectiveSolaceTabletBuff); // manually disabled or when no more resources
                 var connector = new AgentConnector(effect.Dst);
                 replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.2, connector)
                     .UsingSkillMode(skill));
@@ -382,13 +376,13 @@ internal static class RevenantHelper
                     foreach (EffectEvent hitEffect in eternitysRequiemHits.Where(x => x.Time >= effect.Time && x.Time <= effect.Time + 2800 && !x.IsAroundDst))
                     {
                         positions.Add(hitEffect.Position);
-                        (long, long) lifespanHit = hitEffect.ComputeLifespan(log, 1000);
+                        lifespan = hitEffect.ComputeLifespan(log, 1000);
                         var connector = new PositionConnector(hitEffect.Position);
-                        replay.Decorations.Add(new CircleDecoration(120, lifespanHit, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
+                        replay.Decorations.Add(new CircleDecoration(120, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
                     }
                     if (positions.Count > 0)
                     {
-                        (long, long) lifespan = (effect.Time, effect.Time + 2800);
+                        lifespan = (effect.Time, effect.Time + 2800);
                         var centralConnector = new PositionConnector(positions.Average());
                         replay.Decorations.Add(new IconDecoration(EffectImages.EffectEternitysRequiem, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, centralConnector).UsingSkillMode(skill));
                         // TODO: Find a way to tell the user that the circle is approximative.
@@ -405,11 +399,8 @@ internal static class RevenantHelper
             var skill = new SkillModeDescriptor(player, Spec.Revenant, CoalescenceOfRuin);
             foreach (EffectEvent effect in coalescenceOfRuin)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 2000);
-                var connector = new PositionConnector(effect.Position);
-                var rotation = new AngleConnector(effect.Rotation.Z);
-                replay.Decorations.Add(new RectangleDecoration(180, 400, lifespan, color, 0.5, connector).UsingFilled(false).UsingRotationConnector(rotation).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectCoalescenceOfRuin, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                lifespan = effect.ComputeLifespan(log, 2000);
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 180, 400, EffectImages.EffectCoalescenceOfRuin);
             }
         }
 
@@ -419,7 +410,7 @@ internal static class RevenantHelper
             var skill = new SkillModeDescriptor(player, Spec.Revenant, DropTheHammer, SkillModeCategory.CC);
             foreach (EffectEvent effect in dropTheHammer)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 1220);
+                lifespan = effect.ComputeLifespan(log, 1220);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectDropTheHammer);
             }
         }
@@ -430,7 +421,7 @@ internal static class RevenantHelper
             var skill = new SkillModeDescriptor(player, Spec.Revenant, BlitzMines);
             foreach (EffectEvent effect in abyssalBlitzMines)
             {
-                (long, long) lifespan = effect.ComputeDynamicLifespan(log, 7000);
+                lifespan = effect.ComputeDynamicLifespan(log, 7000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 120, EffectImages.EffectAbyssalBlitzMines);
             }
         }
@@ -442,9 +433,9 @@ internal static class RevenantHelper
             var skillDamage = new SkillModeDescriptor(player, Spec.Revenant, AbyssalBlot);
             foreach (EffectEvent effect in abyssalBlots)
             {
-                (long start, long end) = effect.ComputeLifespan(log, 3000);
-                (long start, long end) lifespanCC = (start, start + 500);
-                (long start, long end) lifespanDamage = (lifespanCC.end, end);
+                lifespan = effect.ComputeLifespan(log, 3000);
+                (long start, long end) lifespanCC = (lifespan.start, lifespan.start + 500);
+                (long start, long end) lifespanDamage = (lifespanCC.end, lifespan.end);
                 // CC on first pulse
                 AddCircleSkillDecoration(replay, effect, color, skillCC, lifespanCC, 240, EffectImages.EffectAbyssalBlot);
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 240, EffectImages.EffectAbyssalBlot);
@@ -470,9 +461,9 @@ internal static class RevenantHelper
                     var hit = abyssalRazeHits.FirstOrDefault(x => x.Time > effect.Time && x.Time < effect.Time + 1000);
                     if (hit != null)
                     {
-                        (long start, long end) lifespanHit = (lifespanWarning.end, lifespanWarning.end + 500);
-                        replay.Decorations.Add(new CircleDecoration(radius, lifespanHit, color, 0.5, connector).UsingSkillMode(skill));
-                        replay.Decorations.Add(new IconDecoration(EffectImages.EffectAbyssalRaze, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespanHit, connector).UsingSkillMode(skill));
+                        lifespan = (lifespanWarning.end, lifespanWarning.end + 500);
+                        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingSkillMode(skill));
+                        replay.Decorations.Add(new IconDecoration(EffectImages.EffectAbyssalRaze, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
                     }
                 }
             }

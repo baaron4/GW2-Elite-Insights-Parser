@@ -197,6 +197,7 @@ internal static class FirebrandHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Guardian;
+        (long start, long end) lifespan;
 
         // Valiant Bulwark
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.FirebrandValiantBulwark, out var valiantBulwarks))
@@ -204,7 +205,7 @@ internal static class FirebrandHelper
             var skill = new SkillModeDescriptor(player, Spec.Firebrand, Chapter3ValiantBulwark, SkillModeCategory.ProjectileManagement);
             foreach (EffectEvent effect in valiantBulwarks)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectValiantBulwark);
             }
         }
@@ -215,7 +216,7 @@ internal static class FirebrandHelper
             var skill = new SkillModeDescriptor(player, Spec.Firebrand, Chapter4StalwartStand, SkillModeCategory.ImportantBuffs);
             foreach (EffectEvent effect in stalwartStands)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectStalwartStand);
             }
         }
@@ -226,7 +227,7 @@ internal static class FirebrandHelper
             var skill = new SkillModeDescriptor(player, Spec.Firebrand, Chapter4ShiningRiver, SkillModeCategory.Heal);
             foreach (EffectEvent effect in shiningRiver)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectShiningRiver);
             }
         }
@@ -237,7 +238,7 @@ internal static class FirebrandHelper
             var skill = new SkillModeDescriptor(player, Spec.Firebrand, Chapter4ScorchedAftermath);
             foreach (EffectEvent effect in scorchedAftermath)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 4000);
+                lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectScorchedAftermath);
             }
         }

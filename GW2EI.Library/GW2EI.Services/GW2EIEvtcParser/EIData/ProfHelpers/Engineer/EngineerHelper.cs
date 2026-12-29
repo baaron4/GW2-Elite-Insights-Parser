@@ -374,6 +374,7 @@ internal static class EngineerHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Engineer;
+        (long start, long end) lifespan;
 
         // Thunderclap
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ScrapperThunderclap, out var thunderclaps))
@@ -382,9 +383,9 @@ internal static class EngineerHelper
             var skillDamage = new SkillModeDescriptor(player, Spec.Engineer, Thunderclap);
             foreach (EffectEvent effect in thunderclaps)
             {
-                (long start, long end) = effect.ComputeLifespan(log, 5000);
-                (long start, long end) lifespanCC = (start, start + 1000);
-                (long start, long end) lifespanDamage = (lifespanCC.end, end);
+                lifespan = effect.ComputeLifespan(log, 5000);
+                (long start, long end) lifespanCC = (lifespan.start, lifespan.start + 1000);
+                (long start, long end) lifespanDamage = (lifespanCC.end, lifespan.end);
                 // CC is only on first tick
                 AddCircleSkillDecoration(replay, effect, color, skillCC, lifespanCC, 240, EffectImages.EffectThunderclap);
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 240, EffectImages.EffectThunderclap);
@@ -455,7 +456,7 @@ internal static class EngineerHelper
     /// <param name="icon">The skill icon.</param>
     private static void AddMineDecoration(ParsedEvtcLog log, CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, string icon)
     {
-        (long, long) lifespan = effect.ComputeDynamicLifespan(log, 60000);
+        (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, 60000);
         AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 120, icon);
     }
 
@@ -472,7 +473,7 @@ internal static class EngineerHelper
     /// <param name="unknownSource">Wether the source skill is known or not.</param>
     private static void AddMineDetonationDecoration(ParsedEvtcLog log, CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, uint radius, bool unknownSource = false)
     {
-        (long, long) lifespan = effect.ComputeLifespan(log, 500);
+        (long start, long end) lifespan = effect.ComputeLifespan(log, 500);
         var connector = new PositionConnector(effect.Position);
         replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
         replay.Decorations.Add(new IconDecoration(EffectImages.EffectDetonateThrowMineOrMineField, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));

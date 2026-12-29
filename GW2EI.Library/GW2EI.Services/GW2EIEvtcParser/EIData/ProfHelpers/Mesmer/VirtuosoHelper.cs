@@ -123,6 +123,7 @@ internal static class VirtuosoHelper
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Mesmer;
+        (long start, long end) lifespan;
 
         // Rain of Swords
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.VirtuosoRainOfSwords, out var rainOfSwords))
@@ -130,7 +131,7 @@ internal static class VirtuosoHelper
             var skill = new SkillModeDescriptor(player, Spec.Virtuoso, RainOfSwords);
             foreach (EffectEvent effect in rainOfSwords)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 6000);
+                lifespan = effect.ComputeLifespan(log, 6000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 280, EffectImages.EffectRainOfSwords);
             }
         }
@@ -140,16 +141,10 @@ internal static class VirtuosoHelper
             var skill = new SkillModeDescriptor(player, Spec.Virtuoso, ThousandCuts);
             foreach (EffectEvent effect in thousandCuts)
             {
-                (long, long) lifespan = effect.ComputeLifespan(log, 5000);
+                lifespan = effect.ComputeLifespan(log, 5000);
                 var connector = (PositionConnector)new PositionConnector(effect.Position).WithOffset(new(0f, 600.0f, 0), true);
-                var rotationConnector = new AngleConnector(effect.Rotation.Z);
                 // 30 units width is a guess
-                replay.Decorations.Add(new RectangleDecoration(30, 1200, lifespan, color, 0.5, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectThousandCuts, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector)
-                    .UsingRotationConnector(rotationConnector)
-                    .UsingSkillMode(skill));
+                AddRectangleSkillDecoration(replay, effect, color, skill, connector, lifespan, 30, 1200, EffectImages.EffectThousandCuts);
             }
         }
     }
