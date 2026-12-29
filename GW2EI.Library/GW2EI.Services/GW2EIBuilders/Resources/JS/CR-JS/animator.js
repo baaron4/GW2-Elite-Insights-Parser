@@ -1008,7 +1008,7 @@ class Animator {
         ctx.globalScale(resolutionMultiplier, resolutionMultiplier);
         bgCtx.globalScale(resolutionMultiplier, resolutionMultiplier);
         if (defaultViewpoint) {
-            this.zoom(defaultViewpoint.s, 0, 0);
+            this._zoom(defaultViewpoint.s, 0, 0);
         }
         this.followTranslation = null;
         this.followRotation = null;
@@ -1165,12 +1165,7 @@ class Animator {
         this.rotate(delta, this.mainCanvas.clientWidth / 2, this.mainCanvas.clientHeight / 2)
     }
 
-    zoomCenter(delta) {
-        this.zoom(delta, this.mainCanvas.clientWidth / 2, this.mainCanvas.clientHeight / 2);
-    }
-
-    zoom(delta, ptX, ptY) {
-        let factor = Math.pow(this._zoomStep, delta);
+    _zoom(factor, ptX, ptY) {
         const ctx = this.mainContext;
         const bgCtx = this.bgContext;
 
@@ -1194,6 +1189,15 @@ class Animator {
         if (this.animation === null) {
             animateCanvas(noUpdateTime);
         }
+    }
+
+    zoomCenter(delta) {
+        this.zoom(delta, this.mainCanvas.clientWidth / 2, this.mainCanvas.clientHeight / 2);
+    }
+
+    zoom(delta, ptX, ptY) {
+        let factor = Math.pow(this._zoomStep, delta);
+        this._zoom(factor, ptX, ptY);
     }
 
     _initMouseEvents() {
