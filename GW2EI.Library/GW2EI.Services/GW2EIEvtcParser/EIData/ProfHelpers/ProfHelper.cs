@@ -1041,11 +1041,8 @@ internal static class ProfHelper
     /// <param name="filled">Rectangle filled.</param>
     internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false)
     {
-        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(Math.Min(width, height) * 0.75));
         var connector = new PositionConnector(effect.Position);
-        var rotationConnector = new AngleConnector(effect.Rotation.Z);
-        replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(filled).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        AddRectangleSkillDecoration(replay, effect, color, skill, connector, lifespan, width, height, icon, opacity, filled);
     }
 
     /// <summary>
