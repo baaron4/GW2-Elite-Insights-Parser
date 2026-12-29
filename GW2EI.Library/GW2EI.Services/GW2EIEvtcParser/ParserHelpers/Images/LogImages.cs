@@ -173,7 +173,7 @@ internal static class LogImages
     internal const string EncounterIconNexusOfEternity = "https://i.imgur.com/V8R8mrF.png";
 
     // Combat Replay Maps
-    internal const string CombatReplayFreezie = "";
+    internal const string CombatReplayFreezie = "https://i.imgur.com/mLAQmVV.png";
     internal const string CombatReplayIcebroodConstruct = "https://i.imgur.com/sXvx6AL.png";
     internal const string CombatReplayKodanBrothers = "https://i.imgur.com/kLjZ7eU.png";
     internal const string CombatReplayFraenirOfJormag = "https://i.imgur.com/kLjZ7eU.png";

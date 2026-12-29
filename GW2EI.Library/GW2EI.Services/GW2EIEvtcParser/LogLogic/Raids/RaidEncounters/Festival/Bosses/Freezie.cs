@@ -44,12 +44,14 @@ internal class Freezie : FestivalRaidEncounterLogic
         LogID |= 0x000001;
     }
 
-    //internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log)
-    //{
-    //    return new CombatReplayMap(CombatReplayFreezie,
-    //                    (1008, 1008),
-    //                    (-1420, 3010, 1580, 6010));
-    //}
+    internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
+    {
+        var crMap = new CombatReplayMap(
+                        (510, 574),
+                        (-5640, 7548.3, -3332, 10151.6)); // This may need some minor adjustements
+        AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayFreezie, crMap, parentMap);
+        return crMap;
+    }
 
     internal override List<InstantCastFinder> GetInstantCastFinders()
     {
