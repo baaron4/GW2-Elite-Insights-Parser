@@ -48,7 +48,7 @@ internal class Freezie : FestivalRaidEncounterLogic
     {
         var crMap = new CombatReplayMap(
                         (510, 574),
-                        (-5600, 11000, -3500, 8200)); // This needs fixing
+                        (-5640, 7548.3, -3332, 10151.6)); // This may need some minor adjustements
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayFreezie, crMap, parentMap);
         return crMap;
     }
