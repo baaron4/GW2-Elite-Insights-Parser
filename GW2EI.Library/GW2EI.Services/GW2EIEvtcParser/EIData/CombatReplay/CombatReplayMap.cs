@@ -32,6 +32,25 @@ public struct Bounds2D<T> where T : INumber<T>
 
 public class CombatReplayMap
 {
+    private const int MinSignificantDigits = 3;
+    private const int MaxSignificantDigits = 12;
+    private const double MaxDimensionInches = 45000.0;
+
+    private static int GetSignificantDigits(Bounds2D<double> bounds)
+    {
+        double maxSpanInch = Math.Max(Math.Abs(bounds.Width), Math.Abs(bounds.Height));
+        if (!double.IsFinite(maxSpanInch) || maxSpanInch <= 0)
+        {
+            return MinSignificantDigits;
+        }
+
+        double t = Math.Clamp(maxSpanInch / MaxDimensionInches, 0.0, 1.0);
+        double digits = MinSignificantDigits + t * (MaxSignificantDigits - MinSignificantDigits);
+        return (int)Math.Round(digits, MidpointRounding.AwayFromZero);
+    }
+
+    private readonly int _significantDigits;
+
     private Bounds2D<int> _pixelSize;
     private Bounds2D<double> _rectInMap;
     public float Width => (float)_rectInMap.Width;
@@ -80,6 +99,7 @@ public class CombatReplayMap
         }
         _pixelSize = urlPixelSize;
         _rectInMap = rectInMap;
+        _significantDigits = GetSignificantDigits(rectInMap);
 #if DEBUG
         if (rectInMap.Height != 0)
         {
@@ -228,9 +248,9 @@ public class CombatReplayMap
             throw new InvalidOperationException("Positions are NaN");
         }
         return new(
-            (float)Math.Round(scaleX * _pixelSize.Width * x, ParserHelper.CombatReplayMapDataDigit),
+            (float)Math.Round(scaleX * _pixelSize.Width * x, _significantDigits),
             // Canvas is Y down
-            (float)Math.Round(scaleY * (_pixelSize.Height - _pixelSize.Height * y), ParserHelper.CombatReplayMapDataDigit)
+            (float)Math.Round(scaleY * (_pixelSize.Height - _pixelSize.Height * y), _significantDigits)
         );
     }
     internal Vector2 GetMapCoordRounded(in Vector2 realPos) => GetMapCoordRounded(realPos.X, realPos.Y);
@@ -238,7 +258,7 @@ public class CombatReplayMap
     public float GetInchToPixel()
     {
         float ratio = (float)(_rectInMap.MaxX - _rectInMap.MinX) / GetPixelMapSize().Width;
-        return (float)Math.Round(1.0f / ratio, ParserHelper.CombatReplayMapDataDigit);
+        return (float)Math.Round(1.0f / ratio, _significantDigits);
     }
 
     internal CombatReplayMap Translate(double x, double y)
