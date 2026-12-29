@@ -1,4 +1,4 @@
-using GW2EIEvtcParser.EIData;
+﻿using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -47,8 +47,8 @@ internal class Freezie : FestivalRaidEncounterLogic
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (510, 574),
-                        (-5640, 7548.3, -3332, 10151.6)); // This may need some minor adjustements
+                        new(510, 574),
+                        new(-5640, 7548.3, -3332, 10151.6)); // This may need some minor adjustements
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayFreezie, crMap, parentMap);
         return crMap;
     }
