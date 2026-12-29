@@ -325,10 +325,7 @@ public class CombatReplayMap
             throw new ArgumentException("Provide at least 2 matching pixel and inch points.");
         }
 
-        double dxPix = pixelBounds.MaxX - pixelBounds.MinX;
-        double dyPix = pixelBounds.MaxY - pixelBounds.MinY;
-
-        if (Math.Abs(dxPix) < 1e-12 || Math.Abs(dyPix) < 1e-12)
+        if (Math.Abs(pixelBounds.Width) < 1e-12 || Math.Abs(pixelBounds.Height) < 1e-12)
         {
             throw new ArgumentException("Pixel bounds must have non-zero width and height.");
         }
@@ -341,7 +338,7 @@ public class CombatReplayMap
 
         for (int i = 0; i < pixelPoints.Length; i++)
         {
-            double u = (pixelPoints[i].X - pixelBounds.MinX) / dxPix;
+            double u = (pixelPoints[i].X - pixelBounds.MinX) / pixelBounds.Width;
             double oneMinusU = 1.0 - u;
             double xInch = inchPoints[i].X;
 
@@ -351,7 +348,7 @@ public class CombatReplayMap
             b0x += oneMinusU * xInch;
             b1x += u * xInch;
 
-            double v = (pixelPoints[i].Y - pixelBounds.MinY) / dyPix;
+            double v = (pixelPoints[i].Y - pixelBounds.MinY) / pixelBounds.Height;
             double oneMinusV = 1.0 - v;
             double yInch = inchPoints[i].Y;
 
