@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -29,7 +29,7 @@ internal class KinfallInstance : Kinfall
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((800, 800), (-18432, -18432, 21504, 21504));
+        var crMap = new CombatReplayMap(new(800, 800), new(-18432, -18432, 21504, 21504));
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplayKinfall, crMap));
         _whisperingShadow.GetCombatMapInternal(log, arenaDecorations, parentCRMap);

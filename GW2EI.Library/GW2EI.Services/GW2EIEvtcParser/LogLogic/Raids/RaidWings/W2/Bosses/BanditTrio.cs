@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -21,35 +21,35 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class BanditTrio : SalvationPass
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstBuffApplyMechanic(ShellShocked, Mech_ShellShockedTrio, new (Symbols.CircleOpen,Colors.DarkGreen), new("Launched", "Shell-Shocked (Launched from pad)", "Shell-Shocked"), Sev2),
-            new PlayerDstBuffApplyMechanic(SlowBurn, Mech_SlowBurn, new (Symbols.StarTriangleDown, Colors.LightPurple), new("SlowBurn.A", "Received Slow Burn", "Slow Burn Application"), Sev1),
-            new PlayerSrcBuffApplyMechanic(SapperBombDamageBuff, Mech_SapperBombOnCage, new (Symbols.CircleCross, Colors.Green), new("Hit Cage", "Hit Cage with Sapper Bomb", "Hit Cage (Sapper Bomb)"), Sev0)
+            new PlayerDstBuffApplyMechanic(ShellShocked, Mech_ShellShockedTrio, new(Symbols.CircleOpen,Colors.DarkGreen), new("Launched", "Shell-Shocked (Launched from pad)", "Shell-Shocked"), Sev2),
+            new PlayerDstBuffApplyMechanic(SlowBurn, Mech_SlowBurn, new(Symbols.StarTriangleDown, Colors.LightPurple), new("SlowBurn.A", "Received Slow Burn", "Slow Burn Application"), Sev1),
+            new PlayerSrcBuffApplyMechanic(SapperBombDamageBuff, Mech_SapperBombOnCage, new(Symbols.CircleCross, Colors.Green), new("Hit Cage", "Hit Cage with Sapper Bomb", "Hit Cage (Sapper Bomb)"), Sev0)
                 .UsingChecker((bae, log) => bae.To.IsSpecies(TargetID.Cage)),
             new MechanicGroup([
                 new MechanicGroup([
-                    new PlayerSrcBuffApplyMechanic(Targeted, Mech_TargetedBerg, new (Symbols.StarSquare, Colors.Pink), new("Targeted.B", "Applied Targeted Buff (Berg)", "Targeted Application (Berg)"), Sev0)
+                    new PlayerSrcBuffApplyMechanic(Targeted, Mech_TargetedBerg, new(Symbols.StarSquare, Colors.Pink), new("Targeted.B", "Applied Targeted Buff (Berg)", "Targeted Application (Berg)"), Sev0)
                         .UsingChecker((bae, log) => bae.To.IsSpecies(TargetID.Berg)),
-                    new PlayerSrcBuffApplyMechanic(Targeted, Mech_TargetedAny, new (Symbols.StarSquare, Colors.Purple), new("Targeted.A", "Applied Targeted Buff (Any)", "Targeted Application (Any)"), Sev1),
+                    new PlayerSrcBuffApplyMechanic(Targeted, Mech_TargetedAny, new(Symbols.StarSquare, Colors.Purple), new("Targeted.A", "Applied Targeted Buff (Any)", "Targeted Application (Any)"), Sev1),
                 ]),
                 new MechanicGroup([
-                    new PlayerCastStartMechanic(Beehive, Mech_BeehiveCast, new (Symbols.Pentagon, Colors.Yellow), new("Beehive.T", "Threw Beehive", "Beehive Throw"), Sev0),
-                    new PlayerSrcHealthDamageHitMechanic(Beehive, Mech_BeehiveOnBerg, new (Symbols.PentagonOpen, Colors.Yellow), new("Beehive.H.B", "Beehive Hits (Berg)", "Beehive Hit (Berg)"), Sev0)
+                    new PlayerCastStartMechanic(Beehive, Mech_BeehiveCast, new(Symbols.Pentagon, Colors.Yellow), new("Beehive.T", "Threw Beehive", "Beehive Throw"), Sev0),
+                    new PlayerSrcHealthDamageHitMechanic(Beehive, Mech_BeehiveOnBerg, new(Symbols.PentagonOpen, Colors.Yellow), new("Beehive.H.B", "Beehive Hits (Berg)", "Beehive Hit (Berg)"), Sev0)
                         .UsingChecker((ahde, log) => ahde.To.IsSpecies(TargetID.Berg)),
-                    new PlayerSrcHealthDamageHitMechanic(Beehive, Mech_Beehive, new (Symbols.PentagonOpen, Colors.LightOrange), new("Beehive.H.A", "Beehive Hits (Any)", "Beehive Hit (Any)"), Sev1)
+                    new PlayerSrcHealthDamageHitMechanic(Beehive, Mech_Beehive, new(Symbols.PentagonOpen, Colors.LightOrange), new("Beehive.H.A", "Beehive Hits (Any)", "Beehive Hit (Any)"), Sev1)
                 ]),
-                new PlayerDstHealthDamageHitMechanic(OverheadSmashBerg, Mech_OverheadSmashBerg, new (Symbols.TriangleLeft,Colors.Orange), new("Smash", "Overhead Smash (CC Attack Berg)","CC Smash"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(OverheadSmashBerg, Mech_OverheadSmashBerg, new(Symbols.TriangleLeft,Colors.Orange), new("Smash", "Overhead Smash (CC Attack Berg)","CC Smash"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(Blind, Mech_BlindZane, new (Symbols.X, Colors.White), new("Blinded", "Blinded by Zane", "Blinded"), Sev1)
+                new PlayerDstBuffApplyMechanic(Blind, Mech_BlindZane, new(Symbols.X, Colors.White), new("Blinded", "Blinded by Zane", "Blinded"), Sev1)
                     .UsingChecker((bae, log) => bae.CreditedBy.IsSpecies(TargetID.Zane)),
-                new PlayerDstHealthDamageHitMechanic(HailOfBulletsZane, Mech_HailOfBulletsZane, new (Symbols.TriangleRightOpen,Colors.Red), new("Zane Cone", "Hail of Bullets (Zane Cone Shot)","Hail of Bullets"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(HailOfBulletsZane, Mech_HailOfBulletsZane, new(Symbols.TriangleRightOpen,Colors.Red), new("Zane Cone", "Hail of Bullets (Zane Cone Shot)","Hail of Bullets"), Sev2),
             ]),
             new MechanicGroup([
-                new PlayerCastStartMechanic(ThrowOilKeg, Mech_ThrowOilKeg, new (Symbols.Hourglass, Colors.LightRed), new("OilKeg.T", "Threw Oil Keg", "Oil Keg Throw"), Sev0),
-                new PlayerDstBuffApplyMechanic(Burning, Mech_BurningNarella, new (Symbols.StarOpen, Colors.Red), new("Burning", "Burned by Narella", "Burning"), Sev1)
+                new PlayerCastStartMechanic(ThrowOilKeg, Mech_ThrowOilKeg, new(Symbols.Hourglass, Colors.LightRed), new("OilKeg.T", "Threw Oil Keg", "Oil Keg Throw"), Sev0),
+                new PlayerDstBuffApplyMechanic(Burning, Mech_BurningNarella, new(Symbols.StarOpen, Colors.Red), new("Burning", "Burned by Narella", "Burning"), Sev1)
                     .UsingChecker((bae, log) => bae.CreditedBy.IsSpecies(TargetID.Narella)),
-                new PlayerDstHealthDamageHitMechanic(FieryVortexNarella, Mech_FieryVortexNarella, new (Symbols.CircleOpen,Colors.Yellow), new("Tornado.N", "Fiery Vortex (Tornado Narella)","Tornado (Narella)"), Sev0, 250),
-                new PlayerDstHealthDamageHitMechanic(FlakShotNarella, Mech_FlakShotNarella, new (Symbols.Diamond, Colors.LightRed), new("Flak", "Flak Shot (Narella)", "Flak Shot Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(FieryVortexNarella, Mech_FieryVortexNarella, new(Symbols.CircleOpen,Colors.Yellow), new("Tornado.N", "Fiery Vortex (Tornado Narella)","Tornado (Narella)"), Sev0, 250),
+                new PlayerDstHealthDamageHitMechanic(FlakShotNarella, Mech_FlakShotNarella, new(Symbols.Diamond, Colors.LightRed), new("Flak", "Flak Shot (Narella)", "Flak Shot Hit"), Sev2),
             ]),
         ]);
     public BanditTrio(int triggerID) : base(triggerID)
@@ -93,8 +93,8 @@ internal class BanditTrio : SalvationPass
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1000, 913),
-                        (-2900, -12251, 2561, -7265));
+                        new(1000, 913),
+                        new(-2900, -12251, 2561, -7265));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayBanditTrio, crMap, parentMap);
         return crMap;
     }

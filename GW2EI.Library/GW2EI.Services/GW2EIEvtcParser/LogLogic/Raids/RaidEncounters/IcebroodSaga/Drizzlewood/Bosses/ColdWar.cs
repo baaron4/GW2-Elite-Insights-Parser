@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using static GW2EIEvtcParser.EIData.Mechanic.MechanicSeverity;
@@ -15,12 +15,12 @@ internal class ColdWar : Drizzlewood
     public ColdWar(int triggerID) : base(triggerID)
     {
         MechanicList.Add(new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(IcyEchoes, Mech_IcyEchoes, new (Symbols.DiamondTall,Colors.Red), new ("Icy.Ech", "Tight stacking damage","Icy Echoes"), Sev2),
-            new PlayerDstHealthDamageHitMechanic(Detonate, Mech_Detonate, new (Symbols.Circle,Colors.Orange), new ("Det.", "Hit by Detonation","Detonate"), Sev2, 50),
-            new PlayerDstHealthDamageHitMechanic(LethalCoalescence, Mech_LethalCoalescence, new (Symbols.Hexagram,Colors.Orange), new ("Leth.Coal.", "Soaked damage","Lethal Coalescence"), Sev0, 50),
-            new PlayerDstHealthDamageHitMechanic(FlameWall, Mech_FlameWall, new (Symbols.Square,Colors.Orange), new ("Flm.Wall", "Stood in Flame Wall","Flame Wall"), Sev1, 50),
-            new PlayerDstHealthDamageHitMechanic(CallAssassins, Mech_CallAssassins, new (Symbols.DiamondTall,Colors.LightRed), new ("Call Ass.", "Hit by Assassins","Call Assassins"), Sev1, 50),
-            new PlayerDstHealthDamageHitMechanic(Charge, Mech_ChargeCW, new (Symbols.DiamondTall,Colors.Orange), new ("Charge!", "Hit by Charge","Charge!"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(IcyEchoes, Mech_IcyEchoes, new(Symbols.DiamondTall,Colors.Red), new("Icy.Ech", "Tight stacking damage","Icy Echoes"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(Detonate, Mech_Detonate, new(Symbols.Circle,Colors.Orange), new("Det.", "Hit by Detonation","Detonate"), Sev2, 50),
+            new PlayerDstHealthDamageHitMechanic(LethalCoalescence, Mech_LethalCoalescence, new(Symbols.Hexagram,Colors.Orange), new("Leth.Coal.", "Soaked damage","Lethal Coalescence"), Sev0, 50),
+            new PlayerDstHealthDamageHitMechanic(FlameWall, Mech_FlameWall, new(Symbols.Square,Colors.Orange), new("Flm.Wall", "Stood in Flame Wall","Flame Wall"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(CallAssassins, Mech_CallAssassins, new(Symbols.DiamondTall,Colors.LightRed), new("Call Ass.", "Hit by Assassins","Call Assassins"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(Charge, Mech_ChargeCW, new(Symbols.DiamondTall,Colors.Orange), new("Charge!", "Hit by Charge","Charge!"), Sev1, 50),
         ])
         );
         Extension = "coldwar";
@@ -32,10 +32,10 @@ internal class ColdWar : Drizzlewood
     /*internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log)
     {
         return new CombatReplayMap(CombatReplayColdWar,
-                        (729, 581),
-                        (-32118, -11470, -28924, -8274),
-                        (-0, -0, 0, 0),
-                        (0, 0, 0, 0));
+                        new(729, 581),
+                        new(-32118, -11470, -28924, -8274),
+                        new(-0, -0, 0, 0),
+                        new(0, 0, 0, 0));
     }*/
 
     internal override List<PhaseData> GetPhases(ParsedEvtcLog log, bool requirePhases)

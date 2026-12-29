@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -19,11 +19,11 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class SpiritRace : SpiritVale
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstHealthDamageHitMechanic(SpiritFog, Mech_SpiritFog, new (Symbols.CircleOpen, Colors.Red), new("SpiritFog.H", "Hit by Spirit Fog", "Spirit Fog Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(SpiritFog, Mech_SpiritFog, new(Symbols.CircleOpen, Colors.Red), new("SpiritFog.H", "Hit by Spirit Fog", "Spirit Fog Hit"), Sev0),
             new MechanicGroup([
-                new AchievementEligibilityMechanic(Ach_OutrunGhost, Mech_OutrunGhostLost, new (Symbols.Diamond, Colors.DarkPink),  new("Outrun.Achiv.L", "Achievement Eligibility: I Can Outrun A...Ghost Lost", "I Can Outrun A...Ghost Lost"))
+                new AchievementEligibilityMechanic(Ach_OutrunGhost, Mech_OutrunGhostLost, new(Symbols.Diamond, Colors.DarkPink),  new("Outrun.Achiv.L", "Achievement Eligibility: I Can Outrun A...Ghost Lost", "I Can Outrun A...Ghost Lost"))
                         .UsingChecker((evt, log) => evt.Lost),
-                new AchievementEligibilityMechanic(Ach_OutrunGhost, Mech_OutrunGhostKept, new (Symbols.Diamond, Colors.Pink),  new("Outrun.Achiv.K", "Achievement Eligibility: I Can Outrun A...Ghost Kept", "I Can Outrun A...Ghost Kept"))
+                new AchievementEligibilityMechanic(Ach_OutrunGhost, Mech_OutrunGhostKept, new(Symbols.Diamond, Colors.Pink),  new("Outrun.Achiv.K", "Achievement Eligibility: I Can Outrun A...Ghost Kept", "I Can Outrun A...Ghost Kept"))
                         .UsingChecker((evt, log) => !evt.Lost)
             ]),
         ]);
@@ -39,8 +39,8 @@ internal class SpiritRace : SpiritVale
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (581, 1193),
-                        (-11188, -13757, -4700, -436));
+                        new(581, 1193),
+                        new(-11188, -13757, -4700, -436));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplaySpiritRun, crMap, parentMap);
         return crMap;
     }

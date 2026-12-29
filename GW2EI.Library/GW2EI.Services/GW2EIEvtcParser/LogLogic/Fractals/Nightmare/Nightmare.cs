@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -16,7 +16,7 @@ internal abstract class Nightmare : FractalLogic
         LogCategoryInformation.SubCategory = SubLogCategory.Nightmare;
         LogID |= LogIDs.FractalMasks.NightmareMask;
         MechanicList.Add(new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic([CascadeOfTorment1, CascadeOfTorment2], Mech_CascadeOfTorment, new (Symbols.CircleOpen,Colors.LightOrange), new("Rings", "Cascade of Torment (Alternating Rings)","Rings"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([CascadeOfTorment1, CascadeOfTorment2], Mech_CascadeOfTorment, new(Symbols.CircleOpen,Colors.LightOrange), new("Rings", "Cascade of Torment (Alternating Rings)","Rings"), Sev1),
         ]));
     }
 

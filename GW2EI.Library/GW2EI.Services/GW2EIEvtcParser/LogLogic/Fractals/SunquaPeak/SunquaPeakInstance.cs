@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -32,7 +32,7 @@ internal class SunquaPeakInstance : SunquaPeak
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((800, 800), (-12288, -12288, 12288, 12288));
+        var crMap = new CombatReplayMap(new(800, 800), new(-12288, -12288, 12288, 12288));
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplaySunquaPeak, crMap));
         var subCrMap = _aiKeeperOfThePeak.GetCombatMapInternal(log, arenaDecorations);
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);

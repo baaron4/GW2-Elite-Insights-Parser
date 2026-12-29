@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using static GW2EIEvtcParser.EIData.Mechanic.MechanicSeverity;
@@ -17,29 +17,29 @@ internal class IcebroodConstruct : Grothmar
     {
         MechanicList.Add(new MechanicGroup([
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(IceArmSwing, Mech_IceArmSwing, new (Symbols.Star, Colors.Orange), new ("A.Swing", "Hit by Ice Arm Swing (Spin)", "Ice Arm Swing"), Sev2)
+                new PlayerDstHealthDamageHitMechanic(IceArmSwing, Mech_IceArmSwing, new(Symbols.Star, Colors.Orange), new("A.Swing", "Hit by Ice Arm Swing (Spin)", "Ice Arm Swing"), Sev2)
                 .WithStabilitySubMechanic(
-                    new SubMechanic(Mech_IceArmSwingCC, new (Symbols.Star, Colors.Yellow), new ("ArmSwing.CC", "Knocked by Ice Arm Swing (Spin)", "Ice Arm Swing"), Sev0),
+                    new SubMechanic(Mech_IceArmSwingCC, new(Symbols.Star, Colors.Yellow), new("ArmSwing.CC", "Knocked by Ice Arm Swing (Spin)", "Ice Arm Swing"), Sev0),
                     false
                 ),
-                new EnemyCastEndMechanic(IceArmSwing, Mech_IceArmSwingCast, new (Symbols.Star, Colors.White), new ("Ice Arm Swing", "Cast Ice Arm Swing (Spin)", "Cast Ice Arm Swing"), Sev3),
+                new EnemyCastEndMechanic(IceArmSwing, Mech_IceArmSwingCast, new(Symbols.Star, Colors.White), new("Ice Arm Swing", "Cast Ice Arm Swing (Spin)", "Cast Ice Arm Swing"), Sev3),
             ]),
-            new PlayerDstHealthDamageHitMechanic(IceShatter, Mech_IceShatter, new (Symbols.TriangleUp, Colors.Pink), new ("Ice Orbs", "Hit by Rotating Ice Shatter (Orbs)", "Ice Shatter (Orbs)"), Sev2, 50),
-            new PlayerDstHealthDamageHitMechanic(IceCrystal, Mech_IceCrystal, new (Symbols.Circle, Colors.LightOrange), new ("I.Crystal", "Hit by Ice Crystal (Chill AoE)", "Ice Crystal"), Sev1, 50),
-            new PlayerDstHealthDamageHitMechanic(Frostbite, Mech_FrostBite, new (Symbols.Square, Colors.Blue), new ("Frostbite.H", "Hit by Frostbite", "Frostbite"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(IceShatter, Mech_IceShatter, new(Symbols.TriangleUp, Colors.Pink), new("Ice Orbs", "Hit by Rotating Ice Shatter (Orbs)", "Ice Shatter (Orbs)"), Sev2, 50),
+            new PlayerDstHealthDamageHitMechanic(IceCrystal, Mech_IceCrystal, new(Symbols.Circle, Colors.LightOrange), new("I.Crystal", "Hit by Ice Crystal (Chill AoE)", "Ice Crystal"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(Frostbite, Mech_FrostBite, new(Symbols.Square, Colors.Blue), new("Frostbite.H", "Hit by Frostbite", "Frostbite"), Sev1),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([IceFrail1, IceFrail2], Mech_IceFrail, new (Symbols.Square, Colors.Orange), new ("I.Flail", "Hit by Ice Flail (Arm Swipe)", "Ice Flail"), Sev1, 50)
+                new PlayerDstHealthDamageHitMechanic([IceFrail1, IceFrail2], Mech_IceFrail, new(Symbols.Square, Colors.Orange), new("I.Flail", "Hit by Ice Flail (Arm Swipe)", "Ice Flail"), Sev1, 50)
                 .WithStabilitySubMechanic(
-                    new SubMechanic(Mech_IceFrailCC, new (Symbols.Square, Colors.Yellow), new ("IceFlail.CC", "Knocked by Ice Flail (Arm Swipe)", "Ice Flail"), Sev0, 50),
+                    new SubMechanic(Mech_IceFrailCC, new(Symbols.Square, Colors.Yellow), new("IceFlail.CC", "Knocked by Ice Flail (Arm Swipe)", "Ice Flail"), Sev0, 50),
                     false
                 )
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(DeadlyIceShockWave, Mech_DeadlyIceShockwave, new (Symbols.CircleOpen, Colors.Red), new ("D.IceWave", "Hit by Deadly Ice Shock Wave", "Deadly Ice Shock Wave"), Sev1),
-                new EnemyCastEndMechanic(DeadlyIceShockWave, Mech_DeadlyIceShockwaveCast, new (Symbols.CircleOpen, Colors.White), new ("Deadly Ice Shock Wave", "Cast Deadly Ice Shock Wave", "Cast Deadly Ice Shock Wave"), Sev3),
-                new PlayerDstHealthDamageHitMechanic([IceShockWave1, IceShockWave2, IceShockWave3], Mech_IceShockwave, new (Symbols.CircleOpen, Colors.LightOrange), new ("ShockWave.H", "Hit by Ice Shock Wave", "Ice Shock Wave"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(DeadlyIceShockWave, Mech_DeadlyIceShockwave, new(Symbols.CircleOpen, Colors.Red), new("D.IceWave", "Hit by Deadly Ice Shock Wave", "Deadly Ice Shock Wave"), Sev1),
+                new EnemyCastEndMechanic(DeadlyIceShockWave, Mech_DeadlyIceShockwaveCast, new(Symbols.CircleOpen, Colors.White), new("Deadly Ice Shock Wave", "Cast Deadly Ice Shock Wave", "Cast Deadly Ice Shock Wave"), Sev3),
+                new PlayerDstHealthDamageHitMechanic([IceShockWave1, IceShockWave2, IceShockWave3], Mech_IceShockwave, new(Symbols.CircleOpen, Colors.LightOrange), new("ShockWave.H", "Hit by Ice Shock Wave", "Ice Shock Wave"), Sev1),
             ]),
-            new PlayerDstHealthDamageHitMechanic([SpinningIce1, SpinningIce2, SpinningIce3, SpinningIce4], Mech_SpinningIce, new (Symbols.CircleOpenDot, Colors.White), new ("SpinIce.H", "Hit by Spinning Ice", "Spinning Ice"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([SpinningIce1, SpinningIce2, SpinningIce3, SpinningIce4], Mech_SpinningIce, new(Symbols.CircleOpenDot, Colors.White), new("SpinIce.H", "Hit by Spinning Ice", "Spinning Ice"), Sev1),
         ])
         );
         Extension = "icebrood";
@@ -51,8 +51,8 @@ internal class IcebroodConstruct : Grothmar
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (729, 581),
-                        (-32118, -11470, -28924, -8924));
+                        new(729, 581),
+                        new(-32118, -11470, -28924, -8924));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayIcebroodConstruct, crMap, parentMap);
         return crMap;
     }

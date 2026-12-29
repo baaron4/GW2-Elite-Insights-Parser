@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -33,7 +33,7 @@ internal class NightmareInstance : Nightmare
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((800, 800), (-6144, -6144, 9216, 9216));
+        var crMap = new CombatReplayMap(new(800, 800), new(-6144, -6144, 9216, 9216));
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplayNightmare, crMap));
         foreach (var subLogic in _subLogics)

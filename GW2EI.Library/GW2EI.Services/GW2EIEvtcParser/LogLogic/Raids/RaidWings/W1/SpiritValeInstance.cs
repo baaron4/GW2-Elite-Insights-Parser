@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -42,7 +42,7 @@ internal class SpiritValeInstance : SpiritVale
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((800, 1961), (-15360, -36864, 5360, 13936));
+        var crMap = new CombatReplayMap(new(800, 1961), new(-15360, -36864, 5360, 13936));
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplaySpiritVale, crMap));
         foreach (var subLogic in _subLogics)

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -20,53 +20,53 @@ internal class Matthias : SalvationPass
     internal readonly MechanicGroup Mechanics = new([
 
 
-            new PlayerDstHealthDamageHitMechanic([OppressiveGazeHuman, OppressiveGazeAbomination], Mech_OpressiveGaze, new (Symbols.Hexagram,Colors.Red), new("Hadouken", "Oppressive Gaze (Hadouken projectile)","Hadouken"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([OppressiveGazeHuman, OppressiveGazeAbomination], Mech_OpressiveGaze, new(Symbols.Hexagram,Colors.Red), new("Hadouken", "Oppressive Gaze (Hadouken projectile)","Hadouken"), Sev0),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_Bloodshards, new (Symbols.DiamondWideOpen,Colors.Magenta), new("Shoot Shards", "Blood Shard projectiles during bubble","Rapid Fire"), Sev1),
-                new PlayerSrcHealthDamageHitMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_BloodshardsReflected, new (Symbols.DiamondWideOpen,Colors.Green), new("Refl.Shards", "Blood Shard projectiles reflected during bubble","Reflected Rapid Fire"), Sev0),
-                new EnemySrcMissileMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_BloodshardsNotReflected, new (Symbols.DiamondWideOpen,Colors.Red), new("N.Refl.Shards", "Blood Shard projectiles not reflected during bubble","Not reflected Rapid Fire"), Sev0)
+                new PlayerDstHealthDamageHitMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_Bloodshards, new(Symbols.DiamondWideOpen,Colors.Magenta), new("Shoot Shards", "Blood Shard projectiles during bubble","Rapid Fire"), Sev1),
+                new PlayerSrcHealthDamageHitMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_BloodshardsReflected, new(Symbols.DiamondWideOpen,Colors.Green), new("Refl.Shards", "Blood Shard projectiles reflected during bubble","Reflected Rapid Fire"), Sev0),
+                new EnemySrcMissileMechanic([BloodShardsHuman, BloodShardsAbomination], Mech_BloodshardsNotReflected, new(Symbols.DiamondWideOpen,Colors.Red), new("N.Refl.Shards", "Blood Shard projectiles not reflected during bubble","Not reflected Rapid Fire"), Sev0)
                     .UsingNotReflected(),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([ShardsOfRageHuman, ShardsOfRageAbomination], Mech_ShardsOfRage, new (Symbols.StarDiamond,Colors.Red), new("Jump Shards", "Shards of Rage (Jump)","Jump Shards"), Sev2, 1000),
-                new PlayerSrcHealthDamageHitMechanic([ShardsOfRageHuman, ShardsOfRageAbomination], Mech_ShardsOfRageReflected, new (Symbols.StarDiamondOpen,Colors.Red), new("Refl.Jump Shards", "Reflected Shards of Rage (Jump)","Reflected Jump Shards"), Sev0)
+                new PlayerDstHealthDamageHitMechanic([ShardsOfRageHuman, ShardsOfRageAbomination], Mech_ShardsOfRage, new(Symbols.StarDiamond,Colors.Red), new("Jump Shards", "Shards of Rage (Jump)","Jump Shards"), Sev2, 1000),
+                new PlayerSrcHealthDamageHitMechanic([ShardsOfRageHuman, ShardsOfRageAbomination], Mech_ShardsOfRageReflected, new(Symbols.StarDiamondOpen,Colors.Red), new("Refl.Jump Shards", "Reflected Shards of Rage (Jump)","Reflected Jump Shards"), Sev0)
                     .WithMinions(),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(FieryVortex, Mech_FieryVortexMatthias, new (Symbols.TriangleDownOpen,Colors.Yellow), new("Tornado.M", "Fiery Vortex (Tornado Matthias)","Tornado (Matthias)"), Sev0, 250),
-                new PlayerDstBuffApplyMechanic(Slow, Mech_IcyPatch, new (Symbols.CircleOpen,Colors.Blue), new("Icy KD", "Knockdown by Icy Patch","Icy Patch KD"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(FieryVortex, Mech_FieryVortexMatthias, new(Symbols.TriangleDownOpen,Colors.Yellow), new("Tornado.M", "Fiery Vortex (Tornado Matthias)","Tornado (Matthias)"), Sev0, 250),
+                new PlayerDstBuffApplyMechanic(Slow, Mech_IcyPatch, new(Symbols.CircleOpen,Colors.Blue), new("Icy KD", "Knockdown by Icy Patch","Icy Patch KD"), Sev0)
                     .UsingBuffChecker(Stability, false)
                     .UsingChecker((br,log) => br.AppliedDuration == 10000),
-                new PlayerDstHealthDamageHitMechanic(Thunder, Mech_StormCloud, new (Symbols.TriangleUpOpen,Colors.Teal), new("Storm", "Thunder Storm hit (air phase)","Storm cloud"), Sev2),
-                new PlayerDstBuffRemoveMechanic(Unbalanced, Mech_StormKD, new (Symbols.Square,Colors.LightPurple), new("KD","Unbalanced (triggered Storm phase Debuff)", "Knockdown"), Sev0,0)
+                new PlayerDstHealthDamageHitMechanic(Thunder, Mech_StormCloud, new(Symbols.TriangleUpOpen,Colors.Teal), new("Storm", "Thunder Storm hit (air phase)","Storm cloud"), Sev2),
+                new PlayerDstBuffRemoveMechanic(Unbalanced, Mech_StormKD, new(Symbols.Square,Colors.LightPurple), new("KD","Unbalanced (triggered Storm phase Debuff)", "Knockdown"), Sev0,0)
                     .UsingBuffChecker(Stability, false)
                     .UsingChecker((br,log) => br.RemovedDuration > 0),
-                new PlayerDstHealthDamageHitMechanic(Surrender, Mech_Surrender, new (Symbols.CircleOpen,Colors.Black), new("Spirit", "Surrender (hit by walking Spirit)","Spirit hit"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(Surrender, Mech_Surrender, new(Symbols.CircleOpen,Colors.Black), new("Spirit", "Surrender (hit by walking Spirit)","Spirit hit"), Sev0)
             ]),
-            new PlayerDstBuffApplyMechanic(UnstableBloodMagic, Mech_UnstableBloodMagic, new (Symbols.Diamond,Colors.Red), new("Well", "Unstable Blood Magic application","Well"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(WellOfTheProfane, Mech_WellOfTheProfane, new (Symbols.DiamondOpen,Colors.Red), new("Well dmg", "Unstable Blood Magic AoE hit","Stood in Well"), Sev0),
+            new PlayerDstBuffApplyMechanic(UnstableBloodMagic, Mech_UnstableBloodMagic, new(Symbols.Diamond,Colors.Red), new("Well", "Unstable Blood Magic application","Well"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(WellOfTheProfane, Mech_WellOfTheProfane, new(Symbols.DiamondOpen,Colors.Red), new("Well dmg", "Unstable Blood Magic AoE hit","Stood in Well"), Sev0),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(CorruptionBuff, Mech_CorruptionBuff, new (Symbols.Circle,Colors.LightOrange), new("Corruption", "Corruption Application","Corruption"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(CorruptionDamage, Mech_CorruptionDamage, new (Symbols.CircleOpen,Colors.LightOrange), new("Corr. dmg", "Hit by Corruption AoE","Corruption dmg"), Sev0),
+                new PlayerDstBuffApplyMechanic(CorruptionBuff, Mech_CorruptionBuff, new(Symbols.Circle,Colors.LightOrange), new("Corruption", "Corruption Application","Corruption"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(CorruptionDamage, Mech_CorruptionDamage, new(Symbols.CircleOpen,Colors.LightOrange), new("Corr. dmg", "Hit by Corruption AoE","Corruption dmg"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(MatthiasSacrifice, Mech_MatthiasSacrifice, new (Symbols.DiamondTall,Colors.DarkTeal), new("Sacrifice", "Sacrifice (Breakbar)","Sacrifice"), Sev1),
-                new PlayerDstBuffRemoveMechanic(MatthiasSacrifice, Mech_MatthiasSacrificeSuccess, new (Symbols.DiamondTall,Colors.DarkGreen), new("CC.End","Sacrifice (Breakbar) ended", "Sacrifice End"), Sev0)
+                new PlayerDstBuffApplyMechanic(MatthiasSacrifice, Mech_MatthiasSacrifice, new(Symbols.DiamondTall,Colors.DarkTeal), new("Sacrifice", "Sacrifice (Breakbar)","Sacrifice"), Sev1),
+                new PlayerDstBuffRemoveMechanic(MatthiasSacrifice, Mech_MatthiasSacrificeSuccess, new(Symbols.DiamondTall,Colors.DarkGreen), new("CC.End","Sacrifice (Breakbar) ended", "Sacrifice End"), Sev0)
                     .UsingChecker((br,log) => br.RemovedDuration > 25 && !log.CombatData.GetDeadEvents(br.To).Any(x => br.IsAtTime(x))),
-                new PlayerDstBuffRemoveMechanic(MatthiasSacrifice, Mech_MatthiasSacrificeFail, new (Symbols.DiamondTall,Colors.Red), new("CC.Fail","Sacrifice time ran out", "Sacrificed"), Sev0)
+                new PlayerDstBuffRemoveMechanic(MatthiasSacrifice, Mech_MatthiasSacrificeFail, new(Symbols.DiamondTall,Colors.Red), new("CC.Fail","Sacrifice time ran out", "Sacrificed"), Sev0)
                     .UsingChecker( (br,log) => br.RemovedDuration <= 25 || log.CombatData.GetDeadEvents(br.To).Any(x => br.IsAtTime(x))),
             ]),
-            //new Mechanic(Unbalanced, "Unbalanced", Mechanic.MechType.PlayerOnPlayer, ParseEnum.BossIDS.Matthias, new (Symbols.Square,"rgb(0,140,0)"), new("KD","Unbalanced (triggered Storm phase Debuff) only on successful interrupt", "Knockdown (interrupt)",0,(condition => condition.getCombatItem().Result == ParseEnum.Result.Interrupt)),
-            //new Mechanic(Unbalanced, "Unbalanced", ParseEnum.BossIDS.Matthias, new (Symbols.Square,"rgb(0,140,0)"), new("KD","Unbalanced (triggered Storm phase Debuff) only on successful interrupt", "Knockdown (interrupt)",0,(condition => condition.getDLog().GetResult() == ParseEnum.Result.Interrupt)),
-            //new Mechanic(BloodFueled, "Blood Fueled", ParseEnum.BossIDS.Matthias, new (Symbols.Square,Color.Red), new("Ate Reflects(good)",0),//human //Applied at the same time as Backflip Shards since it is the buff applied by them, can be omitted imho
-            //new Mechanic(BloodFueledAbo, "Blood Fueled", ParseEnum.BossIDS.Matthias, new (Symbols.Square,Color.Red), new("Ate Reflects(good)",0),//abom
+            //new Mechanic(Unbalanced, "Unbalanced", Mechanic.MechType.PlayerOnPlayer, ParseEnum.BossIDS.Matthias, new(Symbols.Square,"rgb(0,140,0)"), new("KD","Unbalanced (triggered Storm phase Debuff) only on successful interrupt", "Knockdown (interrupt)",0,(condition => condition.getCombatItem().Result == ParseEnum.Result.Interrupt)),
+            //new Mechanic(Unbalanced, "Unbalanced", ParseEnum.BossIDS.Matthias, new(Symbols.Square,"rgb(0,140,0)"), new("KD","Unbalanced (triggered Storm phase Debuff) only on successful interrupt", "Knockdown (interrupt)",0,(condition => condition.getDLog().GetResult() == ParseEnum.Result.Interrupt)),
+            //new Mechanic(BloodFueled, "Blood Fueled", ParseEnum.BossIDS.Matthias, new(Symbols.Square,Color.Red), new("Ate Reflects(good)",0),//human //Applied at the same time as Backflip Shards since it is the buff applied by them, can be omitted imho
+            //new Mechanic(BloodFueledAbo, "Blood Fueled", ParseEnum.BossIDS.Matthias, new(Symbols.Square,Color.Red), new("Ate Reflects(good)",0),//abom
             new MechanicGroup([
-                new EnemyDstBuffApplyMechanic([BloodShield, BloodShieldAbo], Mech_BloodShield, new (Symbols.Octagon,Colors.Red), new("Bubble", "Blood Shield (protective bubble)","Bubble"), Sev3, 100)
+                new EnemyDstBuffApplyMechanic([BloodShield, BloodShieldAbo], Mech_BloodShield, new(Symbols.Octagon,Colors.Red), new("Bubble", "Blood Shield (protective bubble)","Bubble"), Sev3, 100)
                     .UsingChecker((ba, log) => !ba.To.HasBuff(log, BloodShield, ba.Time - 100) && !ba.To.HasBuff(log, BloodShieldAbo, ba.Time - 100)),
-                new EnemyDstBuffRemoveMechanic([BloodShield, BloodShieldAbo], Mech_BloodShieldRemove, new (Symbols.Octagon,Colors.Green), new("Lost Bubble", "Lost Blood Shield (protective bubble)","Lost Bubble"), Sev1, 100),
-                new PlayerSrcBuffRemoveSingleFromMechanic([BloodShield, BloodShieldAbo], Mech_BloodShieldStackRemoved, new (Symbols.Octagon,Colors.Blue), new("Rmv.Sh.Stck","Removed Blood Shield (protective bubble) Stack", "Removed Bubble Stack"), Sev0),
+                new EnemyDstBuffRemoveMechanic([BloodShield, BloodShieldAbo], Mech_BloodShieldRemove, new(Symbols.Octagon,Colors.Green), new("Lost Bubble", "Lost Blood Shield (protective bubble)","Lost Bubble"), Sev1, 100),
+                new PlayerSrcBuffRemoveSingleFromMechanic([BloodShield, BloodShieldAbo], Mech_BloodShieldStackRemoved, new(Symbols.Octagon,Colors.Blue), new("Rmv.Sh.Stck","Removed Blood Shield (protective bubble) Stack", "Removed Bubble Stack"), Sev0),
             ]),
-            new PlayerDstBuffApplyMechanic(ZealousBenediction, Mech_ZealousBenediction, new (Symbols.Circle,Colors.Yellow), new("Bombs", "Zealous Benediction (Expanding bombs)","Bomb"), Sev0,0),
+            new PlayerDstBuffApplyMechanic(ZealousBenediction, Mech_ZealousBenediction, new(Symbols.Circle,Colors.Yellow), new("Bombs", "Zealous Benediction (Expanding bombs)","Bomb"), Sev0,0),
         ]);
     public Matthias(int triggerID) : base(triggerID)
     {
@@ -81,8 +81,8 @@ internal class Matthias : SalvationPass
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (880, 880),
-                        (-7248, 4585, -4625, 7207));
+                        new(880, 880),
+                        new(-7248, 4585, -4625, 7207));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayMatthias, crMap, parentMap);
         return crMap;
     }

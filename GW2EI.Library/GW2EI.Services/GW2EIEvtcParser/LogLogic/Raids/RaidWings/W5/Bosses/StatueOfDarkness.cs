@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -18,18 +18,18 @@ internal class StatueOfDarkness : HallOfChains
 {
     internal readonly MechanicGroup Mechanics = new([
 
-            new PlayerDstBuffApplyMechanic(Fear, Mech_FearedByEyes, new (Symbols.StarSquare,Colors.Black), new("Feared", "Feared by Eye Teleport Skill","Feared"), Sev0),
+            new PlayerDstBuffApplyMechanic(Fear, Mech_FearedByEyes, new(Symbols.StarSquare,Colors.Black), new("Feared", "Feared by Eye Teleport Skill","Feared"), Sev0),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(LightCarrier, Mech_LightCarrier, new (Symbols.CircleOpen,Colors.Yellow), new("Light Orb", "Light Carrier (picked up a light orb)","Picked up orb"), Sev1),
-                new PlayerCastStartMechanic(Flare, Mech_Flare, new (Symbols.Circle,Colors.Green), new("Detonate", "Flare (detonate light orb to incapacitate eye)","Detonate orb"), Sev0)
+                new PlayerDstBuffApplyMechanic(LightCarrier, Mech_LightCarrier, new(Symbols.CircleOpen,Colors.Yellow), new("Light Orb", "Light Carrier (picked up a light orb)","Picked up orb"), Sev1),
+                new PlayerCastStartMechanic(Flare, Mech_Flare, new(Symbols.Circle,Colors.Green), new("Detonate", "Flare (detonate light orb to incapacitate eye)","Detonate orb"), Sev0)
                     .UsingChecker((evt, log) => !evt.IsInterrupted),
             ]),
-            new PlayerDstHealthDamageHitMechanic(PiercingShadow, Mech_PiercingShadow, new (Symbols.HexagramOpen,Colors.Blue), new("Spin.SoD", "Piercing Shadow (damaging spin to all players in sight)","Eye Spin"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(DeepAbyss, Mech_DeepAbyss, new (Symbols.TriangleRightOpen,Colors.Red), new("Beam", "Deep Abyss (ticking eye beam)","Eye Beam"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(PiercingShadow, Mech_PiercingShadow, new(Symbols.HexagramOpen,Colors.Blue), new("Spin.SoD", "Piercing Shadow (damaging spin to all players in sight)","Eye Spin"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(DeepAbyss, Mech_DeepAbyss, new(Symbols.TriangleRightOpen,Colors.Red), new("Beam", "Deep Abyss (ticking eye beam)","Eye Beam"), Sev1),
             new MechanicGroup([
-                new PlayerSrcBuffApplyMechanic([Daze, Fear, Knockdown], Mech_HardCCFate, new (Symbols.TriangleUp,Colors.Red), new("Hard CC Fate", "Applied Daze/Fear/Knockdown on Eye of Fate","CC Fate"), Sev0, 50)
+                new PlayerSrcBuffApplyMechanic([Daze, Fear, Knockdown], Mech_HardCCFate, new(Symbols.TriangleUp,Colors.Red), new("Hard CC Fate", "Applied Daze/Fear/Knockdown on Eye of Fate","CC Fate"), Sev0, 50)
                     .UsingChecker((ba, log) => ba.To.IsSpecies(TargetID.EyeOfFate)),
-                new PlayerSrcBuffApplyMechanic([Daze, Fear, Knockdown], Mech_HardCCJudge, new (Symbols.Square,Colors.Red), new("Hard CC Judge", "Applied Daze/Fear/Knockdown on Eye of Judgement","CC Judge"), Sev0, 50)
+                new PlayerSrcBuffApplyMechanic([Daze, Fear, Knockdown], Mech_HardCCJudge, new(Symbols.Square,Colors.Red), new("Hard CC Judge", "Applied Daze/Fear/Knockdown on Eye of Judgement","CC Judge"), Sev0, 50)
                     .UsingChecker((ba, log) => ba.To.IsSpecies(TargetID.EyeOfJudgement)),
             ]),
         //47857 <- teleport + fear skill? 
@@ -46,8 +46,8 @@ internal class StatueOfDarkness : HallOfChains
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (809, 1000),
-                        (11664, -2108, 16724, 4152));
+                        new(809, 1000),
+                        new(11664, -2108, 16724, 4152));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayStatueOfDarkness, crMap, parentMap);
         return crMap;
     }

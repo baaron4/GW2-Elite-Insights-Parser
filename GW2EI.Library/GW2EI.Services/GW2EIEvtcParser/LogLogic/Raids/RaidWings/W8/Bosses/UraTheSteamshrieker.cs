@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -27,82 +27,82 @@ internal class UraTheSteamshrieker : MountBalrior
     internal readonly MechanicGroup Mechanics = new([
             // Sulfuric Geysers
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(SulfuricEruption, Mech_SulfuricEruption, new (Symbols.StarOpen, Colors.LightBlue), new("SulfErup.H", "Hit by Sulfuric Eruption (Geyser Spawn)", "Sulfuric Eruption Hit"), Sev3),
-                new PlayerDstHealthDamageHitMechanic(EruptionVent, Mech_EruptionVent, new (Symbols.TriangleNW, Colors.DarkPink), new("ErupVent.H", "Hit by Eruption Vent (Geyser Shockwave)", "Eruption Vent Hit"), Sev2),
-                new PlayerDstEffectMechanic([EffectGUIDs.UraSulfuricGeyserTarget, EffectGUIDs.UraSulfuricGeyserTargetCM], Mech_SulfuricGeyserTarget, new (Symbols.Hexagon, Colors.Blue), new("SulfGey.T", "Targeted by Sulfuric Geyser (Spawn)", "Sulfuric Geyser Spawn Target"), Sev2),
-                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_SulfuricGeyserCrustDispel, new (Symbols.CircleCrossOpen, Colors.White), new("Dispel.Sulf", "Dispelled Sulfuric Geyser (Removed Hardened Crust)", "Dispelled Sulfuric Geyser"), Sev3)
+                new PlayerDstHealthDamageHitMechanic(SulfuricEruption, Mech_SulfuricEruption, new(Symbols.StarOpen, Colors.LightBlue), new("SulfErup.H", "Hit by Sulfuric Eruption (Geyser Spawn)", "Sulfuric Eruption Hit"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(EruptionVent, Mech_EruptionVent, new(Symbols.TriangleNW, Colors.DarkPink), new("ErupVent.H", "Hit by Eruption Vent (Geyser Shockwave)", "Eruption Vent Hit"), Sev2),
+                new PlayerDstEffectMechanic([EffectGUIDs.UraSulfuricGeyserTarget, EffectGUIDs.UraSulfuricGeyserTargetCM], Mech_SulfuricGeyserTarget, new(Symbols.Hexagon, Colors.Blue), new("SulfGey.T", "Targeted by Sulfuric Geyser (Spawn)", "Sulfuric Geyser Spawn Target"), Sev2),
+                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_SulfuricGeyserCrustDispel, new(Symbols.CircleCrossOpen, Colors.White), new("Dispel.Sulf", "Dispelled Sulfuric Geyser (Removed Hardened Crust)", "Dispelled Sulfuric Geyser"), Sev3)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.SulfuricGeyser)),
                 new MechanicGroup([
-                    new AchievementEligibilityMechanic(Ach_HopscotchMaster, Mech_HopscotchLost, new (Symbols.TriangleSW, Colors.DarkPink), new("Achiv.Hop.L", "Achievement Eligibility: Hopscotch Master Lost", "Achiv: Hopscotch Master Lost"))
+                    new AchievementEligibilityMechanic(Ach_HopscotchMaster, Mech_HopscotchLost, new(Symbols.TriangleSW, Colors.DarkPink), new("Achiv.Hop.L", "Achievement Eligibility: Hopscotch Master Lost", "Achiv: Hopscotch Master Lost"))
                         .UsingChecker((evt, log) => evt.Lost),
-                    new AchievementEligibilityMechanic(Ach_HopscotchMaster, Mech_HopscotchKept, new (Symbols.TriangleSW, Colors.Pink), new("Achiv.Hop.K", "Achievement Eligibility: Hopscotch Master Kept", "Achiv: Hopscotch Master Kept"))
+                    new AchievementEligibilityMechanic(Ach_HopscotchMaster, Mech_HopscotchKept, new(Symbols.TriangleSW, Colors.Pink), new("Achiv.Hop.K", "Achievement Eligibility: Hopscotch Master Kept", "Achiv: Hopscotch Master Kept"))
                         .UsingChecker((evt, log) => !evt.Lost)
                 ]),
             ]),
             // Titanspawn Geysers
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(CreateTitanspawnGeyser, Mech_CreateTitanspawnGeyser, new (Symbols.CircleXOpen, Colors.Orange), new("UraJump.H", "Hit by Create Titanspawn Geyser AoE (Ura jump in place)", "Create Titanspawn Geyser Hit"), Sev3)
+                new PlayerDstHealthDamageHitMechanic(CreateTitanspawnGeyser, Mech_CreateTitanspawnGeyser, new(Symbols.CircleXOpen, Colors.Orange), new("UraJump.H", "Hit by Create Titanspawn Geyser AoE (Ura jump in place)", "Create Titanspawn Geyser Hit"), Sev3)
                     .WithStabilitySubMechanic(
-                        new SubMechanic(Mech_CreateTitanspawnGeyserNoStab, new (Symbols.CircleXOpen, Colors.LightOrange), new("UraJump.CC", "CC by Create Titanspawn Geyser AoE (Ura jump in place)", "Create Titanspawn Geyser CC"), Sev0),
+                        new SubMechanic(Mech_CreateTitanspawnGeyserNoStab, new(Symbols.CircleXOpen, Colors.LightOrange), new("UraJump.CC", "CC by Create Titanspawn Geyser AoE (Ura jump in place)", "Create Titanspawn Geyser CC"), Sev0),
                         false
                     ),
-                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_TitanspawnGeyserCrustDispel, new (Symbols.CircleX, Colors.White), new("Dispel.Titn", "Dispelled Titanspawn Geyser (Removed Hardened Crust)", "Dispelled Titanspawn Geyser"), Sev1)
+                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_TitanspawnGeyserCrustDispel, new(Symbols.CircleX, Colors.White), new("Dispel.Titn", "Dispelled Titanspawn Geyser (Removed Hardened Crust)", "Dispelled Titanspawn Geyser"), Sev1)
                     .UsingChecker((brae, log) => brae.To.IsAnySpecies([TargetID.TitanspawnGeyser, TargetID.TitanspawnGeyserGadget])),
-                new PlayerBreakbarDamageMechanic(Mech_TitanspawnGeyserBreakbarDamage, new (Symbols.StarDiamond, Colors.White), new("Titn.BrkDmg", "Breakbar Damage done against Titanspawn Geysers", "Breakbar Damage Titanspawn Geysers"), Sev1, (log, a) => log.CombatData.GetBreakbarDamageData(a))
+                new PlayerBreakbarDamageMechanic(Mech_TitanspawnGeyserBreakbarDamage, new(Symbols.StarDiamond, Colors.White), new("Titn.BrkDmg", "Breakbar Damage done against Titanspawn Geysers", "Breakbar Damage Titanspawn Geysers"), Sev1, (log, a) => log.CombatData.GetBreakbarDamageData(a))
                     .UsingChecker((brae, log) => brae.To.IsAnySpecies([TargetID.TitanspawnGeyser, TargetID.TitanspawnGeyserGadget]))
                     .UsingWeight(),
             ]),
             // Toxic Geysers
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([ToxicGeyser1, ToxicGeyser2, ToxicGeyserCM], Mech_ToxicGeyser, new (Symbols.StarSquare, Colors.GreenishYellow), new("ToxGeyser.H", "Hit by Toxic Geyser", "Toxic Geyser Hit"), Sev3),
-                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_ToxicGeyserCrustDispel, new (Symbols.CircleCross, Colors.White), new("Dispel.Toxc", "Dispelled Toxic Geyser (Removed Hardened Crust)", "Dispelled Toxic Geyser"), Sev0)
+                new PlayerDstHealthDamageHitMechanic([ToxicGeyser1, ToxicGeyser2, ToxicGeyserCM], Mech_ToxicGeyser, new(Symbols.StarSquare, Colors.GreenishYellow), new("ToxGeyser.H", "Hit by Toxic Geyser", "Toxic Geyser Hit"), Sev3),
+                new PlayerSrcBuffRemoveFromMechanic(HardenedCrust, Mech_ToxicGeyserCrustDispel, new(Symbols.CircleCross, Colors.White), new("Dispel.Toxc", "Dispelled Toxic Geyser (Removed Hardened Crust)", "Dispelled Toxic Geyser"), Sev0)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.ToxicGeyser)),
-                new PlayerBreakbarDamageMechanic(Mech_ToxicGeyserBreakbarDamage, new (Symbols.StarSquare, Colors.White), new("Toxc.BrkDmg", "Breakbar Damage done against Toxic Geysers", "Breakbar Damage Toxic Geysers"), Sev0, (log, a) => log.CombatData.GetBreakbarDamageData(a))
+                new PlayerBreakbarDamageMechanic(Mech_ToxicGeyserBreakbarDamage, new(Symbols.StarSquare, Colors.White), new("Toxc.BrkDmg", "Breakbar Damage done against Toxic Geysers", "Breakbar Damage Toxic Geysers"), Sev0, (log, a) => log.CombatData.GetBreakbarDamageData(a))
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.ToxicGeyser))
                     .UsingWeight(),
             ]),
             // Ura
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(ScaldingAura, Mech_ScaldingAura, new (Symbols.Pentagon, Colors.LightPink), new("ScalAura.H", "Hit by Scalding Aura (Ura's Hitbox)", "Scalding Aura Hit"), Sev3),
-                new PlayerDstBuffApplyMechanic(SulfuricAcid, Mech_SulfuricAcid, new (Symbols.TriangleNEOpen, Colors.Purple), new("SulfAcid.A", "Received Sulfuric Acid", "Sulfuric Acid Application"), Sev3),
-                new PlayerDstHealthDamageHitMechanic(SulfuricFroth, Mech_SulfuricFroth, new (Symbols.TriangleLeft, Colors.LightGrey), new("SulfFroth.H", "Hit by Sulfuric Froth (Acid Projectile from Ura)", "Sulfuric Froth Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(ScaldingAura, Mech_ScaldingAura, new(Symbols.Pentagon, Colors.LightPink), new("ScalAura.H", "Hit by Scalding Aura (Ura's Hitbox)", "Scalding Aura Hit"), Sev3),
+                new PlayerDstBuffApplyMechanic(SulfuricAcid, Mech_SulfuricAcid, new(Symbols.TriangleNEOpen, Colors.Purple), new("SulfAcid.A", "Received Sulfuric Acid", "Sulfuric Acid Application"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(SulfuricFroth, Mech_SulfuricFroth, new(Symbols.TriangleLeft, Colors.LightGrey), new("SulfFroth.H", "Hit by Sulfuric Froth (Acid Projectile from Ura)", "Sulfuric Froth Hit"), Sev2),
             ]),
             // Steam Prison
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(SteamPrison, Mech_SteamPrison, new (Symbols.CircleOpenDot, Colors.Orange), new("Ste.Prison.H", "Hit by Steam Prison", "Steam Prison Hit"), Sev1),
-                new PlayerDstEffectMechanic(EffectGUIDs.UraSteamPrisonIndicator, Mech_SteamPrisonTarget, new (Symbols.CircleOpenDot, Colors.LightOrange), new("Ste.Prison.T", "Targeted by Steam Prison (Ring)", "Steam Prison Target"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(SteamPrison, Mech_SteamPrison, new(Symbols.CircleOpenDot, Colors.Orange), new("Ste.Prison.H", "Hit by Steam Prison", "Steam Prison Hit"), Sev1),
+                new PlayerDstEffectMechanic(EffectGUIDs.UraSteamPrisonIndicator, Mech_SteamPrisonTarget, new(Symbols.CircleOpenDot, Colors.LightOrange), new("Ste.Prison.T", "Targeted by Steam Prison (Ring)", "Steam Prison Target"), Sev2),
             ]),
             // Pressure Blast
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(PressureBlastTargetBuff, Mech_PressureBlastTarget, new (Symbols.CircleOpen, Colors.LightBlue), new("Pres.Blast.T", "Targeted by Pressure Blast (Bubbles)", "Pressure Blast Target"), Sev1),
-                new PlayerDstBuffApplyMechanic(PressureBlastBubbleBuff, Mech_PressureBlastBubble, new (Symbols.CircleOpen, Colors.Blue), new("Pres.Blast.Up", "Lifted in a bubble by Pressure Blast", "Pressure Blast Bubble"), Sev0),
-                new PlayerSrcBuffRemoveFromMechanic(PressureBlastBubbleBuff, Mech_PressureBlastBubbleRemoved, new (Symbols.CircleOpen, Colors.White), new("Dispel.P", "Dispelled Player (Removed Pressure Blast)", "Dispelled Player"), Sev0, 50)
+                new PlayerDstBuffApplyMechanic(PressureBlastTargetBuff, Mech_PressureBlastTarget, new(Symbols.CircleOpen, Colors.LightBlue), new("Pres.Blast.T", "Targeted by Pressure Blast (Bubbles)", "Pressure Blast Target"), Sev1),
+                new PlayerDstBuffApplyMechanic(PressureBlastBubbleBuff, Mech_PressureBlastBubble, new(Symbols.CircleOpen, Colors.Blue), new("Pres.Blast.Up", "Lifted in a bubble by Pressure Blast", "Pressure Blast Bubble"), Sev0),
+                new PlayerSrcBuffRemoveFromMechanic(PressureBlastBubbleBuff, Mech_PressureBlastBubbleRemoved, new(Symbols.CircleOpen, Colors.White), new("Dispel.P", "Dispelled Player (Removed Pressure Blast)", "Dispelled Player"), Sev0, 50)
                     .UsingChecker((brae, log) => brae.To.IsPlayer),
             ]),
             // Dispel
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(Deterrence, Mech_Deterrence, new (Symbols.Diamond, Colors.LightRed), new("Pick-up Shard", "Picked up the Bloodstone Shard", "Bloodstone Shard Pick-up"), Sev4, 0)
+                new PlayerDstBuffApplyMechanic(Deterrence, Mech_Deterrence, new(Symbols.Diamond, Colors.LightRed), new("Pick-up Shard", "Picked up the Bloodstone Shard", "Bloodstone Shard Pick-up"), Sev4, 0)
                     .UsingTimeClamper((time, log, encounterPhase) => Math.Max(encounterPhase.Start, time)),
-                new PlayerDstBuffApplyMechanic(BloodstoneSaturation, Mech_BloodstoneSaturation, new (Symbols.Diamond, Colors.DarkPurple), new("Dispel", "Used Dispel (SAK)", "Used Dispel"), Sev4, 0),
+                new PlayerDstBuffApplyMechanic(BloodstoneSaturation, Mech_BloodstoneSaturation, new(Symbols.Diamond, Colors.DarkPurple), new("Dispel", "Used Dispel (SAK)", "Used Dispel"), Sev4, 0),
             ]),
             // Fumaroller
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(BreakingGround, Mech_BreakingGround, new (Symbols.Star, Colors.Red), new("BreGround.H", "Hit by Breaking Ground (Fumaroller 8 pointed star)", "Breaking Ground Hit"), Sev0, 50),
-                new PlayerDstHealthDamageHitMechanic(MantleGrinder, Mech_MantleGrinder, new (Symbols.HourglassOpen, Colors.DarkPurple), new("MantGrind.H", "Hit by Mantle Grinder (Fumaroller Roll)", "Mantle Grinder Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(FullSteam, Mech_FullSteam, new (Symbols.Octagon, Colors.GreyishGreen), new("FullSteam.H", "Hit by Full Steam (Fumaroller Dash)", "Full Steam Hit"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(BreakingGround, Mech_BreakingGround, new(Symbols.Star, Colors.Red), new("BreGround.H", "Hit by Breaking Ground (Fumaroller 8 pointed star)", "Breaking Ground Hit"), Sev0, 50),
+                new PlayerDstHealthDamageHitMechanic(MantleGrinder, Mech_MantleGrinder, new(Symbols.HourglassOpen, Colors.DarkPurple), new("MantGrind.H", "Hit by Mantle Grinder (Fumaroller Roll)", "Mantle Grinder Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(FullSteam, Mech_FullSteam, new(Symbols.Octagon, Colors.GreyishGreen), new("FullSteam.H", "Hit by Full Steam (Fumaroller Dash)", "Full Steam Hit"), Sev1)
                     .UsingBuffChecker(Stability, false),
             ]),
             // Ventshot
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(PressureRelease, Mech_PressureRelease, new (Symbols.CircleOpenDot, Colors.CobaltBlue), new("PresRel.H", "Hit by Pressure Release (Ventshot Jump AoE)", "Pressure Release Hit"), Sev3),
-                new PlayerDstHealthDamageHitMechanic(ForcedEruption, Mech_ForcedEruption, new (Symbols.PentagonOpen, Colors.Blue), new("ForcErup.H", "Hit by Forced Eruption (Ventshot Homing Orb)", "Forced Eruption Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(SearingSnipe, Mech_SnearingSnipe, new (Symbols.StarTriangleUpOpen, Colors.LightBlue), new("SearSnipe.H", "Hit by Searing Snipe (Ventshot Projectile)", "Searing Snipe Hit"), Sev2, 50),
-                new PlayerDstHealthDamageHitMechanic(StoneSlamConeKnockback, Mech_StoneSlamCone, new (Symbols.TriangleLeft, Colors.Orange), new("StnSlam.CC", "CC by Stone Slam (Ventshot Cone)", "Stone Slam CC"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(PressureRelease, Mech_PressureRelease, new(Symbols.CircleOpenDot, Colors.CobaltBlue), new("PresRel.H", "Hit by Pressure Release (Ventshot Jump AoE)", "Pressure Release Hit"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(ForcedEruption, Mech_ForcedEruption, new(Symbols.PentagonOpen, Colors.Blue), new("ForcErup.H", "Hit by Forced Eruption (Ventshot Homing Orb)", "Forced Eruption Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(SearingSnipe, Mech_SnearingSnipe, new(Symbols.StarTriangleUpOpen, Colors.LightBlue), new("SearSnipe.H", "Hit by Searing Snipe (Ventshot Projectile)", "Searing Snipe Hit"), Sev2, 50),
+                new PlayerDstHealthDamageHitMechanic(StoneSlamConeKnockback, Mech_StoneSlamCone, new(Symbols.TriangleLeft, Colors.Orange), new("StnSlam.CC", "CC by Stone Slam (Ventshot Cone)", "Stone Slam CC"), Sev1)
                     .UsingBuffChecker(Stability, false),
             ]),
-            new EnemyCastStartMechanic(Return, Mech_UraReturn, new (Symbols.TriangleRightOpen, Colors.White), new("Return", "Ura returned to the center", "Return"), Sev3, 100),
-            new EnemyDstBuffApplyMechanic(RisingPressure, Mech_RisingPressure, new (Symbols.TriangleUp, Colors.LightOrange), new("Rising Pressure", "Applied Rising Pressure", "Rising Pressure"), Sev1),
-            new EnemyDstBuffApplyMechanic(TitanicResistance, Mech_TitanicResistance, new (Symbols.TriangleUpOpen, Colors.LightOrange), new("Titanic Resistance", "Applied Titanic Resistance", "Titanic Resistance"), Sev0),
+            new EnemyCastStartMechanic(Return, Mech_UraReturn, new(Symbols.TriangleRightOpen, Colors.White), new("Return", "Ura returned to the center", "Return"), Sev3, 100),
+            new EnemyDstBuffApplyMechanic(RisingPressure, Mech_RisingPressure, new(Symbols.TriangleUp, Colors.LightOrange), new("Rising Pressure", "Applied Rising Pressure", "Rising Pressure"), Sev1),
+            new EnemyDstBuffApplyMechanic(TitanicResistance, Mech_TitanicResistance, new(Symbols.TriangleUpOpen, Colors.LightOrange), new("Titanic Resistance", "Applied Titanic Resistance", "Titanic Resistance"), Sev0),
         ]);
     public UraTheSteamshrieker(int triggerID) : base(triggerID)
     {
@@ -117,8 +117,8 @@ internal class UraTheSteamshrieker : MountBalrior
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1746, 1860),
-                        (2550, 6200, 9010, 13082));
+                        new(1746, 1860),
+                        new(2550, 6200, 9010, 13082));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayUraTheSteamshrieker, crMap, parentMap);
         return crMap;
     }

@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using static GW2EIEvtcParser.LogLogic.LogLogicPhaseUtils;
@@ -30,8 +30,8 @@ internal class Mordremoth : StoryInstance
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (899, 1172),
-                        (-9059, 10171, -6183, 13149));
+                        new(899, 1172),
+                        new(-9059, 10171, -6183, 13149));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayMordremoth, crMap, parentMap);
         return crMap;
     }

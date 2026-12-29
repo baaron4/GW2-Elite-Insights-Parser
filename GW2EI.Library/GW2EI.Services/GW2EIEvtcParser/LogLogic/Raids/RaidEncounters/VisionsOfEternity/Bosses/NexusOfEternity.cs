@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -113,8 +113,8 @@ internal class NexusOfEternity : VisionsOfEternityRaidEncounter
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-            (1800, 1800),
-            (9718, 12826, 14718, 17826));
+            new(1800, 1800),
+            new(9718, 12826, 14718, 17826));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayNexusOfEternity, crMap, parentMap);
         return crMap;
     }

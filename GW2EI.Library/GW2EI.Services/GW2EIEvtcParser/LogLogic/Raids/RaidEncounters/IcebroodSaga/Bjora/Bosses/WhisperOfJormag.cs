@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -18,36 +18,36 @@ internal class WhisperOfJormag : Bjora
     {
         MechanicList.Add(new MechanicGroup([
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(ChainsOfFrostHit, Mech_ChainsOfFrost, new (Symbols.DiamondTall, Colors.Red), new ("H.Chains", "Hit by Chains of Frost", "Chains of Frost"), Sev0),
-                new PlayerDstBuffApplyMechanic(ChainsOfFrostApplicationBuff, Mech_ChainsOfFrostApply, new (Symbols.DiamondTall, Colors.LightRed), new ("F.Chains", "Selected for Chains of Frost", "Chains of Frost"), Sev1, 500),
-                new EnemyCastStartMechanic(ChainsOfFrostHit, Mech_ChainsOfFrostCast, new (Symbols.Hexagram, Colors.LightRed), new ("F.Chains.C", "Cast Chains of Frost", "Cast Chains of Frost"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(ChainsOfFrostHit, Mech_ChainsOfFrost, new(Symbols.DiamondTall, Colors.Red), new("H.Chains", "Hit by Chains of Frost", "Chains of Frost"), Sev0),
+                new PlayerDstBuffApplyMechanic(ChainsOfFrostApplicationBuff, Mech_ChainsOfFrostApply, new(Symbols.DiamondTall, Colors.LightRed), new("F.Chains", "Selected for Chains of Frost", "Chains of Frost"), Sev1, 500),
+                new EnemyCastStartMechanic(ChainsOfFrostHit, Mech_ChainsOfFrostCast, new(Symbols.Hexagram, Colors.LightRed), new("F.Chains.C", "Cast Chains of Frost", "Cast Chains of Frost"), Sev3),
             ]),
-            new PlayerDstHealthDamageHitMechanic(SlitheringRime, Mech_SlitheringRime, new (Symbols.CircleX, Colors.Red), new ("SlitRime.H", "Hit by Slithering Rime (Orbs)", "Slithering Rime"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(SlitheringRime, Mech_SlitheringRime, new(Symbols.CircleX, Colors.Red), new("SlitRime.H", "Hit by Slithering Rime (Orbs)", "Slithering Rime"), Sev2),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(LethalCoalescenceSoaked, Mech_LethalCoalescenceSoaked, new (Symbols.Circle, Colors.Green), new ("S.Lethal.Coal.", "Soaked Lethal Coalescence Damage", "Soaked Lethal Coalescence"), Sev0, 50),
-                new EnemyCastStartMechanic(LethalCoalescenceSoaked, Mech_LethalCoalescenceSoakedStart, new (Symbols.Circle, Colors.DarkGreen), new ("Lethal Coalescence", "Cast Lethal Coalescence", "Cast Lethal Coalescence"), Sev3, 50),
-                new PlayerDstBuffApplyMechanic(LethalCoalescenceBuff, Mech_LethalCoalescenceBuff, new (Symbols.CircleOpenDot, Colors.Green), new ("LethalCoa.A", "Selected for Lethal Coalescence (Green)", "Lethal Coalescence"), Sev1, 500),
+                new PlayerDstHealthDamageHitMechanic(LethalCoalescenceSoaked, Mech_LethalCoalescenceSoaked, new(Symbols.Circle, Colors.Green), new("S.Lethal.Coal.", "Soaked Lethal Coalescence Damage", "Soaked Lethal Coalescence"), Sev0, 50),
+                new EnemyCastStartMechanic(LethalCoalescenceSoaked, Mech_LethalCoalescenceSoakedStart, new(Symbols.Circle, Colors.DarkGreen), new("Lethal Coalescence", "Cast Lethal Coalescence", "Cast Lethal Coalescence"), Sev3, 50),
+                new PlayerDstBuffApplyMechanic(LethalCoalescenceBuff, Mech_LethalCoalescenceBuff, new(Symbols.CircleOpenDot, Colors.Green), new("LethalCoa.A", "Selected for Lethal Coalescence (Green)", "Lethal Coalescence"), Sev1, 500),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(SpreadingIceOwn, Mech_SpreadingIceOwn, new (Symbols.Circle, Colors.Orange), new ("S.Ice", "Hit by own Spreading Ice", "Spreading Ice (Own)"), Sev3, 50),
-                new EnemyCastStartMechanic(SpreadingIceOwn, Mech_SpreadingIceOwnCast, new (Symbols.Hexagram, Colors.DarkRed), new ("S.Ice.C", "Cast Spreading Ice", "Cast Spreading Ice"), Sev3),
-                new PlayerDstHealthDamageHitMechanic(SpreadingIceOthers, Mech_SpreadingIceOthers, new (Symbols.TriangleUp, Colors.LightOrange), new ("S.Ice.O", "Hit by other's Spreading Ice", "Spreading Ice (Others)"), Sev0, 50),
+                new PlayerDstHealthDamageHitMechanic(SpreadingIceOwn, Mech_SpreadingIceOwn, new(Symbols.Circle, Colors.Orange), new("S.Ice", "Hit by own Spreading Ice", "Spreading Ice (Own)"), Sev3, 50),
+                new EnemyCastStartMechanic(SpreadingIceOwn, Mech_SpreadingIceOwnCast, new(Symbols.Hexagram, Colors.DarkRed), new("S.Ice.C", "Cast Spreading Ice", "Cast Spreading Ice"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(SpreadingIceOthers, Mech_SpreadingIceOthers, new(Symbols.TriangleUp, Colors.LightOrange), new("S.Ice.O", "Hit by other's Spreading Ice", "Spreading Ice (Others)"), Sev0, 50),
             ]),
-            new PlayerDstHealthDamageHitMechanic(IcySlice, Mech_IcySlice, new (Symbols.Hexagram, Colors.Orange), new ("I.Slice", "Hit by Icy Slice", "Icy Slice"), Sev1, 50),
-            new PlayerDstHealthDamageHitMechanic(IcySlash, Mech_IcySlash, new (Symbols.HexagonOpen, Colors.Orange), new ("I.Slash", "Hit by Icy Slash", "Icy Slash"), Sev1, 50),
-            new PlayerDstHealthDamageHitMechanic(IceTempest, Mech_IceTempest, new (Symbols.Square, Colors.Orange), new ("I.Tornado", "Hit by Ice Tempest (Tornadoes)", "Ice Tempest"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(IcySlice, Mech_IcySlice, new(Symbols.Hexagram, Colors.Orange), new("I.Slice", "Hit by Icy Slice", "Icy Slice"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(IcySlash, Mech_IcySlash, new(Symbols.HexagonOpen, Colors.Orange), new("I.Slash", "Hit by Icy Slash", "Icy Slash"), Sev1, 50),
+            new PlayerDstHealthDamageHitMechanic(IceTempest, Mech_IceTempest, new(Symbols.Square, Colors.Orange), new("I.Tornado", "Hit by Ice Tempest (Tornadoes)", "Ice Tempest"), Sev1, 50),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(FrigidVortexDamage, Mech_FrigidVortex, new (Symbols.Star, Colors.Pink), new ("FrigVor.H", "Hit by Frigid Vortex", "Frigid Vortex Hit"), Sev0, 50),
-                new EnemyCastStartMechanic(FrigidVortexSkill, Mech_FrigidVortexCast, new (Symbols.Star, Colors.Magenta), new ("Frigid Vortex", "Cast Frigid Vortex", "Cast Frigid Vortex"), Sev3, 50),
-                new PlayerDstBuffApplyMechanic(FrigidVortexBuff, Mech_FrigidVortexApply, new (Symbols.Star, Colors.LightBlue), new ("FrigVor.A", "Frigid Vortex Applied", "Frigid Vortex Buff"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(FrigidVortexDamage, Mech_FrigidVortex, new(Symbols.Star, Colors.Pink), new("FrigVor.H", "Hit by Frigid Vortex", "Frigid Vortex Hit"), Sev0, 50),
+                new EnemyCastStartMechanic(FrigidVortexSkill, Mech_FrigidVortexCast, new(Symbols.Star, Colors.Magenta), new("Frigid Vortex", "Cast Frigid Vortex", "Cast Frigid Vortex"), Sev3, 50),
+                new PlayerDstBuffApplyMechanic(FrigidVortexBuff, Mech_FrigidVortexApply, new(Symbols.Star, Colors.LightBlue), new("FrigVor.A", "Frigid Vortex Applied", "Frigid Vortex Buff"), Sev1),
             ]),
-            new PlayerDstHealthDamageHitMechanic([IceShatterWhisper4, IceShatterWhisper2, IceShatterWhisper1, IceShatterWhisper3], Mech_IceShatterWhisper, new (Symbols.Circle, Colors.Teal), new ("IceShatt.H", "Hit by Ice Shatter (Large AoEs)", "Ice Shatter"), Sev1, 150),
+            new PlayerDstHealthDamageHitMechanic([IceShatterWhisper4, IceShatterWhisper2, IceShatterWhisper1, IceShatterWhisper3], Mech_IceShatterWhisper, new(Symbols.Circle, Colors.Teal), new("IceShatt.H", "Hit by Ice Shatter (Large AoEs)", "Ice Shatter"), Sev1, 150),
             new MechanicGroup([
-                new PlayerDstBuffRemoveMechanic(WhisperTeleportBack, Mech_WhisperTPBack, new (Symbols.Circle, Colors.LightBlue), new ("TP In", "Teleported back to the arena", "Teleport Back"), Sev2, 500),
-                new PlayerDstBuffRemoveMechanic(WhisperTeleportOut, Mech_WhisperTPOut, new (Symbols.CircleOpen, Colors.LightBlue), new ("TP Out", "Teleported outside of the arena", "Teleport Out"), Sev2, 500),
+                new PlayerDstBuffRemoveMechanic(WhisperTeleportBack, Mech_WhisperTPBack, new(Symbols.Circle, Colors.LightBlue), new("TP In", "Teleported back to the arena", "Teleport Back"), Sev2, 500),
+                new PlayerDstBuffRemoveMechanic(WhisperTeleportOut, Mech_WhisperTPOut, new(Symbols.CircleOpen, Colors.LightBlue), new("TP Out", "Teleported outside of the arena", "Teleport Out"), Sev2, 500),
             ]),
-            new PlayerDstHealthDamageHitMechanic([FallingIce1, FallingIce2, FallingIce3], Mech_FallingIce, new (Symbols.CircleOpenDot, Colors.LightBlue), new ("FallIce", "Hit by Falling Ice", "Falling Ice"), Sev0),
-            new EnemyCastStartMechanic([ViciousSlam1, ViciousSlam2], Mech_ViciousSlam, new (Symbols.TriangleUp, Colors.White),  new ("Vicious Slam", "Cast Vicious Slam (Launch)", "Vicious Slam (Launch)"), Sev1, 150),
+            new PlayerDstHealthDamageHitMechanic([FallingIce1, FallingIce2, FallingIce3], Mech_FallingIce, new(Symbols.CircleOpenDot, Colors.LightBlue), new("FallIce", "Hit by Falling Ice", "Falling Ice"), Sev0),
+            new EnemyCastStartMechanic([ViciousSlam1, ViciousSlam2], Mech_ViciousSlam, new(Symbols.TriangleUp, Colors.White),  new("Vicious Slam", "Cast Vicious Slam (Launch)", "Vicious Slam (Launch)"), Sev1, 150),
         ])
         );
         Extension = "woj";
@@ -59,8 +59,8 @@ internal class WhisperOfJormag : Bjora
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1682, 1682),
-                        (-3287, -1772, 3313, 4828));
+                        new(1682, 1682),
+                        new(-3287, -1772, 3313, 4828));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayWhisperOfJormag, crMap, parentMap);
         return crMap;
     }

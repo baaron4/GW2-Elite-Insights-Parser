@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -23,46 +23,46 @@ internal class Eparch : LonelyTower
         [
             // Player Attunements
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(DespairAttunement, Mech_DespairAttunement, new (Symbols.Circle, Colors.Blue), new("Desp.Att", "Collected Despair Attunement", "Despair Attunement"), Sev1),
-                new PlayerDstBuffApplyMechanic(EnvyAttunement, Mech_EnvyAttunement, new (Symbols.Circle, Colors.Green), new("Emvy.Att", "Collected Envy Attunement", "Envy Attunement"), Sev1),
-                new PlayerDstBuffApplyMechanic(GluttonyAttunement, Mech_GluttonyAttunement, new (Symbols.Circle, Colors.Orange), new("Glut.Att", "Collected Gluttony Attunement", "Gluttony Attunement"), Sev1),
-                new PlayerDstBuffApplyMechanic(MaliceAttunement, Mech_MaliceAttunement, new (Symbols.Circle, Colors.Purple), new("Mali.Att", "Collected Malice Attunement", "Malice Attunement"), Sev1),
-                new PlayerDstBuffApplyMechanic(RageAttunement, Mech_RageAttunement, new (Symbols.Circle, Colors.Red), new("Rage.Att", "Collected Rage Attunement", "Rage Attunement"), Sev1),
-                new PlayerDstBuffApplyMechanic(RegretAttunement, Mech_RegretAttunement, new (Symbols.Circle, Colors.Yellow), new("Regr.Att", "Collected Regret Attunement", "Regret Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(DespairAttunement, Mech_DespairAttunement, new(Symbols.Circle, Colors.Blue), new("Desp.Att", "Collected Despair Attunement", "Despair Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(EnvyAttunement, Mech_EnvyAttunement, new(Symbols.Circle, Colors.Green), new("Emvy.Att", "Collected Envy Attunement", "Envy Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(GluttonyAttunement, Mech_GluttonyAttunement, new(Symbols.Circle, Colors.Orange), new("Glut.Att", "Collected Gluttony Attunement", "Gluttony Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(MaliceAttunement, Mech_MaliceAttunement, new(Symbols.Circle, Colors.Purple), new("Mali.Att", "Collected Malice Attunement", "Malice Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(RageAttunement, Mech_RageAttunement, new(Symbols.Circle, Colors.Red), new("Rage.Att", "Collected Rage Attunement", "Rage Attunement"), Sev1),
+                new PlayerDstBuffApplyMechanic(RegretAttunement, Mech_RegretAttunement, new(Symbols.Circle, Colors.Yellow), new("Regr.Att", "Collected Regret Attunement", "Regret Attunement"), Sev1),
             ]),
             // Eparch Empowerments
             new MechanicGroup([
-                new EnemyDstBuffApplyMechanic(DespairEmpowerment, Mech_DespairEmpowerment, new (Symbols.CircleCross, Colors.Blue), new("Desp.Emp", "Eparch Absorbed Despair Empowerment", "Despair Empowerment"), Sev0),
-                new EnemyDstBuffApplyMechanic(EnvyEmpowerment, Mech_EnvyEmpowerment, new (Symbols.CircleCross, Colors.Green), new("Emvy.Emp", "Eparch Absorbed Envy Empowerment", "Envy Empowerment"), Sev0),
-                new EnemyDstBuffApplyMechanic(GluttonyEmpowerment, Mech_GluttonyEmpowerment, new (Symbols.CircleCross, Colors.Orange), new("Glut.Emp", "Eparch Absorbed Gluttony Empowerment", "Gluttony Empowerment"), Sev0),
-                new EnemyDstBuffApplyMechanic(MaliceEmpowerment, Mech_MaliceEmpowerment, new (Symbols.CircleCross, Colors.Purple), new("Mali.Emp", "Eparch Absorbed Malice Empowerment", "Malice Empowerment"), Sev0),
-                new EnemyDstBuffApplyMechanic(RageEmpowerment, Mech_RageEmpowerment, new (Symbols.CircleCross, Colors.Red), new("Rage.Emp", "Eparch Absorbed Rage Empowerment", "Rage Empowerment"), Sev0),
-                new EnemyDstBuffApplyMechanic(RegretEmpowerment, Mech_RegretEmpowerment, new (Symbols.CircleCross, Colors.Yellow), new("Regr.Emp", "Eparch Absorbed Regret Empowerment", "Regret Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(DespairEmpowerment, Mech_DespairEmpowerment, new(Symbols.CircleCross, Colors.Blue), new("Desp.Emp", "Eparch Absorbed Despair Empowerment", "Despair Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(EnvyEmpowerment, Mech_EnvyEmpowerment, new(Symbols.CircleCross, Colors.Green), new("Emvy.Emp", "Eparch Absorbed Envy Empowerment", "Envy Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(GluttonyEmpowerment, Mech_GluttonyEmpowerment, new(Symbols.CircleCross, Colors.Orange), new("Glut.Emp", "Eparch Absorbed Gluttony Empowerment", "Gluttony Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(MaliceEmpowerment, Mech_MaliceEmpowerment, new(Symbols.CircleCross, Colors.Purple), new("Mali.Emp", "Eparch Absorbed Malice Empowerment", "Malice Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(RageEmpowerment, Mech_RageEmpowerment, new(Symbols.CircleCross, Colors.Red), new("Rage.Emp", "Eparch Absorbed Rage Empowerment", "Rage Empowerment"), Sev0),
+                new EnemyDstBuffApplyMechanic(RegretEmpowerment, Mech_RegretEmpowerment, new(Symbols.CircleCross, Colors.Yellow), new("Regr.Emp", "Eparch Absorbed Regret Empowerment", "Regret Empowerment"), Sev0),
             ]),
             // Eparch Attacks
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([RainOfDespair, RainOfDespairPool], Mech_RainOfDespair, new (Symbols.TriangleDown, Colors.RedSkin), new("Desp.H", "Hit by Rain of Despair", "Rain of Despair Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(WaveOfEnvy, Mech_WaveOfEnvy, new (Symbols.TriangleDown, Colors.DarkGreen), new("Envy.H", "Hit by Wave of Envy", "Wave of Envy Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(Inhale, Mech_Inhale, new (Symbols.TriangleDown, Colors.Red), new("Glut.H", "Hit by Inhile", "Inhile Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(SpikeOfMaliceHit, Mech_SpikeOfMalice, new (Symbols.TriangleDown, Colors.DarkPurple), new("Mali.H", "Hit by Spike of Malice", "Spike of Malice Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(RageFissure, Mech_RageFissure, new (Symbols.TriangleDown, Colors.DarkRed), new("Rage.H", "Hit by Rage Fissure", "Rage Fissure Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([RainOfDespair, RainOfDespairPool], Mech_RainOfDespair, new(Symbols.TriangleDown, Colors.RedSkin), new("Desp.H", "Hit by Rain of Despair", "Rain of Despair Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(WaveOfEnvy, Mech_WaveOfEnvy, new(Symbols.TriangleDown, Colors.DarkGreen), new("Envy.H", "Hit by Wave of Envy", "Wave of Envy Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(Inhale, Mech_Inhale, new(Symbols.TriangleDown, Colors.Red), new("Glut.H", "Hit by Inhile", "Inhile Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(SpikeOfMaliceHit, Mech_SpikeOfMalice, new(Symbols.TriangleDown, Colors.DarkPurple), new("Mali.H", "Hit by Spike of Malice", "Spike of Malice Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(RageFissure, Mech_RageFissure, new(Symbols.TriangleDown, Colors.DarkRed), new("Rage.H", "Hit by Rage Fissure", "Rage Fissure Hit"), Sev1),
             ]),
             // Consume
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(Consumed, Mech_Consumed, new (Symbols.Pentagon, Colors.DarkGreen), new("Consumed", "Consumed by Eparch", "Consumed"), Sev0),
+                new PlayerDstBuffApplyMechanic(Consumed, Mech_Consumed, new(Symbols.Pentagon, Colors.DarkGreen), new("Consumed", "Consumed by Eparch", "Consumed"), Sev0),
             ]),
             // Split Phase
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([CruelDetonation1, CruelDetonation2], Mech_CruelDetonation, new (Symbols.Square, Colors.Ice), new("CruDeto.H", "Hit by Cruel Detonation", "Cruel Detonation Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(WallOfTalons, Mech_WallOfTalons, new (Symbols.Octagon, Colors.Grey), new("Wall.H", "Hit by Wall of Talons", "Wall of Talons Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(PoolOfDraining, Mech_PoolOfDraining, new (Symbols.CircleX, Colors.LightOrange), new("PoolDra.H", "Hit by Pool of Draining (Boonstrip)", "Pool of Draining Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(UnliddedEye, Mech_UnliddedEye, new (Symbols.CircleOpen, Colors.Yellow), new("EyeWave.H", "Hit by Unlidded Eye (Shockwave)", "Unlidded Eye Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(EyeOfJudgment, Mech_EyeOfJudgment, new (Symbols.DiamondWideOpen, Colors.LightOrange), new("EyeArrow.H", "Hit by Eye of Judgment (Arrows)", "Eye of Judgment Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic([CruelDetonation1, CruelDetonation2], Mech_CruelDetonation, new(Symbols.Square, Colors.Ice), new("CruDeto.H", "Hit by Cruel Detonation", "Cruel Detonation Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(WallOfTalons, Mech_WallOfTalons, new(Symbols.Octagon, Colors.Grey), new("Wall.H", "Hit by Wall of Talons", "Wall of Talons Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(PoolOfDraining, Mech_PoolOfDraining, new(Symbols.CircleX, Colors.LightOrange), new("PoolDra.H", "Hit by Pool of Draining (Boonstrip)", "Pool of Draining Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(UnliddedEye, Mech_UnliddedEye, new(Symbols.CircleOpen, Colors.Yellow), new("EyeWave.H", "Hit by Unlidded Eye (Shockwave)", "Unlidded Eye Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(EyeOfJudgment, Mech_EyeOfJudgment, new(Symbols.DiamondWideOpen, Colors.LightOrange), new("EyeArrow.H", "Hit by Eye of Judgment (Arrows)", "Eye of Judgment Hit"), Sev2),
             ]),
             // Eparch Casts
             new MechanicGroup([
-                new EnemyCastStartMechanic(BreakbarEparch, Mech_EparchBreakbar, new (Symbols.PentagonOpen, Colors.DarkGreen), new("Breakbar", "Cast Breakbar", "Cast Breakbar"), Sev3),
-                new EnemyCastStartMechanic(RegretSkillEparch, Mech_EparchRegret, new (Symbols.StarDiamondOpen, Colors.Yellow), new("Regret", "Cast Regret Skill", "Cast Regret Skill"), Sev3),
+                new EnemyCastStartMechanic(BreakbarEparch, Mech_EparchBreakbar, new(Symbols.PentagonOpen, Colors.DarkGreen), new("Breakbar", "Cast Breakbar", "Cast Breakbar"), Sev3),
+                new EnemyCastStartMechanic(RegretSkillEparch, Mech_EparchRegret, new(Symbols.StarDiamondOpen, Colors.Yellow), new("Regret", "Cast Regret Skill", "Cast Regret Skill"), Sev3),
             ])
         ]);
         Extension = "eparch";
@@ -93,8 +93,8 @@ internal class Eparch : LonelyTower
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1035, 934),
-                        (-950, 1040, 2880, 4496));
+                        new(1035, 934),
+                        new(-950, 1040, 2880, 4496));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayEparch, crMap, parentMap);
         return crMap;
 

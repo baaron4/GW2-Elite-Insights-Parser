@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -19,13 +19,13 @@ internal class SuperKodanBrothers : Bjora
     public SuperKodanBrothers(int triggerID) : base(triggerID)
     {
         MechanicList.Add(new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(Groundshaker, Mech_Groundshaker, new (Symbols.TriangleDown, Colors.Grey), new ("Groundshaker.H", "Hit by Groundshaker", "Groundshaker Hit"), Sev1, 150),
-            new PlayerDstHealthDamageHitMechanic(Groundpiercer, Mech_Groundpiercer, new (Symbols.TriangleDown, Colors.White), new ("Groundpiercer.H", "Hit by Groundpiercer", "Groundpiercer Knockdown"), Sev0, 150),
+            new PlayerDstHealthDamageHitMechanic(Groundshaker, Mech_Groundshaker, new(Symbols.TriangleDown, Colors.Grey), new("Groundshaker.H", "Hit by Groundshaker", "Groundshaker Hit"), Sev1, 150),
+            new PlayerDstHealthDamageHitMechanic(Groundpiercer, Mech_Groundpiercer, new(Symbols.TriangleDown, Colors.White), new("Groundpiercer.H", "Hit by Groundpiercer", "Groundpiercer Knockdown"), Sev0, 150),
             new PlayerDstBuffApplyMechanic(UnrelentingPainBuff, Mech_UnrelentingPainApply, new(Symbols.DiamondOpen, Colors.Pink), new("UnrelPain.A", "Unreleting Pain Applied", "Unrelenting Pain Applied"), Sev0),
-            new PlayerDstBuffApplyMechanic(Immobile, Mech_ImmobileApplyVC, new (Symbols.Circle, Colors.Blue), new ("Trapped"), Sev1, 2500),
-            new EnemyDstBuffApplyMechanic(EnragedVC, Mech_EnragedBC, new (Symbols.Circle, Colors.Orange), new ("Enrage"), Sev0, 1 << 16),
-            new EnemyCastStartMechanic(DeadlySynergy, Mech_DeadlySynergy, new (Symbols.Diamond, Colors.Blue), new ("Deadly Synergy", "Cast  Deadly Synergy", "Deadly Synergy"), Sev1, 10000),
-            new EnemyCastStartMechanic(KodanTeleport, Mech_KodanTeleport, new (Symbols.Hexagon, Colors.LightBlue), new ("Teleport", "Cast Teleport", "Teleport"), Sev3, 150),
+            new PlayerDstBuffApplyMechanic(Immobile, Mech_ImmobileApplyVC, new(Symbols.Circle, Colors.Blue), new("Trapped"), Sev1, 2500),
+            new EnemyDstBuffApplyMechanic(EnragedVC, Mech_EnragedBC, new(Symbols.Circle, Colors.Orange), new("Enrage"), Sev0, 1 << 16),
+            new EnemyCastStartMechanic(DeadlySynergy, Mech_DeadlySynergy, new(Symbols.Diamond, Colors.Blue), new("Deadly Synergy", "Cast  Deadly Synergy", "Deadly Synergy"), Sev1, 10000),
+            new EnemyCastStartMechanic(KodanTeleport, Mech_KodanTeleport, new(Symbols.Hexagon, Colors.LightBlue), new("Teleport", "Cast Teleport", "Teleport"), Sev3, 150),
         ])
         );
         Extension = "supkodbros";
@@ -37,8 +37,8 @@ internal class SuperKodanBrothers : Bjora
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (905, 789),
-                        (-963, -1550, 2271, 1266));
+                        new(905, 789),
+                        new(-963, -1550, 2271, 1266));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayKodanBrothers, crMap, parentMap);
         return crMap;
     }

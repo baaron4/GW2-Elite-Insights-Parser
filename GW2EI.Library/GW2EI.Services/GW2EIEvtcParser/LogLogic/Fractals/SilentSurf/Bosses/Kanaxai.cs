@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -20,15 +20,15 @@ internal class Kanaxai : SilentSurf
         [
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic(RendingStormSkill, Mech_RendingStorm, new (Symbols.CircleXOpen, Colors.Red), new("RendStm.H", "Hit by Rending Storm (Axe AoE)", "Rending Storm Hit"), Sev1),
-                    new PlayerDstBuffApplyMechanic([RendingStormAxeTargetBuff1, RendingStormAxeTargetBuff2], Mech_RendingStormTarget, new (Symbols.CircleX, Colors.LightPurple), new("RendStm.T", "Targeted by Rending Storm (Axe Throw)", "Rending Storm Target"), Sev1, 150),
+                    new PlayerDstHealthDamageHitMechanic(RendingStormSkill, Mech_RendingStorm, new(Symbols.CircleXOpen, Colors.Red), new("RendStm.H", "Hit by Rending Storm (Axe AoE)", "Rending Storm Hit"), Sev1),
+                    new PlayerDstBuffApplyMechanic([RendingStormAxeTargetBuff1, RendingStormAxeTargetBuff2], Mech_RendingStormTarget, new(Symbols.CircleX, Colors.LightPurple), new("RendStm.T", "Targeted by Rending Storm (Axe Throw)", "Rending Storm Target"), Sev1, 150),
                 ]
             ),
-            new PlayerDstHealthDamageHitMechanic([HarrowshotDeath, HarrowshotExposure, HarrowshotFear, HarrowshotLethargy, HarrowshotTorment], Mech_Harrowshot, new (Symbols.Circle, Colors.Orange), new("Harrowshot.H", "Harrowshot (Lost all boons)", "Harrowshot (Boonstrip)"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([HarrowshotDeath, HarrowshotExposure, HarrowshotFear, HarrowshotLethargy, HarrowshotTorment], Mech_Harrowshot, new(Symbols.Circle, Colors.Orange), new("Harrowshot.H", "Harrowshot (Lost all boons)", "Harrowshot (Boonstrip)"), Sev0),
             new MechanicGroup(
                 [
-                    new PlayerDstBuffApplyMechanic(ExtremeVulnerability, Mech_ExtremeVulnApply, new (Symbols.X, Colors.DarkRed), new("ExtVuln.A", "Applied Extreme Vulnerability", "Extreme Vulnerability Application"), Sev0, 150),
-                    new PlayerDstBuffRemoveMechanic(ExtremeVulnerability, Mech_DreadVisageDeath, new (Symbols.Bowtie, Colors.DarkRed), new("Eye.D", "Died to Dread Visage (Eye)", "Dread Visage Death"), Sev0, 150)
+                    new PlayerDstBuffApplyMechanic(ExtremeVulnerability, Mech_ExtremeVulnApply, new(Symbols.X, Colors.DarkRed), new("ExtVuln.A", "Applied Extreme Vulnerability", "Extreme Vulnerability Application"), Sev0, 150),
+                    new PlayerDstBuffRemoveMechanic(ExtremeVulnerability, Mech_DreadVisageDeath, new(Symbols.Bowtie, Colors.DarkRed), new("Eye.D", "Died to Dread Visage (Eye)", "Dread Visage Death"), Sev0, 150)
                         .UsingChecker((remove, log) =>
                         {
                             // 5s extreme vulnerability from dread visage
@@ -48,7 +48,7 @@ internal class Kanaxai : SilentSurf
                                 });
                         }
                     ),
-                    new PlayerDstBuffRemoveMechanic(ExtremeVulnerability, Mech_FrighteningSpeedDeath, new (Symbols.Circle, Colors.DarkRed), new("Numbers.D", "Died to Frightening Speed (Numbers)", "Frightening Speed Death"), Sev0, 150)
+                    new PlayerDstBuffRemoveMechanic(ExtremeVulnerability, Mech_FrighteningSpeedDeath, new(Symbols.Circle, Colors.DarkRed), new("Numbers.D", "Died to Frightening Speed (Numbers)", "Frightening Speed Death"), Sev0, 150)
                         .UsingChecker((remove, log) =>
                         {
                             // 60s extreme vulnerability from frightening speed
@@ -70,10 +70,10 @@ internal class Kanaxai : SilentSurf
                     ),
                 ]
             ),
-            new PlayerDstBuffApplyMechanic(ExposedPlayer, Mech_KanaxaiExposedPlayer, new (Symbols.TriangleRight, Colors.Pink), new("Expo.A", "Applied Exposed", "Exposed Application (Player)"), Sev0),
-            new PlayerDstBuffApplyMechanic(Fear, Mech_KanaxaiFear, new (Symbols.TriangleUp, Colors.Yellow), new("Fear.A", "Fear Applied", "Fear Application"), Sev2, 150),
-            new PlayerDstBuffApplyMechanic(Phantasmagoria, Mech_Phantasmagoria, new (Symbols.Diamond, Colors.Pink), new("Phant.A", "Phantasmagoria Applied (Aspect visible on Island)", "Phantasmagoria Application"), Sev1, 150),
-            new EnemyDstBuffApplyMechanic(Exposed31589, Mech_KanaxaiExposed, new (Symbols.TriangleLeft, Colors.Pink), new("Expo.A.K", "Applied Exposed to Kanaxai", "Exposed Application (Kanaxai)"), Sev1, 150),
+            new PlayerDstBuffApplyMechanic(ExposedPlayer, Mech_KanaxaiExposedPlayer, new(Symbols.TriangleRight, Colors.Pink), new("Expo.A", "Applied Exposed", "Exposed Application (Player)"), Sev0),
+            new PlayerDstBuffApplyMechanic(Fear, Mech_KanaxaiFear, new(Symbols.TriangleUp, Colors.Yellow), new("Fear.A", "Fear Applied", "Fear Application"), Sev2, 150),
+            new PlayerDstBuffApplyMechanic(Phantasmagoria, Mech_Phantasmagoria, new(Symbols.Diamond, Colors.Pink), new("Phant.A", "Phantasmagoria Applied (Aspect visible on Island)", "Phantasmagoria Application"), Sev1, 150),
+            new EnemyDstBuffApplyMechanic(Exposed31589, Mech_KanaxaiExposed, new(Symbols.TriangleLeft, Colors.Pink), new("Expo.A.K", "Applied Exposed to Kanaxai", "Exposed Application (Kanaxai)"), Sev1, 150),
         ]);
     public Kanaxai(int triggerID) : base(triggerID)
     {
@@ -86,8 +86,8 @@ internal class Kanaxai : SilentSurf
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                       (334, 370),
-                       (-6195, -295, -799, 5685));
+                       new(334, 370),
+                       new(-6195, -295, -799, 5685));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayKanaxai, crMap, parentMap);
         return crMap;
     }

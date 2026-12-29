@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -20,24 +20,24 @@ internal class Skorvald : ShatteredObservatory
 {
     internal readonly MechanicGroup Mechanics = new(
         [
-            new PlayerDstHealthDamageHitMechanic([CombustionRush1, CombustionRush2, CombustionRush3], Mech_CombustionRush, new (Symbols.TriangleLeft,Colors.Magenta), new("Charge", "Combustion Rush","Charge"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([CombustionRush1, CombustionRush2, CombustionRush3], Mech_CombustionRush, new(Symbols.TriangleLeft,Colors.Magenta), new("Charge", "Combustion Rush","Charge"), Sev1),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([PunishingKickAnomaly, PunishingKickSkorvald], Mech_PunishingKick, new (Symbols.TriangleRightOpen,Colors.Magenta), new("Add Kick", "Punishing Kick (Single purple Line, Add)","Kick (Add)"), Sev2),
-                new PlayerDstHealthDamageHitMechanic([CranialCascadeAnomaly,CranialCascade2], Mech_CranialCascade, new (Symbols.TriangleRightOpen,Colors.Yellow), new("Add Cone KB", "Cranial Cascade (3 purple Line Knockback, Add)","Small Cone KB (Add)"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([PunishingKickAnomaly, PunishingKickSkorvald], Mech_PunishingKick, new(Symbols.TriangleRightOpen,Colors.Magenta), new("Add Kick", "Punishing Kick (Single purple Line, Add)","Kick (Add)"), Sev2),
+                new PlayerDstHealthDamageHitMechanic([CranialCascadeAnomaly,CranialCascade2], Mech_CranialCascade, new(Symbols.TriangleRightOpen,Colors.Yellow), new("Add Cone KB", "Cranial Cascade (3 purple Line Knockback, Add)","Small Cone KB (Add)"), Sev1),
             ]),
-            new PlayerDstHealthDamageHitMechanic([RadiantFurySkorvald, RadiantFury2], Mech_RadiantFury, new (Symbols.Octagon,Colors.Red), new("Burn Circle", "Radiant Fury (expanding burn circles)","Expanding Circles"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(FocusedAnger, Mech_FocusedAnger, new (Symbols.TriangleDown,Colors.Orange), new("Large Cone KB", "Focused Anger (Large Cone Overhead Crosshair Knockback)","Large Cone Knockback"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([RadiantFurySkorvald, RadiantFury2], Mech_RadiantFury, new(Symbols.Octagon,Colors.Red), new("Burn Circle", "Radiant Fury (expanding burn circles)","Expanding Circles"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(FocusedAnger, Mech_FocusedAnger, new(Symbols.TriangleDown,Colors.Orange), new("Large Cone KB", "Focused Anger (Large Cone Overhead Crosshair Knockback)","Large Cone Knockback"), Sev0),
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic([HorizonStrikeSkorvald1, HorizonStrikeSkorvald2], Mech_HorizonStrikeSkorvald, new (Symbols.Circle,Colors.LightOrange), new("Horizon Strike.S", "Horizon Strike (turning pizza slices during Skorvald)","Horizon Strike (Skorvald)"), Sev1), //
-                    new PlayerDstHealthDamageHitMechanic(CrimsonDawn, Mech_CrimsonDawn, new (Symbols.Circle,Colors.DarkRed), new("Horizon Strike.S End", "Crimson Dawn (almost Full platform attack after Horizon Strike)","Horizon Strike (last)"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([HorizonStrikeSkorvald1, HorizonStrikeSkorvald2], Mech_HorizonStrikeSkorvald, new(Symbols.Circle,Colors.LightOrange), new("Horizon Strike.S", "Horizon Strike (turning pizza slices during Skorvald)","Horizon Strike (Skorvald)"), Sev1), //
+                    new PlayerDstHealthDamageHitMechanic(CrimsonDawn, Mech_CrimsonDawn, new(Symbols.Circle,Colors.DarkRed), new("Horizon Strike.S End", "Crimson Dawn (almost Full platform attack after Horizon Strike)","Horizon Strike (last)"), Sev1),
                 ]
             ),
-            new PlayerDstHealthDamageHitMechanic(SolarCyclone, Mech_SolarCyclone, new (Symbols.BowtieOpen,Colors.DarkMagenta), new("Cyclone", "Solar Cyclone (Circling Knockback)","KB Cyclone"), Sev0),
-            new PlayerDstBuffApplyMechanic(SkorvaldsIre, Mech_SkorvaldsIre, new (Symbols.CircleOpenDot, Colors.Purple), new("Skor Fixate", "Fixated by Skorvald's Ire", "Skorvald's Fixate"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(BloomExplode, Mech_BloomExplode, new (Symbols.Circle,Colors.Yellow), new("Bloom Expl", "Hit by Solar Bloom Explosion","Bloom Explosion"), Sev0), //shockwave, not damage? (damage is 50% max HP, not tracked)
-            new PlayerDstHealthDamageHitMechanic(SpiralStrike, Mech_SpiralStrike, new (Symbols.CircleOpen,Colors.DarkGreen), new("Spiral", "Hit after Warp (Jump to Player with overhead bomb)","Spiral Strike"), Sev2),
-            new PlayerDstHealthDamageHitMechanic(WaveOfMutilation, Mech_WaveOfMutilation, new (Symbols.TriangleSW,Colors.DarkGreen), new("KB Jump", "Hit by KB Jump (player targeted)","Knockback jump"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(SolarCyclone, Mech_SolarCyclone, new(Symbols.BowtieOpen,Colors.DarkMagenta), new("Cyclone", "Solar Cyclone (Circling Knockback)","KB Cyclone"), Sev0),
+            new PlayerDstBuffApplyMechanic(SkorvaldsIre, Mech_SkorvaldsIre, new(Symbols.CircleOpenDot, Colors.Purple), new("Skor Fixate", "Fixated by Skorvald's Ire", "Skorvald's Fixate"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(BloomExplode, Mech_BloomExplode, new(Symbols.Circle,Colors.Yellow), new("Bloom Expl", "Hit by Solar Bloom Explosion","Bloom Explosion"), Sev0), //shockwave, not damage? (damage is 50% max HP, not tracked)
+            new PlayerDstHealthDamageHitMechanic(SpiralStrike, Mech_SpiralStrike, new(Symbols.CircleOpen,Colors.DarkGreen), new("Spiral", "Hit after Warp (Jump to Player with overhead bomb)","Spiral Strike"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(WaveOfMutilation, Mech_WaveOfMutilation, new(Symbols.TriangleSW,Colors.DarkGreen), new("KB Jump", "Hit by KB Jump (player targeted)","Knockback jump"), Sev1),
         ]);
     public Skorvald(int triggerID) : base(triggerID)
     {
@@ -51,8 +51,8 @@ internal class Skorvald : ShatteredObservatory
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (987, 1000),
-                        (-22267, 15295, -17227, 20275));
+                        new(987, 1000),
+                        new(-22267, 15295, -17227, 20275));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplaySkorvald, crMap, parentMap);
         return crMap;
     }
