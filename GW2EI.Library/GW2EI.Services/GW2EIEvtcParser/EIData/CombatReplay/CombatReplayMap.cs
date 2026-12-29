@@ -81,11 +81,11 @@ public class CombatReplayMap
         _pixelSize = urlPixelSize;
         _rectInMap = rectInMap;
 #if DEBUG
-        if ((rectInMap.maxY - rectInMap.minY) != 0)
+        if (rectInMap.Height != 0)
         {
             // Aspect ratio deviation check
-            var pixelRatio = urlPixelSize.height * 1.0 / urlPixelSize.width;
-            var inchRatio = (rectInMap.maxY - rectInMap.minY) * 1.0 / (rectInMap.maxX - rectInMap.minX);
+            var pixelRatio = urlPixelSize.Height * 1.0 / urlPixelSize.Width;
+            var inchRatio = rectInMap.Height * 1.0 / rectInMap.Width;
             if (Math.Abs((pixelRatio - inchRatio) / pixelRatio - 1) > 1e3)
             {
                 throw new InvalidDataException("Important aspect ratio mismatch on CombatReplay Map");
