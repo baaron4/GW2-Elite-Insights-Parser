@@ -35,6 +35,7 @@ public static class ParserHelper
     internal const int BuffDigit = 3;
     internal const int DamageModGainDigit = 3;
     internal const int AccelerationDigit = 3;
+    internal const int CombatReplayMapDataDigit = 12;
     internal const int CombatReplayDataDigit = 3;
     public const int TimeDigit = 3;
 

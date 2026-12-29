@@ -126,21 +126,21 @@ public class CombatReplayMap
             iPos.Z);
     }
 
-    public (int width, int height) GetPixelMapSize()
+    public Bounds2D<int> GetPixelMapSize()
     {
         double ratio = (double)_pixelSize.Width / _pixelSize.Height;
         const int pixelSize = 750;
         if (ratio > 1.0)
         {
-            return (pixelSize, (int)Math.Round(pixelSize / ratio));
+            return new(pixelSize, (int)Math.Round(pixelSize / ratio));
         }
         else if (ratio < 1.0)
         {
-            return ((int)Math.Round(ratio * pixelSize), pixelSize);
+            return new((int)Math.Round(ratio * pixelSize), pixelSize);
         }
         else
         {
-            return (pixelSize, pixelSize);
+            return new(pixelSize, pixelSize);
         }
     }
     internal void AddDefaultViewpoint(double xTranslatePercent, double yTranslatePercent, double scale, long encounterID)
@@ -218,9 +218,9 @@ public class CombatReplayMap
 
     internal Vector2 GetMapCoordRounded(float realX, float realY)
     {
-        var (width, height) = GetPixelMapSize();
-        double scaleX = (double)width / _pixelSize.Width;
-        double scaleY = (double)height / _pixelSize.Height;
+        var pixelMapSize = GetPixelMapSize();
+        double scaleX = (double)pixelMapSize.Width / _pixelSize.Width;
+        double scaleY = (double)pixelMapSize.Height / _pixelSize.Height;
         double x = (realX - _rectInMap.MinX) / (_rectInMap.MaxX - _rectInMap.MinX);
         double y = (realY - _rectInMap.MinY) / (_rectInMap.MaxY - _rectInMap.MinY);
         if (Double.IsNaN(x) || Double.IsNaN(y) || Double.IsInfinity(x) || Double.IsInfinity(y))
@@ -228,17 +228,17 @@ public class CombatReplayMap
             throw new InvalidOperationException("Positions are NaN");
         }
         return new(
-            (float)Math.Round(scaleX * _pixelSize.Width * x, ParserHelper.CombatReplayDataDigit),
+            (float)Math.Round(scaleX * _pixelSize.Width * x, ParserHelper.CombatReplayMapDataDigit),
             // Canvas is Y down
-            (float)Math.Round(scaleY * (_pixelSize.Height - _pixelSize.Height * y), ParserHelper.CombatReplayDataDigit)
+            (float)Math.Round(scaleY * (_pixelSize.Height - _pixelSize.Height * y), ParserHelper.CombatReplayMapDataDigit)
         );
     }
     internal Vector2 GetMapCoordRounded(in Vector2 realPos) => GetMapCoordRounded(realPos.X, realPos.Y);
 
     public float GetInchToPixel()
     {
-        float ratio = (float)(_rectInMap.MaxX - _rectInMap.MinX) / GetPixelMapSize().width;
-        return (float)Math.Round(1.0f / ratio, 3);
+        float ratio = (float)(_rectInMap.MaxX - _rectInMap.MinX) / GetPixelMapSize().Width;
+        return (float)Math.Round(1.0f / ratio, ParserHelper.CombatReplayMapDataDigit);
     }
 
     internal CombatReplayMap Translate(double x, double y)

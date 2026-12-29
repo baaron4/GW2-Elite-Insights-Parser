@@ -15,7 +15,7 @@ internal static class JsonCombatReplayMetaDataBuilder
         var jsonCR = new JsonCombatReplayMetaData()
         {
             InchToPixel = map.GetInchToPixel(),
-            Sizes = [map.GetPixelMapSize().width, map.GetPixelMapSize().height],
+            Sizes = [map.GetPixelMapSize().Width, map.GetPixelMapSize().Height],
             PollingRate = ParserHelper.CombatReplayPollingRate,
             Maps = maps
         };
