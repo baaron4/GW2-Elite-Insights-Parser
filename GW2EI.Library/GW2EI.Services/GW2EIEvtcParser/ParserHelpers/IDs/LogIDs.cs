@@ -16,6 +16,10 @@ internal static class LogIDs
         public const long WvWMask = 0x070000;
         public const long GolemMask = 0x080000;
         public const long ConvergenceMask = 0x090000;
+
+        // leave last byte for future flags 0x00 should mean undetermined path
+        public const long DungeonMask = 0x0A0000;
+
     }
 
     public static class RaidWingMasks
@@ -72,5 +76,28 @@ internal static class LogIDs
         public const long OuterNayosMask = 0x000100;
         public const long MountBalriorMask = 0x000200;
         public const long NexusOfEternityConvergenceMask = 0x000300;
+    }
+
+    public static class DungeonMasks
+    {
+        // leave last byte for future flags 0x00 should mean undetermined path
+        public const long AscalonianCatacombsMask = 0x000100;
+        public const long CaudecusManorMask = 0x000200;
+        public const long TwilightArborMask = 0x000300;
+        public const long SorrowsEmbraceMask = 0x000400;
+        public const long CitadelOfFlameMask = 0x000500;
+        public const long HonorOfTheWavesMask = 0x000600;
+        public const long CrucibleOfEternityMask = 0x000700;
+        public const long RuinedCityOfArahMask = 0x000800;
+    }
+
+    public static class DungeonSubMask
+    {
+        // leave last byte for future flags 0x00 should mean undetermined path
+        public const long Story = 0x000001;
+        public const long P1 = 0x000010;
+        public const long P2 = 0x000020;
+        public const long P3 = 0x000040;
+        public const long P4 = 0x000080;
     }
 }

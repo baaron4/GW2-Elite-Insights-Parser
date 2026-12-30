@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -62,8 +62,26 @@ internal class UnknownInstanceLogic : UnknownEncounterLogic
         // Handle potentially wrongly associated logs, we don't officially support pre-effect logs
         if (mapIDEvent != null && combatData.Any(x => x.IsEffect))
         {
-            switch (MapIDEvent.GetMapID(mapIDEvent))
+            int mapID = MapIDEvent.GetMapID(mapIDEvent);
+            switch (mapID)
             {
+                // Dungeons
+                case AscalonianCatacombsStory:
+                case AscalonianCatacombsExplorable:
+                case CaudecusManorStory:
+                case CaudecusManorExplorable:
+                case TwilightArborStory:
+                case TwilightArborExplorable:
+                case SorrowsEmbraceStory:
+                case SorrowsEmbraceExplorable:
+                case CitadelOfFlameStory:
+                case CitadelOfFlameExplorable:
+                case HonorOfTheWavesStory:
+                case HonorOfTheWavesExplorable:
+                case CrucibleOfEternityStory:
+                case CrucibleOfEternityExplorable:
+                case RuinedCityOfArah:
+                    return new DungeonInstanceLogic(GenericTriggerID);
                 // Fractals
                 case NightmareFractal:
                     return new NightmareInstance(GenericTriggerID);
