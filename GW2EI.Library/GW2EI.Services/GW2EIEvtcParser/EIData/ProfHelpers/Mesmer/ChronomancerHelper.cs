@@ -251,7 +251,7 @@ internal static class ChronomancerHelper
             {
                 lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfAction);
-                AddWellPulses(replay, effect, skill, color, lifespan.end);
+                AddManualWellPulsesFromSourceEffect(replay, effect, skill, color, lifespan.end);
             }
         }
 
@@ -289,7 +289,7 @@ internal static class ChronomancerHelper
             {
                 lifespan = effect.ComputeLifespan(log, 3000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfSenility);
-                AddWellPulses(replay, effect, skill, color, lifespan.end);
+                AddManualWellPulsesFromSourceEffect(replay, effect, skill, color, lifespan.end);
             }
         }
 
@@ -328,7 +328,7 @@ internal static class ChronomancerHelper
     /// <remarks>
     /// <see cref="WellOfRecall_Senility"/> and <see cref="WellOfAction"/> pulse effects do not have the player as source.
     /// </remarks>
-    private static void AddWellPulses(CombatReplay replay, EffectEvent effect, SkillModeDescriptor skill, Color color, long wellEffectEnd)
+    private static void AddManualWellPulsesFromSourceEffect(CombatReplay replay, EffectEvent effect, SkillModeDescriptor skill, Color color, long wellEffectEnd)
     {
         // Hard coded because the effects don't have a Src
         int pulseTimeDelay = 0;
