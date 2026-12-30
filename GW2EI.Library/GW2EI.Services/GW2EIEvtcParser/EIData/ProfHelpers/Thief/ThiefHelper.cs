@@ -1,6 +1,4 @@
-﻿using System.Drawing;
-using System.Numerics;
-using GW2EIEvtcParser.ParsedData;
+﻿using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
 using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.DamageModifierIDs;
@@ -288,6 +286,28 @@ internal static class ThiefHelper
             {
                 lifespan = effect.ComputeLifespan(log, 4000);
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectShadowRefuge);
+            }
+        }
+
+        // Shadowstep
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowstep, out var shadowstep))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Thief, Shadowstep);
+            foreach (EffectEvent effect in shadowstep)
+            {
+                lifespan = effect.ComputeDynamicLifespan(log, 15000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 120, EffectImages.EffectShadowstep);
+            }
+        }
+
+        // Choking Gas
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefChokingGas, out var chokingGas))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Thief, ChokingGas, SkillModeCategory.CC);
+            foreach (EffectEvent effect in chokingGas)
+            {
+                lifespan = effect.ComputeLifespan(log, 3000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectChokingGas);
             }
         }
     }

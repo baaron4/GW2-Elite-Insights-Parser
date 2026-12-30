@@ -1060,6 +1060,7 @@ public static class SkillIDs
     public const long InfiltratorsStrike = 13015;
     public const long Stealth = 13017;
     public const long ScoprionWire = 13020;
+    public const long ChokingGas = 13024;
     public const long PrepareThousandNeedles = 13026;
     public const long SpiderVenomBuff = 13036;
     public const long SpiderVenomSkill = 13037;

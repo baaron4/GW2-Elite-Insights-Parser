@@ -519,6 +519,7 @@ public static class EffectGUIDs
     public static readonly Guid ThiefTeleportTrail = new("03A8D8B8F81FE94FB52FFE5F74F31C9E"); // likely the trail, used with infiltrators arrow, shadow step, infiltrators signet, measured shot
     // public static readonly Guid ThiefTeleport                      = new("1DEF5F2ECCF6CA4683ECC2DAED54726C"); // used with e.g. shadow shot, shadow strike
     public static readonly Guid ThiefShadowstep = new("2C40AE26C91BEE468E245D0009B590F9");
+    public static readonly Guid ThiefChokingGas = new("FDD0241186BAFE4AA451767D082D0BA9");
     public static readonly Guid ThiefInfiltratorsSignet1 = new("23284B87C26C9A41A887F410F930E1A2");
     public static readonly Guid ThiefInfiltratorsSignet2 = new("2C89A39F7B88614ABED16D4B5A5BD2EB");
     // public static readonly Guid ThiefInfiltratorsSignetCollision   = new("70CFE546FA6A9B4E93BCAAF1ED1CD326"); // collision with shadow shot, shadow strike
