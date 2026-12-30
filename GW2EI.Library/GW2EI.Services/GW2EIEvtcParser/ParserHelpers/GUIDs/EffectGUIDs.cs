@@ -193,6 +193,8 @@ public static class EffectGUIDs
     public static readonly Guid ReaperYouAreAllWeaklings1 = new("37242DF51D238A409E822E7A1936D7A6"); // 3 potential candidates, 4th effect has collisions
     public static readonly Guid ReaperYouAreAllWeaklings2 = new("FEE4F26C2866E34C9D75506A8ED94F5E");
     public static readonly Guid ReaperYouAreAllWeaklings3 = new("ED6A8440CB49B248A352B2073FAF1F5F");
+    public static readonly Guid ReaperExecutionersScythe1 = new("F3755DDD420D364681DCA43A1C787384"); // duration 1000
+    public static readonly Guid ReaperExecutionersScythe2 = new("73AC1E495CD1BA4CBD445A3F531D10EF"); // duration 7463
     public static readonly Guid ScourgeTrailOfAnguish = new("1DAE3CAEF2228845867AAF419BF31E8C");
     public static readonly Guid ScourgeShade = new("78408C6DA08C2746BEABEB995187271A");
     public static readonly Guid ScourgeShadeSandSavant = new("63F69C50B031A2469C5971744A9E003A");

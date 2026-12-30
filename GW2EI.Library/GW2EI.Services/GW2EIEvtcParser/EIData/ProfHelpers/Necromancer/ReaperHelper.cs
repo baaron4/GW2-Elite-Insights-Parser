@@ -1,8 +1,10 @@
-﻿using GW2EIEvtcParser.ParserHelpers;
+﻿using GW2EIEvtcParser.ParsedData;
+using GW2EIEvtcParser.ParserHelpers;
 using static GW2EIEvtcParser.DamageModifierIDs;
 using static GW2EIEvtcParser.EIData.Buff;
 using static GW2EIEvtcParser.EIData.DamageModifiersUtils;
 using static GW2EIEvtcParser.EIData.ProfHelper;
+using static GW2EIEvtcParser.EIData.SkillModeDescriptor;
 using static GW2EIEvtcParser.ParserHelper;
 using static GW2EIEvtcParser.SkillIDs;
 using static GW2EIEvtcParser.SpeciesIDs;
@@ -99,5 +101,21 @@ internal static class ReaperHelper
     internal static bool IsKnownMinionID(int id)
     {
         return Minions.Contains(id);
+    }
+
+    internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
+    {
+        Color color = Colors.Necromancer;
+        (long start, long end) lifespan;
+
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ReaperExecutionersScythe2, out var executionersScythe))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Reaper, ExecutionersScytheSkill, SkillModeCategory.CC);
+            foreach (EffectEvent enter in executionersScythe)
+            {
+                lifespan = enter.ComputeLifespan(log, 7463);
+                AddCircleSkillDecoration(replay, enter, color, skill, lifespan, 240, EffectImages.EffectExecutionersScythe);
+            }
+        }
     }
 }

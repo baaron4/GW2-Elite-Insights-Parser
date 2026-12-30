@@ -105,7 +105,7 @@ internal static class DaredevilHelper
 
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.DaredevilImpalingLotus1, out var lotus))
         {
-            var skill = new SkillModeDescriptor(player, Spec.Thief, ImpalingLotusDamage);
+            var skill = new SkillModeDescriptor(player, Spec.Daredevil, ImpalingLotusDamage);
             foreach (EffectEvent enter in lotus)
             {
                 lifespan = enter.ComputeLifespan(log, 3000);

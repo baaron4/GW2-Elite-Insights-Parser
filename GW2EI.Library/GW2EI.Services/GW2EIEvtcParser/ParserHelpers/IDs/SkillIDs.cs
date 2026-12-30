@@ -1768,6 +1768,7 @@ public static class SkillIDs
     public const long WellOfCalamity = 30525;
     public const long SoulEater = 30539;
     public const long FragmentsOfFaith = 30553;
+    public const long ExecutionersScytheSkill = 30557;
     public const long SoothingDetonation = 30564;
     public const long RapidRegeneration = 30581;
     public const long SoulSpiralHeal = 30591;

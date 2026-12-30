@@ -791,8 +791,11 @@ internal static class ProfHelper
                 break;
             // Necromancer
             case Spec.Necromancer:
+                NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Reaper:
                 NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                ReaperHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Scourge:
                 NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
