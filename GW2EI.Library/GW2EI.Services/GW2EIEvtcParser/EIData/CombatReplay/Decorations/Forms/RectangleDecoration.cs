@@ -50,6 +50,12 @@ internal class RectangleDecoration : FormDecoration
     public RectangleDecoration(uint width, uint height, (long start, long end) lifespan, Color color, double opacity, GeographicalConnector connector) : this(width, height, lifespan, color.WithAlpha(opacity).ToString(), connector)
     {
     }
+    public RectangleDecoration(uint size, (long start, long end) lifespan, string color, GeographicalConnector connector) : this(size, size, lifespan, color, connector)
+    {
+    }
+    public RectangleDecoration(uint size, (long start, long end) lifespan, Color color, double opacity, GeographicalConnector connector) : this(size, size, lifespan, color, opacity, connector)
+    {
+    }
     public override FormDecoration Copy(string? color = null)
     {
         return (FormDecoration)new RectangleDecoration(Width, Height, Lifespan, color ?? Color, ConnectedTo).UsingFilled(Filled).UsingGrowingEnd(GrowingEnd, GrowingReverse).UsingRotationConnector(RotationConnectedTo).UsingSkillMode(SkillMode);

@@ -1096,6 +1096,31 @@ internal static class ProfHelper
         var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
         return (rectangleDec, iconDec);
     }
+
+    /// <summary>
+    /// Adds generic rectangle decoration in the shape of a square, to be used for player skills.
+    /// </summary>
+    internal static void AddSquareSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint length, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        var connector = new PositionConnector(effect.Position);
+        var (rectangleDec, iconDec) = GetSquareSkillDecoration(effect, color, skill, connector, lifespan, length, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(rectangleDec);
+        replay.Decorations.Add(iconDec);
+    }
+
+    /// <summary>
+    /// Create and get a rectangle in the shape of a square and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="RectangleDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (RectangleDecoration, IconDecoration) GetSquareSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint length, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(length * 0.75));
+        var rotationConnector = new AngleConnector(effect.Rotation.Z);
+        var rectangleDec = (RectangleDecoration)new RectangleDecoration(length, lifespan, color, opacity, connector).UsingFilled(filled).UsingRotationConnector(rotationConnector).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (rectangleDec, iconDec);
+    }
     #endregion RECTANGLE
     #region MISSILE
     /// <summary>

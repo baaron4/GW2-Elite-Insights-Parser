@@ -90,7 +90,7 @@ internal static class BerserkerHelper
             foreach (EffectEvent effect in scorchedEarth)
             {
                 lifespan = effect.ComputeLifespan(log, 4706);
-                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 240, 240, EffectImages.EffectScorchedEarth);
+                AddSquareSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectScorchedEarth);
             }
         }
     }

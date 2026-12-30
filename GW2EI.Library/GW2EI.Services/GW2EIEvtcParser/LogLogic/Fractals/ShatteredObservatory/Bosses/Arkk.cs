@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -492,7 +492,7 @@ internal class Arkk : ShatteredObservatory
                     {
                         continue;
                     }
-                    environmentDecorations.Add(new RectangleDecoration(size, size, lifespan, color, 0.15, new PositionConnector(position.Value)));
+                    environmentDecorations.Add(new RectangleDecoration(size, lifespan, color, 0.15, new PositionConnector(position.Value)));
                 }
             }
         }
