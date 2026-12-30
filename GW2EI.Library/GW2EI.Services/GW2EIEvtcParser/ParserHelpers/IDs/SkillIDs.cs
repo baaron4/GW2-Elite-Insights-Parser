@@ -1060,6 +1060,7 @@ public static class SkillIDs
     public const long InfiltratorsStrike = 13015;
     public const long Stealth = 13017;
     public const long ScoprionWire = 13020;
+    public const long PrepareThousandNeedles = 13026;
     public const long SpiderVenomBuff = 13036;
     public const long SpiderVenomSkill = 13037;
     public const long PrepareShadowPortal = 13038;
@@ -1070,6 +1071,8 @@ public static class SkillIDs
     public const long ShadowStrike = 13051;
     public const long SkaleVenomBuff = 13054;
     public const long SkaleVenomSkill = 13055;
+    public const long PrepareSealArea = 13056;
+    public const long PreparePitfall = 13057;
     public const long SignetOfShadowsBuff = 13059;
     public const long SignetOfShadowsSkill = 13060;
     public const long SignetOfAgilityBuff = 13061;
@@ -3368,6 +3371,7 @@ public static class SkillIDs
     public const long MinorPotionOfBrandedSlaying = 56812;
     public const long MinorPotionOfHologramSlaying = 56826;
     public const long TimeSink = 56873;
+    public const long PitfallSkill = 56880;
     public const long Sunspot = 56883;
     public const long EarthenBlast = 56885;
     public const long SealAreaPreparedBuff = 56887;

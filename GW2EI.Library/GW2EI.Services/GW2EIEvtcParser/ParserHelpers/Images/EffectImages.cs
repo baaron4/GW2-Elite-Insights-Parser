@@ -148,6 +148,11 @@ internal static class EffectImages
     internal const string EffectProcessionOfBlades = "https://i.imgur.com/ZzMX4xa.png";
     internal const string EffectDragonsMaw = "https://i.imgur.com/BeMlDm1.png";
     internal const string EffectScorchedEarth = "https://i.imgur.com/jH0b1Au.png";
+    internal const string EffectPrepareSealArea = "https://i.imgur.com/JNV0yeo.png";
+    internal const string EffectPreparePitfall = "https://i.imgur.com/1jcTiNU.png";
+    internal const string EffectPitfall = "https://i.imgur.com/zfuVCR2.png";
+    internal const string EffectPrepareThousandNeedles = "https://i.imgur.com/61N93zk.png";
+    internal const string EffectThousandNeedles = "https://i.imgur.com/4db1FTF.png";
 }
 
 #pragma warning restore CA1823 // Unused field
