@@ -276,7 +276,7 @@ internal static class ProfHelper
             .WithTarget(),
         #endregion Misc
     ];
-
+    #region MINIONS
     public static List<BuffEvent> CreateBuffApplyAndRemovesBasedOnMinionLifespan(CombatData combatData, AgentData agentData, SkillData skillData, IReadOnlyCollection<int> ids, long skillID, EvtcVersionEvent evtcVersion)
     {
         var minions = agentData.GetStableSpeciesByIDs(ids.ToArray());
@@ -376,6 +376,123 @@ internal static class ProfHelper
         // melandru avatar works fine already
     }
 
+    /// <summary>
+    /// Whitelist: Health, Barrier, Graphs, Buffs, Volumes, Rotation.
+    /// </summary>
+    public static bool IsWhiteListedForSomeStats(AgentItem agent, ParsedEvtcLog log)
+    {
+#if DEBUG_MINIONS
+        var baseSpecs = new List<Spec>
+        {
+            Spec.Elementalist, Spec.Mesmer, Spec.Necromancer,
+            Spec.Thief, Spec.Ranger, Spec.Engineer,
+            Spec.Warrior, Spec.Revenant, Spec.Guardian
+        };
+        return baseSpecs.Any(x => ParserHelper.IsKnownMinionID(agent, x));
+#endif
+        return
+            (RangerHelper.IsSpirit(agent) && log.CombatData.GetGW2BuildEvent().Build < GW2Builds.June2023BalanceAndSOTOBetaAndSilentSurfNM) ||
+            RangerHelper.IsJuvenilePet(agent) ||
+            MechanistHelper.IsJadeMech(agent) ||
+            NecromancerHelper.IsUniqueUndeadMinion(agent) ||
+            RitualistHelper.IsSpiritMinion(agent) ||
+            ElementalistHelper.IsGlyphOfElementals(agent) ||
+            ThiefHelper.IsThievesGuild(agent) ||
+            MesmerHelper.IsPhantasm(agent);
+    }
+
+    public static void AdjustMinionName(AgentItem minion)
+    {
+        switch (minion.GetFinalMaster().GetBaseSpecAtTime(minion.HalfAware))
+        {
+            case Spec.Mesmer:
+                MesmerHelper.AdjustMinionName(minion);
+                break;
+            case Spec.Thief:
+                ThiefHelper.AdjustMinionName(minion);
+                break;
+            default:
+                break;
+        }
+        switch (minion.GetFinalMaster().GetSpecAtTime(minion.HalfAware))
+        {
+            case Spec.Evoker:
+                EvokerHelper.AdjustMinionName(minion);
+                break;
+            case Spec.Troubadour:
+                TroubadourHelper.AdjustMinionName(minion);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static readonly HashSet<Spec> _canSummonClones =
+    [
+        Spec.Mesmer,
+        Spec.Chronomancer,
+        Spec.Mirage
+    ];
+
+    internal static bool CanSummonClones(Spec spec)
+    {
+        return _canSummonClones.Contains(spec);
+    }
+
+    private static readonly HashSet<Spec> _canUseRangerPets =
+    [
+        Spec.Ranger,
+        Spec.Druid,
+        Spec.Soulbeast,
+        Spec.Untamed,
+        Spec.Galeshot,
+    ];
+
+    internal static bool CanUseRangerPets(Spec spec)
+    {
+        return _canUseRangerPets.Contains(spec);
+    }
+
+    /// <summary>
+    /// Minions that aren't profession-specific bound.
+    /// </summary>
+    private static readonly HashSet<int> CommonMinions =
+    [
+        // Raids
+        (int)MinionID.InsectSwarm,
+        // Racial Summons
+        (int)MinionID.HoundOfBalthazar,
+        (int)MinionID.SnowWurm,
+        (int)MinionID.DruidSpirit,
+        (int)MinionID.SylvanHound,
+        (int)MinionID.IronLegionSoldier,
+        (int)MinionID.IronLegionMarksman,
+        (int)MinionID.BloodLegionSoldier,
+        (int)MinionID.BloodLegionMarksman,
+        (int)MinionID.AshLegionSoldier,
+        (int)MinionID.AshLegionMarksman,
+        (int)MinionID.STAD007,
+        (int)MinionID.STA7012,
+        // GW2 Digital Deluxe
+        (int)MinionID.MistfireWolf,
+        // Rune / Relic Summons
+        (int)MinionID.JaggedHorror,
+        (int)MinionID.RockDog,
+        (int)MinionID.MarkIGolem,
+        (int)MinionID.TropicalBird,
+        // Consumables with summons
+        (int)MinionID.Ember,
+        (int)MinionID.HawkeyeGriffon,
+        (int)MinionID.SousChef,
+        (int)MinionID.SunspearParagonSupport,
+        (int)MinionID.RavenSpiritShadow,
+    ];
+
+    internal static bool IsKnownMinionID(int id)
+    {
+        return CommonMinions.Contains(id);
+    }
+    #endregion MINIONS
     //
     internal static IReadOnlyCollection<InstantCastFinder> GetProfessionInstantCastFinders(IReadOnlyList<AgentItem> players)
     {
@@ -549,7 +666,7 @@ internal static class ProfHelper
         }
         return instantCastFinders;
     }
-
+    #region COMBAT REPLAY
     internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
     {
         Color color = Colors.Blue;
@@ -750,72 +867,6 @@ internal static class ProfHelper
     }
 #endif
 
-    private static readonly HashSet<Spec> _canSummonClones =
-    [
-        Spec.Mesmer,
-        Spec.Chronomancer,
-        Spec.Mirage
-    ];
-
-    internal static bool CanSummonClones(Spec spec)
-    {
-        return _canSummonClones.Contains(spec);
-    }
-
-    private static readonly HashSet<Spec> _canUseRangerPets =
-    [
-        Spec.Ranger,
-        Spec.Druid,
-        Spec.Soulbeast,
-        Spec.Untamed,
-        Spec.Galeshot,
-    ];
-
-    internal static bool CanUseRangerPets(Spec spec)
-    {
-        return _canUseRangerPets.Contains(spec);
-    }
-
-    /// <summary>
-    /// Minions that aren't profession-specific bound.
-    /// </summary>
-    private static readonly HashSet<int> CommonMinions =
-    [
-        // Raids
-        (int)MinionID.InsectSwarm,
-        // Racial Summons
-        (int)MinionID.HoundOfBalthazar,
-        (int)MinionID.SnowWurm,
-        (int)MinionID.DruidSpirit,
-        (int)MinionID.SylvanHound,
-        (int)MinionID.IronLegionSoldier,
-        (int)MinionID.IronLegionMarksman,
-        (int)MinionID.BloodLegionSoldier,
-        (int)MinionID.BloodLegionMarksman,
-        (int)MinionID.AshLegionSoldier,
-        (int)MinionID.AshLegionMarksman,
-        (int)MinionID.STAD007,
-        (int)MinionID.STA7012,
-        // GW2 Digital Deluxe
-        (int)MinionID.MistfireWolf,
-        // Rune / Relic Summons
-        (int)MinionID.JaggedHorror,
-        (int)MinionID.RockDog,
-        (int)MinionID.MarkIGolem,
-        (int)MinionID.TropicalBird,
-        // Consumables with summons
-        (int)MinionID.Ember,
-        (int)MinionID.HawkeyeGriffon,
-        (int)MinionID.SousChef,
-        (int)MinionID.SunspearParagonSupport,
-        (int)MinionID.RavenSpiritShadow,
-    ];
-
-    internal static bool IsKnownMinionID(int id)
-    {
-        return CommonMinions.Contains(id);
-    }
-
     private static void AddOffensiveBoonsDecorations(SingleActor minion, SingleActor master, ParsedEvtcLog log, CombatReplay replay)
     {
         var quicknessStatus = minion.GetBuffStatus(log, Quickness).Where(x => x.Value > 0);
@@ -847,59 +898,8 @@ internal static class ProfHelper
             AddOffensiveBoonsDecorations(minion, master, log, replay);
         }
     }
-
-    /// <summary>
-    /// Whitelist: Health, Barrier, Graphs, Buffs, Volumes, Rotation.
-    /// </summary>
-    public static bool IsWhiteListedForSomeStats(AgentItem agent, ParsedEvtcLog log)
-    {
-#if DEBUG_MINIONS
-        var baseSpecs = new List<Spec>
-        {
-            Spec.Elementalist, Spec.Mesmer, Spec.Necromancer,
-            Spec.Thief, Spec.Ranger, Spec.Engineer,
-            Spec.Warrior, Spec.Revenant, Spec.Guardian
-        };
-        return baseSpecs.Any(x => ParserHelper.IsKnownMinionID(agent, x));
-#endif
-        return
-            (RangerHelper.IsSpirit(agent) && log.CombatData.GetGW2BuildEvent().Build < GW2Builds.June2023BalanceAndSOTOBetaAndSilentSurfNM) ||
-            RangerHelper.IsJuvenilePet(agent) ||
-            MechanistHelper.IsJadeMech(agent) ||
-            NecromancerHelper.IsUniqueUndeadMinion(agent) ||
-            RitualistHelper.IsSpiritMinion(agent) ||
-            ElementalistHelper.IsGlyphOfElementals(agent) ||
-            ThiefHelper.IsThievesGuild(agent) ||
-            MesmerHelper.IsPhantasm(agent);
-    }
-
-    public static void AdjustMinionName(AgentItem minion)
-    {
-        switch (minion.GetFinalMaster().GetBaseSpecAtTime(minion.HalfAware))
-        {
-            case Spec.Mesmer:
-                MesmerHelper.AdjustMinionName(minion);
-                break;
-            case Spec.Thief:
-                ThiefHelper.AdjustMinionName(minion);
-                break;
-            default:
-                break;
-        }
-        switch (minion.GetFinalMaster().GetSpecAtTime(minion.HalfAware))
-        {
-            case Spec.Evoker:
-                EvokerHelper.AdjustMinionName(minion);
-                break;
-            case Spec.Troubadour:
-                TroubadourHelper.AdjustMinionName(minion);
-                break;
-            default:
-                break;
-        }
-    }
-
-
+    #endregion COMBAT REPLAY
+    #region CUSTOM CAST EVENTS
     public delegate bool EffectCastEventsChecker(IReadOnlyList<EffectEvent> effects, EffectEvent effect, CombatData combatData, SkillData skillData);
 
     /// <summary>
@@ -984,129 +984,131 @@ internal static class ProfHelper
         }
         return res;
     }
-
+    #endregion CUSTOM CAST EVENTS
+    #region SKILL DECORATIONS
+    #region CIRCLE
     /// <summary>
     /// Adds generic circle decorations, to be used for player skills.
     /// </summary>
-    /// <param name="replay">The Combat Replay.</param>
-    /// <param name="effect">The Effect Event.</param>
-    /// <param name="color">The specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="lifespan">Decoration lifespan.</param>
-    /// <param name="radius">Circle radius.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Circle filled.</param>
-    internal static void AddCircleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddCircleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        var (circleDec, iconDec) = GetCircleSkillDecoration(effect, color, skill, lifespan, radius, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(circleDec);
+        replay.Decorations.Add(iconDec);
+    }
+
+    /// <summary>
+    /// Create and get a circle and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="CircleDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (CircleDecoration, IconDecoration) GetCircleSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
         uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
         var connector = new PositionConnector(effect.Position);
-        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        var circleDec = (CircleDecoration)new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (circleDec, iconDec);
     }
 
     /// <summary>
     /// Adds generic doughnut decorations, to be used for player skills.
     /// </summary>
-    /// <param name="replay">The Combat Replay.</param>
-    /// <param name="effect">The Effect Event.</param>
-    /// <param name="color">The specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="lifespan">Decoration lifespan.</param>
-    /// <param name="innerRadius">Inner doughnut radius.</param>
-    /// <param name="outerRadius">Outer doughnut radius.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Doughnut filled.</param>
-    internal static void AddDoughnutSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint innerRadius, uint outerRadius, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddDoughnutSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint innerRadius, uint outerRadius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
-        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * outerRadius)));
-        var connector = new PositionConnector(effect.Position);
-        replay.Decorations.Add(new DoughnutDecoration(innerRadius, outerRadius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        var (doughnutDec, iconDec) = GetDoughnutSkillDecoration(effect, color, skill, lifespan, innerRadius, outerRadius, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(doughnutDec);
+        replay.Decorations.Add(iconDec);
     }
 
     /// <summary>
+    /// Create and get a doughnut and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="DoughnutDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (DoughnutDecoration, IconDecoration) GetDoughnutSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint innerRadius, uint outerRadius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * outerRadius)));
+        var connector = new PositionConnector(effect.Position);
+        var doughnutDec = (DoughnutDecoration)new DoughnutDecoration(innerRadius, outerRadius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (doughnutDec, iconDec);
+    }
+    #endregion CIRCLE
+    #region RECTANGLE
+    /// <summary>
     /// Adds generic rectangle decorations, to be used for player skills.
     /// </summary>
-    /// <param name="replay">The Combat Replay.</param>
-    /// <param name="effect">The Effect Event.</param>
-    /// <param name="color">The specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="lifespan">Decoration lifespan.</param>
-    /// <param name="width">The rectangle width.</param>
-    /// <param name="height">The rectangle height.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Rectangle filled.</param>
-    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
-        var connector = new PositionConnector(effect.Position);
-        AddRectangleSkillDecoration(replay, effect, color, skill, connector, lifespan, width, height, icon, opacity, filled);
+        var (rectangleDec, iconDec) = GetRectangleSkillDecoration(effect, color, skill, lifespan, width, height, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(rectangleDec);
+        replay.Decorations.Add(iconDec);
     }
 
     /// <summary>
     /// Adds generic rectangle decorations, to be used for player skills.<br></br>
     /// Gets <see cref="PositionConnector"></see> as parameter to be used for shifted spawn positions.
     /// </summary>
-    /// <param name="replay">The Combat Replay.</param>
-    /// <param name="effect">The Effect Event.</param>
-    /// <param name="color">The specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="connector">The custom position connector.</param>
-    /// <param name="lifespan">Decoration lifespan.</param>
-    /// <param name="width">The rectangle width.</param>
-    /// <param name="height">The rectangle height.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Rectangle filled.</param>
-    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddRectangleSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
-        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(Math.Min(width, height) * 0.75));
-        var rotationConnector = new AngleConnector(effect.Rotation.Z);
-        replay.Decorations.Add(new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(filled).UsingRotationConnector(rotationConnector).UsingSkillMode(skill));
-        replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+        var (rectangleDec, iconDec) = GetRectangleSkillDecoration(effect, color, skill, connector, lifespan, width, height, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(rectangleDec);
+        replay.Decorations.Add(iconDec);
     }
 
     /// <summary>
+    /// Create and get a rectangle and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="RectangleDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (RectangleDecoration, IconDecoration) GetRectangleSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        var connector = new PositionConnector(effect.Position);
+        return GetRectangleSkillDecoration(effect, color, skill, connector, lifespan, width, height, icon, opacity, filled, iconOpacity);
+    }
+
+    /// <summary>
+    /// Create and get a rectangle and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="RectangleDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (RectangleDecoration, IconDecoration) GetRectangleSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint width, uint height, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(Math.Min(width, height) * 0.75));
+        var rotationConnector = new AngleConnector(effect.Rotation.Z);
+        var rectangleDec = (RectangleDecoration)new RectangleDecoration(width, height, lifespan, color, opacity, connector).UsingFilled(filled).UsingRotationConnector(rotationConnector).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (rectangleDec, iconDec);
+    }
+    #endregion RECTANGLE
+    #region MISSILE
+    /// <summary>
     /// Add missiles going from a Point A to Agent, if possible, to Point B otherwise, supports multi launches
     /// </summary>
-    /// <param name="log">Evtc log.</param>
-    /// <param name="missileEvent">The single missile event.</param>
-    /// <param name="color">The skill's specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="radius">The missile radius.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Circle filled.</param>
-    internal static void AddHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
         uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
         CombatReplayDecorationContainer.AddHomingMissile(log, missileEvent, (_, lifespan, connector) =>
         {
             replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill));
-            replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, 0.5f, lifespan, connector).UsingSkillMode(skill));
+            replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill));
         });
     }
 
     /// <summary>
     /// Add missiles going from a Point A to Agent, if possible, to Point B otherwise, supports multi launches and adds the skill image
     /// </summary>
-    /// <param name="log">Evtc log.</param>
-    /// <param name="missileEvents">The missile events.</param>
-    /// <param name="color">The skill's specialization color.</param>
-    /// <param name="skill">The source skill.</param>
-    /// <param name="radius">The missile radius.</param>
-    /// <param name="icon">The skill icon.</param>
-    /// <param name="opacity">The decoration opacity.</param>
-    /// <param name="filled">Circle filled.</param>
-    internal static void AddHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false)
+    internal static void AddHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
     {
         foreach (MissileEvent missileEvent in missileEvents)
         {
-            AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled);
+            AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
         }
     }
+    #endregion MISSILE
+    #endregion SKILL DECORATIONS
+    #region DAMAGE MOD CHECKERS
 
     /// <summary>
     /// Checks for from HP to be higher than the to HP.
@@ -1181,4 +1183,5 @@ internal static class ProfHelper
         }
         return false;
     }
+    #endregion DAMAGE MOD CHECKERS
 }

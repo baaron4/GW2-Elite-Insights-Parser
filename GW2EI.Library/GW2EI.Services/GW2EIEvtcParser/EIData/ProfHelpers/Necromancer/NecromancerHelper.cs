@@ -334,9 +334,7 @@ internal static class NecromancerHelper
             foreach (EffectEvent effect in plaguelands)
             {
                 lifespan = effect.ComputeLifespan(log, 10000);
-                var connector = new PositionConnector(effect.Position);
-                replay.Decorations.Add(new CircleDecoration(240, lifespan, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill));
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectPlaguelands, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectPlaguelands);
             }
         }
 

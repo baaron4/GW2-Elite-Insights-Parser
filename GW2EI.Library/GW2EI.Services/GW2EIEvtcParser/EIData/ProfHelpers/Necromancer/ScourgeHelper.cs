@@ -120,9 +120,7 @@ internal static class ScourgeHelper
                 foreach (EffectEvent effect in group)
                 {
                     lifespan = effect.ComputeLifespan(log, 8000, player.AgentItem, PathUses);
-                    var connector = new PositionConnector(effect.Position);
-                    replay.Decorations.Add(new CircleDecoration(90, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                    AttachedDecoration icon = new IconDecoration(EffectImages.PortalSandswell, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.7f, lifespan, connector).UsingSkillMode(skill);
+                    var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespan, 90, EffectImages.PortalSandswell, 0.5, false, 0.7f);
                     if (first == null)
                     {
                         first = icon;
@@ -131,6 +129,7 @@ internal static class ScourgeHelper
                     {
                         replay.Decorations.Add(first.LineTo(icon, color, 0.5).UsingSkillMode(skill));
                     }
+                    replay.Decorations.Add(circle);
                     replay.Decorations.Add(icon);
                 }
             }

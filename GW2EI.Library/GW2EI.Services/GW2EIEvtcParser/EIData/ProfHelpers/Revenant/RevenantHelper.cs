@@ -450,11 +450,10 @@ internal static class RevenantHelper
             {
                 uint radius = 180;
                 long warningDuration = 800; // Overriding logged effect duration of 5100
-                var connector = new PositionConnector(effect.Position);
                 (long start, long end) lifespanWarning = (effect.Time, effect.Time + warningDuration);
-                var circle = (CircleDecoration)new CircleDecoration(radius, lifespanWarning, color, 0.5, connector).UsingFilled(false).UsingSkillMode(skill);
+                var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespanWarning, radius, EffectImages.EffectAbyssalRaze);
                 replay.Decorations.AddWithGrowing(circle, lifespanWarning.end);
-                replay.Decorations.Add(new IconDecoration(EffectImages.EffectAbyssalRaze, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespanWarning, connector).UsingSkillMode(skill));
+                replay.Decorations.Add(icon);
                 // Hit indicator
                 if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.RevenantSpearAbyssalRazeHit, out var abyssalRazeHits))
                 {
@@ -462,8 +461,7 @@ internal static class RevenantHelper
                     if (hit != null)
                     {
                         lifespan = (lifespanWarning.end, lifespanWarning.end + 500);
-                        replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, 0.5, connector).UsingSkillMode(skill));
-                        replay.Decorations.Add(new IconDecoration(EffectImages.EffectAbyssalRaze, CombatReplaySkillDefaultSizeInPixel, CombatReplaySkillDefaultSizeInWorld, 0.5f, lifespan, connector).UsingSkillMode(skill));
+                        AddCircleSkillDecoration(replay, effect, color, skill, lifespan, radius, EffectImages.EffectAbyssalRaze, 0.5, true);
                     }
                 }
             }
