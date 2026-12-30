@@ -1106,7 +1106,7 @@ internal static class ProfHelper
             AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
         }
     }
-    #endregion MISSIL
+    #endregion MISSILE
     #endregion SKILL DECORATIONS
     #region DAMAGE MOD CHECKERS
 
