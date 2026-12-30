@@ -1717,6 +1717,7 @@ public static class SkillIDs
     public const long InfusingTerrorSkill = 29958;
     public const long HealingPrism = 29997;
     public const long ImpairingDaggersHit3 = 30017;
+    public const long Purification = 30025;
     public const long DefenseField = 30027;
     public const long EyeOfTheStormShout = 30047;
     public const long ReapersFrostExecutionersScythe = 30070;
@@ -1736,6 +1737,7 @@ public static class SkillIDs
     public const long DebilitatingArcRoll = 30246;
     public const long LesserSignetOfWrath = 30255;
     public const long Outrage = 30258;
+    public const long DragonsMaw = 30273;
     public const long VampiricAura = 30285;
     public const long LeechingBolt1 = 30301;
     public const long WellOfEternity = 30305;
@@ -1745,6 +1747,7 @@ public static class SkillIDs
     public const long LeechingBolt2 = 30319;
     public const long Alacrity = 30328;
     public const long GravityWell = 30359;
+    public const long ProcessionOfBlades = 30364;
     public const long ImpairingDaggersSkill = 30369;
     public const long ImpairingDaggersHit2 = 30381;
     public const long VampiricStrikesMinion = 30398;
@@ -1787,6 +1790,7 @@ public static class SkillIDs
     public const long CorruptersDefense = 30845;
     public const long DeathsCarapace = 30845;
     public const long TidalSurge = 30864;
+    public const long LightsJudgment = 30871;
     public const long RupturingSmash = 30879;
     public const long ExitReaperShroud = 30961;
     public const long BirthdayFinisher = 31079;

@@ -753,7 +753,12 @@ internal static class ProfHelper
                 break;
             // Guardian
             case Spec.Guardian:
+                GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Dragonhunter:
+                GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                DragonhunterHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Willbender:
                 GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;

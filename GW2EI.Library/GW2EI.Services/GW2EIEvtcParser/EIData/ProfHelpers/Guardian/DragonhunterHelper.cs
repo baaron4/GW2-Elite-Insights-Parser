@@ -4,6 +4,8 @@ using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.DamageModifierIDs;
 using static GW2EIEvtcParser.EIData.Buff;
 using static GW2EIEvtcParser.EIData.DamageModifiersUtils;
+using static GW2EIEvtcParser.EIData.ProfHelper;
+using static GW2EIEvtcParser.EIData.SkillModeDescriptor;
 using static GW2EIEvtcParser.ParserHelper;
 using static GW2EIEvtcParser.SkillIDs;
 
@@ -120,4 +122,60 @@ internal static class DragonhunterHelper
         new Buff("Hunter's Mark", HuntersMark, Source.Dragonhunter, BuffClassification.Debuff, SkillImages.HuntersWard),
     ];
 
+    internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
+    {
+        Color color = Colors.Guardian;
+
+        var purification = new SkillModeDescriptor(player, Spec.Dragonhunter, Purification, SkillModeCategory.Heal);
+        var fragmentsOfFaith = new SkillModeDescriptor(player, Spec.Dragonhunter, FragmentsOfFaith);
+        var ligtsJudgment = new SkillModeDescriptor(player, Spec.Dragonhunter, LightsJudgment, SkillModeCategory.CC);
+        var testOfFaith = new SkillModeDescriptor(player, Spec.Dragonhunter, TestOfFaith);
+        var processionOfBlades = new SkillModeDescriptor(player, Spec.Dragonhunter, ProcessionOfBlades);
+        var dragonsMaw = new SkillModeDescriptor(player, Spec.Dragonhunter, DragonsMaw, SkillModeCategory.CC);
+
+        AddTrapDecoration(log, player, replay, purification, color, EffectGUIDs.DragonhunterPurification, EffectImages.EffectPurification);
+        AddTrapDecoration(log, player, replay, fragmentsOfFaith, color, EffectGUIDs.DragonhunterFragmentsOfFaith, EffectImages.EffectFragmentsOfFaith);
+        AddTrapDecoration(log, player, replay, ligtsJudgment, color, EffectGUIDs.DragonhunterLightsJudgment, EffectImages.EffectLightsJudgment);
+        AddTrapDecoration(log, player, replay, testOfFaith, color, EffectGUIDs.DragonhunterTestOfFaith, EffectImages.EffectTestOfFaith);
+        AddTrapDecoration(log, player, replay, processionOfBlades, color, EffectGUIDs.DragonhunterProcessionOfBlades, EffectImages.EffectProcessionOfBlades);
+        AddTrapDecoration(log, player, replay, dragonsMaw, color, EffectGUIDs.DragonhunterDragonsMaw, EffectImages.EffectDragonsMaw);
+
+        AddTrapActivationDecoration(log, player, replay, purification, color, EffectGUIDs.DragonhunterPurificationActivation, EffectImages.EffectPurification, 500);
+        AddTrapActivationDecoration(log, player, replay, fragmentsOfFaith, color, EffectGUIDs.DragonhunterFragmentsOfFaithActivation, EffectImages.EffectFragmentsOfFaith, 500);
+        AddTrapActivationDecoration(log, player, replay, ligtsJudgment, color, EffectGUIDs.DragonhunterLightsJudgmentActivation2, EffectImages.EffectLightsJudgment, 9000);
+        AddTrapActivationDecoration(log, player, replay, testOfFaith, color, EffectGUIDs.DragonhunterTestOfFaithActivation, EffectImages.EffectTestOfFaith, 7000);
+        AddTrapActivationDecoration(log, player, replay, processionOfBlades, color, EffectGUIDs.DragonhunterProcessionOfBladesActivation, EffectImages.EffectProcessionOfBlades, 5000);
+        AddTrapActivationDecoration(log, player, replay, dragonsMaw, color, EffectGUIDs.DragonhunterDragonsMawActivation, EffectImages.EffectDragonsMaw, 7500);
+    }
+
+    private static void AddTrapDecoration(ParsedEvtcLog log, PlayerActor player, CombatReplay replay, SkillModeDescriptor skill, Color color, Guid effectGuid, string image)
+    {
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effectGuid, out var effects))
+        {
+            foreach (EffectEvent effect in effects)
+            {
+                (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, effect.Duration);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, image, 0.3, false, 0.3f);
+            }
+        }
+    }
+
+    private static void AddTrapActivationDecoration(ParsedEvtcLog log, PlayerActor player, CombatReplay replay, SkillModeDescriptor skill, Color color, Guid effectGuid, string image, long effectDuration)
+    {
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effectGuid, out var effects))
+        {
+            foreach (EffectEvent effect in effects)
+            {
+                (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, effectDuration);
+                if (skill.SkillID == TestOfFaith)
+                {
+                    AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 230, 240, image, 0.5, false, 0.5f);
+                }
+                else
+                {
+                    AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, image, 0.5, false, 0.5f);
+                }
+            }
+        }
+    }
 }
