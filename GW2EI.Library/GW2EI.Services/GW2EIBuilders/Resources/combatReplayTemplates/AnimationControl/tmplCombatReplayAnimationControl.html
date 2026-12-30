@@ -16,7 +16,7 @@
                     <span class="caret"></span>
                 </a>
                 <ul class="dropdown-menu p-2 font-weight-normal scrollabledropdown wd-200px">
-                    <li v-for="(phase, index) in normalPhases" class="phase-selector-item" :key="index" :class="{ 'active': selectedPhase === phase }"
+                    <li v-for="(phase, index) in normalPhases" class="phase-selector-item" :class="{ 'active': selectedPhase === phase }"
                         @click="updatePhaseTime(phase)"
                         :data-original-title="phase.durationS + ' seconds <br /> Start: ' + phase.start + '<br /> End: ' + phase.end">
                         {{ getPhaseName(phase) }}
@@ -220,7 +220,6 @@
 
                     <!-- Phase blocks -->
                     <div v-for="(phaseBloc, phaseIndex) in phasesByDepth"
-                         :key="phaseBloc.phase.id"
                          class="advanced-phase-layer"
                          :data-phase-id="phaseBloc.phase.id"
                          :style="getPhaseLayerStyle(phaseIndex)">
@@ -267,7 +266,6 @@
 
                     <!-- Fixed time ticks -->
                     <div v-for="tick in ticks"
-                         :key="tick.time"
                          class="advanced-tick"
                          :style="getTickStyle(tick)">
                         <div class="advanced-tick-mark"
@@ -281,7 +279,6 @@
 
                     <!-- Player mechanic ticks -->
                     <div v-for="(tick, tickIndex) in playerMechanicTicks"
-                         :key="tickIndex"
                          class="advanced-mechanic-tick"
                          :style="getMechanicTickStyle(tick)">
                         <div class="advanced-mechanic-tick-mark"
@@ -323,7 +320,7 @@
             <div v-else class="simple-timeline-container my-1">
                 <div class="simple-timeline-ticks"
                      :style="{ color: timelineColors.text }">
-                    <span v-for="tick in ticks" :key="tick.time"
+                    <span v-for="tick in ticks"
                           class="simple-timeline-tick" :style="{left: (getTickX(tick) / timelineWidth * 100) + '%'}">
                         {{ tick.label }}
                     </span>

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -29,142 +29,142 @@ internal class HarvestTemple : EndOfDragonsRaidEncounter
             // General
             new MechanicGroup([
                 new MechanicGroup([
-                    new PlayerDstEffectMechanic([EffectGUIDs.HarvestTempleTargetedExpulsionSpreadNM, EffectGUIDs.HarvestTempleTargetedExpulsionSpreadCM], Mech_HTTargetedExpulsionTarget, new (Symbols.Circle, Colors.Yellow), new("Spread.B", "Baited spread mechanic", "Spread Bait"), Sev1, 150),
-                    new PlayerDstHealthDamageMechanic([HarvestTempleTargetedExpulsionNM, HarvestTempleTargetedExpulsionCM], Mech_HTTargetedExpulsion, new (Symbols.TriangleUp, Colors.Orange), new("Spread.H", "Hit by Targeted Expulsion (Spread)", "Targeted Expulsion (Spread)"), Sev1, 150)
+                    new PlayerDstEffectMechanic([EffectGUIDs.HarvestTempleTargetedExpulsionSpreadNM, EffectGUIDs.HarvestTempleTargetedExpulsionSpreadCM], Mech_HTTargetedExpulsionTarget, new(Symbols.Circle, Colors.Yellow), new("Spread.B", "Baited spread mechanic", "Spread Bait"), Sev1, 150),
+                    new PlayerDstHealthDamageMechanic([HarvestTempleTargetedExpulsionNM, HarvestTempleTargetedExpulsionCM], Mech_HTTargetedExpulsion, new(Symbols.TriangleUp, Colors.Orange), new("Spread.H", "Hit by Targeted Expulsion (Spread)", "Targeted Expulsion (Spread)"), Sev1, 150)
                 ]),
                 new MechanicGroup([
-                    new PlayerDstEffectMechanic([EffectGUIDs.HarvestTempleVoidPoolRedPuddleSelectionNM, EffectGUIDs.HarvestTempleVoidPoolRedPuddleSelectionCM], Mech_VoidPoolBait, new (Symbols.Circle, Colors.Red), new("Red.B", "Baited red puddle mechanic", "Red Bait"), Sev0, 150),
-                    new PlayerDstHealthDamageHitMechanic([VoidPoolNM, VoidPoolCM], Mech_VoidPool, new (Symbols.Circle, Colors.DarkPurple), new("Red.H", "Hit by Red Void Pool", "Void Pool"), Sev0, 150)
+                    new PlayerDstEffectMechanic([EffectGUIDs.HarvestTempleVoidPoolRedPuddleSelectionNM, EffectGUIDs.HarvestTempleVoidPoolRedPuddleSelectionCM], Mech_VoidPoolBait, new(Symbols.Circle, Colors.Red), new("Red.B", "Baited red puddle mechanic", "Red Bait"), Sev0, 150),
+                    new PlayerDstHealthDamageHitMechanic([VoidPoolNM, VoidPoolCM], Mech_VoidPool, new(Symbols.Circle, Colors.DarkPurple), new("Red.H", "Hit by Red Void Pool", "Void Pool"), Sev0, 150)
                         .UsingChecker((hde, log) => hde.HasHit || hde.IsNotADamageEvent),
                 ]),
                 new MechanicGroup([
-                    new PlayerDstBuffApplyMechanic(InfluenceOfTheVoidBuff, Mech_InfluenceOfTheVoidApply, new (Symbols.TriangleDown, Colors.DarkPurple), new("Void.D", "Received Void debuff", "Void Debuff"), Sev0, 150),
-                    new PlayerDstHealthDamageHitMechanic(InfluenceOfTheVoidSkill, Mech_InfluenceOfTheVoid, new (Symbols.TriangleUp, Colors.DarkPurple), new("Void.H", "Hit by Void", "Void Hit"), Sev1, 150),
+                    new PlayerDstBuffApplyMechanic(InfluenceOfTheVoidBuff, Mech_InfluenceOfTheVoidApply, new(Symbols.TriangleDown, Colors.DarkPurple), new("Void.D", "Received Void debuff", "Void Debuff"), Sev0, 150),
+                    new PlayerDstHealthDamageHitMechanic(InfluenceOfTheVoidSkill, Mech_InfluenceOfTheVoid, new(Symbols.TriangleUp, Colors.DarkPurple), new("Void.H", "Hit by Void", "Void Hit"), Sev1, 150),
                 ]),
-                new PlayerSrcAllHealthDamageHitsMechanic(Mech_HTOrbPush, new (Symbols.StarOpen, Colors.LightOrange), new("Orb Push", "Orb was pushed by player", "Orb Push"), Sev3)
+                new PlayerSrcAllHealthDamageHitsMechanic(Mech_HTOrbPush, new(Symbols.StarOpen, Colors.LightOrange), new("Orb Push", "Orb was pushed by player", "Orb Push"), Sev3)
                     .UsingChecker((de, log) => (de.To.IsSpecies(TargetID.PushableVoidAmalgamate) || de.To.IsSpecies(TargetID.KillableVoidAmalgamate)) && de is DirectHealthDamageEvent),
                 new MechanicGroup([
-                    new AchievementEligibilityMechanic(Ach_NopeRopes, Mech_NopeRopesLost, new (Symbols.CircleOpenDot, Colors.DarkYellow), new("NopeRopes.Achiv.L", "Achievement Eligibility: Jumping the Nope Ropes Lost", "Achiv Jumping Nope Ropes Lost"))
+                    new AchievementEligibilityMechanic(Ach_NopeRopes, Mech_NopeRopesLost, new(Symbols.CircleOpenDot, Colors.DarkYellow), new("NopeRopes.Achiv.L", "Achievement Eligibility: Jumping the Nope Ropes Lost", "Achiv Jumping Nope Ropes Lost"))
                         .UsingChecker((evt, log) => evt.Lost),
-                    new AchievementEligibilityMechanic(Ach_NopeRopes, Mech_NopeRopesKept, new (Symbols.CircleOpenDot, Colors.Yellow), new("NopeRopes.Achiv.K", "Achievement Eligibility: Jumping the Nope Ropes Kept", "Achiv Jumping Nope Ropes Kept"))
+                    new AchievementEligibilityMechanic(Ach_NopeRopes, Mech_NopeRopesKept, new(Symbols.CircleOpenDot, Colors.Yellow), new("NopeRopes.Achiv.K", "Achievement Eligibility: Jumping the Nope Ropes Kept", "Achiv Jumping Nope Ropes Kept"))
                         .UsingChecker((evt, log) => !evt.Lost)
                 ]),
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic([VoidExplosion120Radius, VoidExplosion180Radius], Mech_VoidExplosition, new (Symbols.StarSquareOpenDot, Colors.Yellow), new("VoidExp.H", "Hit by Void Explosion (Last Laugh)", "Void Explosion"), Sev1)
+                    new PlayerDstHealthDamageHitMechanic([VoidExplosion120Radius, VoidExplosion180Radius], Mech_VoidExplosition, new(Symbols.StarSquareOpenDot, Colors.Yellow), new("VoidExp.H", "Hit by Void Explosion (Last Laugh)", "Void Explosion"), Sev1)
                         .UsingChecker((hde, log) => hde.SkillID == VoidExplosion120Radius || log.LogData.EncounterIsCM(log, LogID, hde.Time)),
-                    new PlayerDstHealthDamageHitMechanic([VoidExplosion180Radius, VoidExplosion240Radius], Mech_VoidExplositionChampion, new (Symbols.StarSquareOpen, Colors.Yellow), new("VoidExp.Champ.H", "Hit by Void Explosion (Last Laugh, Champion)", "Void Explosion Champion"), Sev1)
+                    new PlayerDstHealthDamageHitMechanic([VoidExplosion180Radius, VoidExplosion240Radius], Mech_VoidExplositionChampion, new(Symbols.StarSquareOpen, Colors.Yellow), new("VoidExp.Champ.H", "Hit by Void Explosion (Last Laugh, Champion)", "Void Explosion Champion"), Sev1)
                         .UsingChecker((hde, log) => hde.SkillID == VoidExplosion240Radius || log.LogData.EncounterIsNM(log, LogID, hde.Time)),
                 ]),
-                new PlayerDstHealthDamageHitMechanic(MagicDischarge, Mech_MagicDischarge, new (Symbols.Octagon, Colors.Grey), new("MagicDisc.H", "Hit by Magic Discharge (Orb Explosion Wave)", "Magic Discharge"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(MagicDischarge, Mech_MagicDischarge, new(Symbols.Octagon, Colors.Grey), new("MagicDisc.H", "Hit by Magic Discharge (Orb Explosion Wave)", "Magic Discharge"), Sev0),
                 new MechanicGroup([
-                    new EnemySrcEffectMechanic(EffectGUIDs.HarvestTempleSuccessGreen, Mech_HTGreenSuccess, new (Symbols.Circle, Colors.DarkGreen), new("S.Green", "Green Successful", "Success Green"), Sev0),
-                    new EnemySrcEffectMechanic(EffectGUIDs.HarvestTempleFailedGreen, Mech_HTGreenFail, new (Symbols.Circle, Colors.DarkRed), new("F.Green", "Green Failed", "Failed Green"), Sev0),
+                    new EnemySrcEffectMechanic(EffectGUIDs.HarvestTempleSuccessGreen, Mech_HTGreenSuccess, new(Symbols.Circle, Colors.DarkGreen), new("S.Green", "Green Successful", "Success Green"), Sev0),
+                    new EnemySrcEffectMechanic(EffectGUIDs.HarvestTempleFailedGreen, Mech_HTGreenFail, new(Symbols.Circle, Colors.DarkRed), new("F.Green", "Green Failed", "Failed Green"), Sev0),
                 ]),
             ]),
             // Purification 1
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(LightningOfJormag, Mech_LightningOfJormag, new (Symbols.StarTriangleDown, Colors.Ice), new("Light.H", "Hit by Lightning of Jormag", "Lightning of Jormag"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(FlamesOfPrimordus, Mech_FlameOfPrimordus, new (Symbols.StarTriangleDownOpen, Colors.Orange), new("Flame.H", "Hit by Flames of Primordus", "Flames of Primordus"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(Stormfall, Mech_StormFall, new (Symbols.YUpOpen, Colors.Purple), new("Storm.H", "Hit by Kralkatorrik's Stormfall", "Kralkatorrik's Stormfall"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(LightningOfJormag, Mech_LightningOfJormag, new(Symbols.StarTriangleDown, Colors.Ice), new("Light.H", "Hit by Lightning of Jormag", "Lightning of Jormag"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(FlamesOfPrimordus, Mech_FlameOfPrimordus, new(Symbols.StarTriangleDownOpen, Colors.Orange), new("Flame.H", "Hit by Flames of Primordus", "Flames of Primordus"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(Stormfall, Mech_StormFall, new(Symbols.YUpOpen, Colors.Purple), new("Storm.H", "Hit by Kralkatorrik's Stormfall", "Kralkatorrik's Stormfall"), Sev0),
             ]),
             // Jormag
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([BreathOfJormagNorth, BreathOfJormagSouth, BreathOfJormagCenter], Mech_BreathOfJormag, new (Symbols.TriangleRight, Colors.Blue), new("J.Breath.H", "Hit by Jormag Breath", "Jormag Breath"), Sev1, 150),
-                new PlayerDstHealthDamageHitMechanic(GraspOfJormag, Mech_GraspOfJormag, new (Symbols.StarOpen, Colors.DarkWhite), new("J.Grasp.H", "Hit by Grasp of Jormag", "Grasp of Jormag"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(FrostMeteor, Mech_FrostMeteor, new (Symbols.TriangleUp, Colors.Blue), new("J.Meteor.H", "Hit by Jormag Meteor", "Jormag Meteor"), Sev1, 150),
+                new PlayerDstHealthDamageHitMechanic([BreathOfJormagNorth, BreathOfJormagSouth, BreathOfJormagCenter], Mech_BreathOfJormag, new(Symbols.TriangleRight, Colors.Blue), new("J.Breath.H", "Hit by Jormag Breath", "Jormag Breath"), Sev1, 150),
+                new PlayerDstHealthDamageHitMechanic(GraspOfJormag, Mech_GraspOfJormag, new(Symbols.StarOpen, Colors.DarkWhite), new("J.Grasp.H", "Hit by Grasp of Jormag", "Grasp of Jormag"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(FrostMeteor, Mech_FrostMeteor, new(Symbols.TriangleUp, Colors.Blue), new("J.Meteor.H", "Hit by Jormag Meteor", "Jormag Meteor"), Sev1, 150),
             ]),
             // Primordus
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(LavaSlam, Mech_LavaSlam, new (Symbols.TriangleRight, Colors.Red), new("Slam.H", "Hit by Primordus Slam", "Primordus Slam"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(JawsOfDestruction, Mech_JawsOfDestruction, new (Symbols.TriangleUp, Colors.Red), new("Jaws.H", "Hit by Primordus Jaws", "Primordus Jaws"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(LavaSlam, Mech_LavaSlam, new(Symbols.TriangleRight, Colors.Red), new("Slam.H", "Hit by Primordus Slam", "Primordus Slam"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(JawsOfDestruction, Mech_JawsOfDestruction, new(Symbols.TriangleUp, Colors.Red), new("Jaws.H", "Hit by Primordus Jaws", "Primordus Jaws"), Sev0, 150),
             ]),
             // Kralkatorrik
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(CrystalBarrage, Mech_CrystalBarrage, new (Symbols.TriangleUp, Colors.Purple), new("Barrage.H", "Hit by Crystal Barrage", "Barrage"), Sev2, 150),
-                new PlayerDstHealthDamageHitMechanic(BrandingBeam, Mech_BrandingBeam, new (Symbols.TriangleRight, Colors.Purple), new("Beam.H", "Hit by Kralkatorrik's Branding Beam", "Kralkatorrik Beam"), Sev1, 150),
-                new PlayerDstHealthDamageHitMechanic(BrandedArtillery, Mech_BrandedArtillery, new (Symbols.TriangleDown, Colors.Purple), new("Artillery.H", "Hit by Brandbomber Artillery", "Brandbomber Artillery"), Sev2, 150),
-                new PlayerDstHealthDamageHitMechanic(VoidPoolKralkatorrik, Mech_VoidPoolKralk, new (Symbols.Circle, Colors.Black), new("K.Pool.H", "Hit by Kralkatorrik Void Pool", "Kralkatorrik Void Pool"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(CrystalBarrage, Mech_CrystalBarrage, new(Symbols.TriangleUp, Colors.Purple), new("Barrage.H", "Hit by Crystal Barrage", "Barrage"), Sev2, 150),
+                new PlayerDstHealthDamageHitMechanic(BrandingBeam, Mech_BrandingBeam, new(Symbols.TriangleRight, Colors.Purple), new("Beam.H", "Hit by Kralkatorrik's Branding Beam", "Kralkatorrik Beam"), Sev1, 150),
+                new PlayerDstHealthDamageHitMechanic(BrandedArtillery, Mech_BrandedArtillery, new(Symbols.TriangleDown, Colors.Purple), new("Artillery.H", "Hit by Brandbomber Artillery", "Brandbomber Artillery"), Sev2, 150),
+                new PlayerDstHealthDamageHitMechanic(VoidPoolKralkatorrik, Mech_VoidPoolKralk, new(Symbols.Circle, Colors.Black), new("K.Pool.H", "Hit by Kralkatorrik Void Pool", "Kralkatorrik Void Pool"), Sev0, 150),
             ]),
             // Purification 2
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth_PoolOfUndeath, Mech_PoolOfUndeath, new (Symbols.Circle, Colors.Green), new("Goop.H", "Hit by goop left by heart", "Heart Goop"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth, Mech_SwarmOfMordremoth, new (Symbols.TriangleLeft, Colors.Red), new("Bees.H", "Hit by bees from heart", "Heart Bees"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth_PoolOfUndeath, Mech_PoolOfUndeath, new(Symbols.Circle, Colors.Green), new("Goop.H", "Hit by goop left by heart", "Heart Goop"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth, Mech_SwarmOfMordremoth, new(Symbols.TriangleLeft, Colors.Red), new("Bees.H", "Hit by bees from heart", "Heart Bees"), Sev0, 150),
                 // Timecaster
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(GravityCrushDamage, Mech_GravityCrush, new (Symbols.CircleOpenDot, Colors.Black), new("Grav.Cru.H", "Hit by Gravity Crush", "Gravity Crush"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic(NightmareEpochDamage, Mech_NightmareEpoch, new (Symbols.Hexagon, Colors.Pink), new("NigEpoch.H", "Hit by Nightmare Epoch", "Nightmare Epoch"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(GravityCrushDamage, Mech_GravityCrush, new(Symbols.CircleOpenDot, Colors.Black), new("Grav.Cru.H", "Hit by Gravity Crush", "Gravity Crush"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic(NightmareEpochDamage, Mech_NightmareEpoch, new(Symbols.Hexagon, Colors.Pink), new("NigEpoch.H", "Hit by Nightmare Epoch", "Nightmare Epoch"), Sev3),
                 ]),
             ]),
             // Mordremoth
             new MechanicGroup([
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(MordremothShockwave, Mech_MordremothShockwave, new (Symbols.TriangleRight, Colors.Green), new("ShckWv.H", "Hit by Mordremoth's Shockwave", "Mordremoth Shockwave"), Sev0, 150),
-                    new EnemyCastStartMechanic(MordremothShockwave, Mech_MordremothShockwaveCast, new (Symbols.TriangleRightOpen, Colors.Green), new("ShckWv.Start", "Mordremoth's Shockwave started", "Mordremoth Shockwave Start"), Sev3, 150)
+                    new PlayerDstHealthDamageHitMechanic(MordremothShockwave, Mech_MordremothShockwave, new(Symbols.TriangleRight, Colors.Green), new("ShckWv.H", "Hit by Mordremoth's Shockwave", "Mordremoth Shockwave"), Sev0, 150),
+                    new EnemyCastStartMechanic(MordremothShockwave, Mech_MordremothShockwaveCast, new(Symbols.TriangleRightOpen, Colors.Green), new("ShckWv.Start", "Mordremoth's Shockwave started", "Mordremoth Shockwave Start"), Sev3, 150)
                 ]),
-                new PlayerDstHealthDamageHitMechanic(PoisonRoar, Mech_PoisonRoar, new (Symbols.TriangleUp, Colors.Green), new("M.Poison.H", "Hit by Mordremoth's Poison Roar", "Mordremoth Poison"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(PoisonRoar, Mech_PoisonRoar, new(Symbols.TriangleUp, Colors.Green), new("M.Poison.H", "Hit by Mordremoth's Poison Roar", "Mordremoth Poison"), Sev0, 150),
                 // Skullpiercer
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(Kick, Mech_SkullPiercerKick, new (Symbols.TriangleDown, Colors.Green), new("Kick.H", "Kicked by Void Skullpiercer", "Skullpiercer Kick"), Sev0, 150)
+                    new PlayerDstHealthDamageHitMechanic(Kick, Mech_SkullPiercerKick, new(Symbols.TriangleDown, Colors.Green), new("Kick.H", "Kicked by Void Skullpiercer", "Skullpiercer Kick"), Sev0, 150)
                         .UsingBuffChecker(Stability, false),
-                    new PlayerDstHealthDamageHitMechanic(ChargedShot, Mech_SkullPiercerChargedShot, new (Symbols.TriangleDownOpen, Colors.FluoOrange), new("ChrgShot.H", "Hit by Void Skullpiercer's Charged Shot", "Skullpiercer Charged Shot"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(ChargedShot, Mech_SkullPiercerChargedShot, new(Symbols.TriangleDownOpen, Colors.FluoOrange), new("ChrgShot.H", "Hit by Void Skullpiercer's Charged Shot", "Skullpiercer Charged Shot"), Sev3),
                 ]),
             ]),
             // Giants
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(DeathScream, Mech_DeathScream, new (Symbols.SquareOpen, Colors.Grey), new("Scream.G.CC", "CC'd by Giant's Death Scream", "Death Scream"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(DeathScream, Mech_DeathScream, new(Symbols.SquareOpen, Colors.Grey), new("Scream.G.CC", "CC'd by Giant's Death Scream", "Death Scream"), Sev0)
                     .UsingBuffChecker(Stability, false),
-                new PlayerDstHealthDamageHitMechanic(RottingBile, Mech_RottingBile, new (Symbols.Square, Colors.GreenishYellow), new("RotBile.H", "Hit by Giant's Rotting Bile", "Rotting Bile"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(Stomp, Mech_GiantStomp, new (Symbols.StarSquare, Colors.Teal), new("Stomp.CC", "CC'd by Giant's Stomp", "Stomp"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(RottingBile, Mech_RottingBile, new(Symbols.Square, Colors.GreenishYellow), new("RotBile.H", "Hit by Giant's Rotting Bile", "Rotting Bile"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(Stomp, Mech_GiantStomp, new(Symbols.StarSquare, Colors.Teal), new("Stomp.CC", "CC'd by Giant's Stomp", "Stomp"), Sev0)
                     .UsingBuffChecker(Stability, false),
             ]),
             // Zhaitan
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([ScreamOfZhaitanNM, ScreamOfZhaitanCM], Mech_ScreamOfZhaitain, new (Symbols.TriangleRight, Colors.DarkGreen), new("Scream.H", "Hit by Zhaitan Scream", "Zhaitan Scream"), Sev1, 150),
-                new PlayerDstHealthDamageHitMechanic(PutridDeluge, Mech_PutridDeluge, new (Symbols.TriangleLeft, Colors.DarkGreen), new("Z.Poison.H", "Hit by Zhaitan Poison", "Zhaitan Poison"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(ZhaitanTailSlam, Mech_ZhaitanTailSlam, new (Symbols.Circle, Colors.Grey), new("T.Slam.H", "Hit by Zhaitan's Tail Slam", "Zhaitan Tail Slam"), Sev0),
+                new PlayerDstHealthDamageHitMechanic([ScreamOfZhaitanNM, ScreamOfZhaitanCM], Mech_ScreamOfZhaitain, new(Symbols.TriangleRight, Colors.DarkGreen), new("Scream.H", "Hit by Zhaitan Scream", "Zhaitan Scream"), Sev1, 150),
+                new PlayerDstHealthDamageHitMechanic(PutridDeluge, Mech_PutridDeluge, new(Symbols.TriangleLeft, Colors.DarkGreen), new("Z.Poison.H", "Hit by Zhaitan Poison", "Zhaitan Poison"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(ZhaitanTailSlam, Mech_ZhaitanTailSlam, new(Symbols.Circle, Colors.Grey), new("T.Slam.H", "Hit by Zhaitan's Tail Slam", "Zhaitan Tail Slam"), Sev0),
             ]),
             // Purification 3
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth_CorruptedWaters, Mech_CorruptedWaters, new (Symbols.TriangleUp, Colors.LightBlue), new("Prjtile.H", "Hit by Corrupted Waters (Heart Projectile)", "Heart Projectile"), Sev1, 150),
+                new PlayerDstHealthDamageHitMechanic(SwarmOfMordremoth_CorruptedWaters, Mech_CorruptedWaters, new(Symbols.TriangleUp, Colors.LightBlue), new("Prjtile.H", "Hit by Corrupted Waters (Heart Projectile)", "Heart Projectile"), Sev1, 150),
                 // Saltspray
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(HydroBurst, Mech_HydroBurst, new (Symbols.Circle, Colors.LightBlue), new("Whrlpl.H", "Hit by Hydro Burst (Whirlpool)", "Hydro Burst (Whirlpool)"), Sev3, 150),
-                    new PlayerDstHealthDamageHitMechanic(CallLightning, Mech_CallLightning, new (Symbols.TriangleDownOpen, Colors.Purple), new("CallLigh.H", "Hit by Call Lightning", "Call Lightning"), Sev3),
-                    new PlayerDstHealthDamageHitMechanic(FrozenFury, Mech_FrozenFury, new (Symbols.TriangleRightOpen, Colors.Ice), new("FrozFury.H", "Hit by Frozen Fury", "Frozen Fury"), Sev3),
-                    new PlayerDstHealthDamageHitMechanic(RollingFlame, Mech_RollingFlame, new (Symbols.Circle, Colors.LightRed), new("RollFlame.H", "Hit by Rolling Flame", "Rolling Flame"), Sev3),
-                    new PlayerDstHealthDamageHitMechanic([ShatterEarth, ShatterEarth2], Mech_ShatterEarth, new (Symbols.CircleOpen, Colors.Brown), new("ShatEarth.H", "Hit by Shatter Earth", "Shatter Earth"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(HydroBurst, Mech_HydroBurst, new(Symbols.Circle, Colors.LightBlue), new("Whrlpl.H", "Hit by Hydro Burst (Whirlpool)", "Hydro Burst (Whirlpool)"), Sev3, 150),
+                    new PlayerDstHealthDamageHitMechanic(CallLightning, Mech_CallLightning, new(Symbols.TriangleDownOpen, Colors.Purple), new("CallLigh.H", "Hit by Call Lightning", "Call Lightning"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(FrozenFury, Mech_FrozenFury, new(Symbols.TriangleRightOpen, Colors.Ice), new("FrozFury.H", "Hit by Frozen Fury", "Frozen Fury"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(RollingFlame, Mech_RollingFlame, new(Symbols.Circle, Colors.LightRed), new("RollFlame.H", "Hit by Rolling Flame", "Rolling Flame"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic([ShatterEarth, ShatterEarth2], Mech_ShatterEarth, new(Symbols.CircleOpen, Colors.Brown), new("ShatEarth.H", "Hit by Shatter Earth", "Shatter Earth"), Sev3),
                 ]),
             ]),
             // Soo Won
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([TsunamiSlamClawOrb, TsunamiSlamTailOrb], Mech_TsunamiSlamOrb, new (Symbols.TriangleRight, Colors.LightBlue), new("Tsunami.H", "Hit by Soo-Won Tsunami", "Soo-Won Tsunami"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(ClawSlap, Mech_ClawSlap, new (Symbols.TriangleLeft, Colors.LightBlue), new("Claw.H", "Hit by Soo-Won Claw", "Soo-Won Claw"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(VoidPoolSooWon, Mech_VoidPoolSooWon, new (Symbols.TriangleDown, Colors.DarkPink), new("SW.Pool.H", "Hit by Soo-Won Void Pool", "Soo-Won Void Pool"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(TsunamiSlamTail, Mech_TsunamiSlamTail, new (Symbols.Square, Colors.LightBlue), new("Tail.H", "Hit by Soo-Won Tail", "Soo-Won Tail"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(TormentOfTheVoid, Mech_TormentOfTheVoid, new (Symbols.Circle, Colors.DarkMagenta), new("Torment.H", "Hit by Torment of the Void (Bouncing Orbs)", "Torment of the Void"), Sev0, 150),
-                new PlayerDstHealthDamageHitMechanic(MagicHail, Mech_MagicHail, new (Symbols.CircleX, Colors.Black), new("MagHail.H", "Hit by Magic Hail", "Magic Hail Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([TsunamiSlamClawOrb, TsunamiSlamTailOrb], Mech_TsunamiSlamOrb, new(Symbols.TriangleRight, Colors.LightBlue), new("Tsunami.H", "Hit by Soo-Won Tsunami", "Soo-Won Tsunami"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(ClawSlap, Mech_ClawSlap, new(Symbols.TriangleLeft, Colors.LightBlue), new("Claw.H", "Hit by Soo-Won Claw", "Soo-Won Claw"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(VoidPoolSooWon, Mech_VoidPoolSooWon, new(Symbols.TriangleDown, Colors.DarkPink), new("SW.Pool.H", "Hit by Soo-Won Void Pool", "Soo-Won Void Pool"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(TsunamiSlamTail, Mech_TsunamiSlamTail, new(Symbols.Square, Colors.LightBlue), new("Tail.H", "Hit by Soo-Won Tail", "Soo-Won Tail"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(TormentOfTheVoid, Mech_TormentOfTheVoid, new(Symbols.Circle, Colors.DarkMagenta), new("Torment.H", "Hit by Torment of the Void (Bouncing Orbs)", "Torment of the Void"), Sev0, 150),
+                new PlayerDstHealthDamageHitMechanic(MagicHail, Mech_MagicHail, new(Symbols.CircleX, Colors.Black), new("MagHail.H", "Hit by Magic Hail", "Magic Hail Hit"), Sev1),
                 // Obliterator
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorFirebomb, Mech_VoidObliteratorFirebomb, new (Symbols.TriangleNW, Colors.DarkTeal), new("Firebomb.H", "Hit by Firebomb", "Firebomb"), Sev3),
-                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorWyvernBreathDamage, Mech_VoidObliteratorBreath, new (Symbols.TriangleNEOpen, Colors.Magenta), new("WyvBreath.H", "Hit by Wyvern Breath", "Wyvern Breath"), Sev3),
-                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorCharge, Mech_VoidObliteratorCharge, new (Symbols.Diamond, Colors.Teal), new("Charge.H", "Hit by Obliterator's Charge", "Charge Hit"), Sev2)
+                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorFirebomb, Mech_VoidObliteratorFirebomb, new(Symbols.TriangleNW, Colors.DarkTeal), new("Firebomb.H", "Hit by Firebomb", "Firebomb"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorWyvernBreathDamage, Mech_VoidObliteratorBreath, new(Symbols.TriangleNEOpen, Colors.Magenta), new("WyvBreath.H", "Hit by Wyvern Breath", "Wyvern Breath"), Sev3),
+                    new PlayerDstHealthDamageHitMechanic(VoidObliteratorCharge, Mech_VoidObliteratorCharge, new(Symbols.Diamond, Colors.Teal), new("Charge.H", "Hit by Obliterator's Charge", "Charge Hit"), Sev2)
                         .WithStabilitySubMechanic(
-                            new SubMechanic(Mech_VoidObliteratorChargeNoStab, new (Symbols.PentagonOpen, Colors.Revenant), new("Charge.CC", "CC'd by Obliterator's Charge", "Charge CC"), Sev0),
+                            new SubMechanic(Mech_VoidObliteratorChargeNoStab, new(Symbols.PentagonOpen, Colors.Revenant), new("Charge.CC", "CC'd by Obliterator's Charge", "Charge CC"), Sev0),
                             false
                         ),
                 ]),
                 // Goliath
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic(GlacialSlam, Mech_VoidGoliathGlacialSlam, new (Symbols.CircleX, Colors.Ice), new("GlaSlam.H", "Hit by Glacial Slam", "Glacial Slam Hit"), Sev2)
+                    new PlayerDstHealthDamageHitMechanic(GlacialSlam, Mech_VoidGoliathGlacialSlam, new(Symbols.CircleX, Colors.Ice), new("GlaSlam.H", "Hit by Glacial Slam", "Glacial Slam Hit"), Sev2)
                             .WithStabilitySubMechanic(
-                                new SubMechanic(Mech_VoidGoliathGlacialSlamNoStab, new (Symbols.CircleXOpen, Colors.Ice), new("GlaSlam.CC", "CC'd by Glacial Slam", "Glacial Slam CC"), Sev0),
+                                new SubMechanic(Mech_VoidGoliathGlacialSlamNoStab, new(Symbols.CircleXOpen, Colors.Ice), new("GlaSlam.CC", "CC'd by Glacial Slam", "Glacial Slam CC"), Sev0),
                                 false
                             ),
                 ]),
             ]),
             // Purification 4
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(GraspOfTheVoid, Mech_GraspOfTheVoid, new (Symbols.Hexagram, Colors.Black), new("GraspVoid.H", "Hit by Grasp of the Void (Final Orb Projectile)", "Grasp of the Void"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(GraspOfTheVoid, Mech_GraspOfTheVoid, new(Symbols.Hexagram, Colors.Black), new("GraspVoid.H", "Hit by Grasp of the Void (Final Orb Projectile)", "Grasp of the Void"), Sev2),
             ]),
         ]));
         Icon = EncounterIconHarvestTemple;
@@ -177,8 +177,8 @@ internal class HarvestTemple : EndOfDragonsRaidEncounter
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1024, 1024),
-                        (-844, -21845, 2055, -18946));
+                        new(1024, 1024),
+                        new(-844, -21845, 2055, -18946));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayHarvestTemple, crMap, parentMap);
         return crMap;
     }

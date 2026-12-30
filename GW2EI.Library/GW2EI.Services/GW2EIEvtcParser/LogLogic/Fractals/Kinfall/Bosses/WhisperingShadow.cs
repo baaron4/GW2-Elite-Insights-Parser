@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -18,38 +18,38 @@ internal class WhisperingShadow : Kinfall
 {
     internal readonly MechanicGroup Mechanics = new([
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(DeathlyRime, Mech_DeathlyRime, new (Symbols.Diamond, Colors.Purple), new("DeathGr.A", "Gained Deathly Rime", "Deathly Rime Application"), Sev0),
-                new PlayerDstBuffApplyMechanic([LifeFireCircleT1, LifeFireCircleT2, LifeFireCircleT3, LifeFireCircleT4, LifeFireCircleCM], Mech_LifeFireApply, new (Symbols.Pentagon, Colors.LightBlue), new("LifeFire.A", "Gained Life-Fire Circle", "Life-Fire Circle Apply"), Sev2),
-                new PlayerDstBuffRemoveMechanic([LifeFireCircleT1, LifeFireCircleT2, LifeFireCircleT3, LifeFireCircleT4, LifeFireCircleCM], Mech_LifeFireRemove, new (Symbols.PentagonOpen, Colors.LightBlue), new("LifeFire.R", "Lost Life-Fire Circle", "Life-Fire Circle Remove"), Sev2),
+                new PlayerDstBuffApplyMechanic(DeathlyRime, Mech_DeathlyRime, new(Symbols.Diamond, Colors.Purple), new("DeathGr.A", "Gained Deathly Rime", "Deathly Rime Application"), Sev0),
+                new PlayerDstBuffApplyMechanic([LifeFireCircleT1, LifeFireCircleT2, LifeFireCircleT3, LifeFireCircleT4, LifeFireCircleCM], Mech_LifeFireApply, new(Symbols.Pentagon, Colors.LightBlue), new("LifeFire.A", "Gained Life-Fire Circle", "Life-Fire Circle Apply"), Sev2),
+                new PlayerDstBuffRemoveMechanic([LifeFireCircleT1, LifeFireCircleT2, LifeFireCircleT3, LifeFireCircleT4, LifeFireCircleCM], Mech_LifeFireRemove, new(Symbols.PentagonOpen, Colors.LightBlue), new("LifeFire.R", "Lost Life-Fire Circle", "Life-Fire Circle Remove"), Sev2),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([VitreousSpikeHit1, VitreousSpikeHit2, VitreosSpikeHit3], Mech_VitreousSpiketHit, new (Symbols.TriangleUp, Colors.SkyBlue), new("Spike.H", "Hit by Vitreous Spike", "Vitreous Spike Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic([FallingIce, FallingIceCM], Mech_FaillingIceHit, new (Symbols.DiamondTall, Colors.LightBlue), new("Fall.H", "Hit by Falling Ice", "Falling Ice Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([VitreousSpikeHit1, VitreousSpikeHit2, VitreosSpikeHit3], Mech_VitreousSpiketHit, new(Symbols.TriangleUp, Colors.SkyBlue), new("Spike.H", "Hit by Vitreous Spike", "Vitreous Spike Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([FallingIce, FallingIceCM], Mech_FaillingIceHit, new(Symbols.DiamondTall, Colors.LightBlue), new("Fall.H", "Hit by Falling Ice", "Falling Ice Hit"), Sev1),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([FrozenTeeth, FrozenTeethCM], Mech_FrozenTeethHit, new (Symbols.XThinOpen, Colors.SkyBlue), new("Fissure.H", "Hit by Frozen Teeth (Fissures)", "Frozen Teeth Hit"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(LoftedCryoflash, Mech_LoftedCryOfFlashHit, new (Symbols.StarTriangleDownOpen, Colors.Red), new("HighCryo.H", "Hit by Lofted Cryoflash (High Shockwave)", "Lofted Cryoflash Hit"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(TerrestrialCryoflash, Mech_TerrestrialCryOfFlashHit, new (Symbols.StarTriangleUpOpen, Colors.Red), new("LowCryo.H", "Hit by Terrestrial Cryoflash (Low Shockwave)", "Terrestrial Cryoflash Hit"), Sev0),
+                new PlayerDstHealthDamageHitMechanic([FrozenTeeth, FrozenTeethCM], Mech_FrozenTeethHit, new(Symbols.XThinOpen, Colors.SkyBlue), new("Fissure.H", "Hit by Frozen Teeth (Fissures)", "Frozen Teeth Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(LoftedCryoflash, Mech_LoftedCryOfFlashHit, new(Symbols.StarTriangleDownOpen, Colors.Red), new("HighCryo.H", "Hit by Lofted Cryoflash (High Shockwave)", "Lofted Cryoflash Hit"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(TerrestrialCryoflash, Mech_TerrestrialCryOfFlashHit, new(Symbols.StarTriangleUpOpen, Colors.Red), new("LowCryo.H", "Hit by Terrestrial Cryoflash (Low Shockwave)", "Terrestrial Cryoflash Hit"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(GorefrostTarget, Mech_GorefrostTarget, new (Symbols.CircleCrossOpen, Colors.Red), new("Arrow.T", "Targeted by Gorefrost (Arrows)", "Gorefrost Target"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(Gorefrost, Mech_GorefrostHit, new (Symbols.BowtieOpen, Colors.Orange), new("Arrow.H", "Hit by Gorefrost (Arrows)", "Gorefrost Hit"), Sev0),
+                new PlayerDstBuffApplyMechanic(GorefrostTarget, Mech_GorefrostTarget, new(Symbols.CircleCrossOpen, Colors.Red), new("Arrow.T", "Targeted by Gorefrost (Arrows)", "Gorefrost Target"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(Gorefrost, Mech_GorefrostHit, new(Symbols.BowtieOpen, Colors.Orange), new("Arrow.H", "Hit by Gorefrost (Arrows)", "Gorefrost Hit"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([FreezingFan, FreezingFan2], Mech_FreezingFanHit, new (Symbols.DiamondWide, Colors.Orange), new("Frontal.H", "Hit by Freezing Fan (Frontal)", "Freezing Fan Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic([FreezingFan, FreezingFan2], Mech_FreezingFanHit, new(Symbols.DiamondWide, Colors.Orange), new("Frontal.H", "Hit by Freezing Fan (Frontal)", "Freezing Fan Hit"), Sev2),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(LethalCoalescenceBuff, Mech_LethalCoalescenceApply, new (Symbols.CircleOpenDot, Colors.Green), new("Green.T", "Targeted by Wintry Orb (Green)", "Wintry Orb Target"), Sev0, 500),
-                new PlayerDstHealthDamageHitMechanic(WintryOrb, Mech_WintryOrbHit, new (Symbols.Circle, Colors.Green), new("Green.H", "Hit by Wintry Orb (Green)", "Wintry Orb Hit"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(HailstormWhisperingShadow, Mech_HailstormWhisperingShadowHit, new (Symbols.CircleX, Colors.Red), new("Spread.H", "Hit by Hailstorm (Spread)", "Hailstorm Hit"), Sev1),
+                new PlayerDstBuffApplyMechanic(LethalCoalescenceBuff, Mech_LethalCoalescenceApply, new(Symbols.CircleOpenDot, Colors.Green), new("Green.T", "Targeted by Wintry Orb (Green)", "Wintry Orb Target"), Sev0, 500),
+                new PlayerDstHealthDamageHitMechanic(WintryOrb, Mech_WintryOrbHit, new(Symbols.Circle, Colors.Green), new("Green.H", "Hit by Wintry Orb (Green)", "Wintry Orb Hit"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(HailstormWhisperingShadow, Mech_HailstormWhisperingShadowHit, new(Symbols.CircleX, Colors.Red), new("Spread.H", "Hit by Hailstorm (Spread)", "Hailstorm Hit"), Sev1),
             ]),
             new MechanicGroup([
-                new EnemyDstBuffApplyMechanic(EmpoweredWatchknightTriumverate, Mech_EmpoweredWhsiperingShadow, new (Symbols.Square, Colors.Red), new("Emp.A", "Gained Empowered", "Empowered Application"), Sev0),
+                new EnemyDstBuffApplyMechanic(EmpoweredWatchknightTriumverate, Mech_EmpoweredWhsiperingShadow, new(Symbols.Square, Colors.Red), new("Emp.A", "Gained Empowered", "Empowered Application"), Sev0),
             ]),
             new MechanicGroup([
-                new AchievementEligibilityMechanic(Ach_Shatterstep, Mech_ShatterstepLost, new (Symbols.YDown, Colors.DarkYellow), new("Shatterstep.Achiv.L", "Achievement Eligibility: Shatterstep Lost", "Achiv Shatterstep Lost"))
+                new AchievementEligibilityMechanic(Ach_Shatterstep, Mech_ShatterstepLost, new(Symbols.YDown, Colors.DarkYellow), new("Shatterstep.Achiv.L", "Achievement Eligibility: Shatterstep Lost", "Achiv Shatterstep Lost"))
                     .UsingChecker((evt, log) => evt.Lost),
-                new AchievementEligibilityMechanic(Ach_Shatterstep, Mech_ShatterstepKept, new (Symbols.YDown, Colors.Yellow), new("Shatterstep.Achiv.K", "Achievement Eligibility: Shatterstep Kept", "Achiv Shatterstep Kept"))
+                new AchievementEligibilityMechanic(Ach_Shatterstep, Mech_ShatterstepKept, new(Symbols.YDown, Colors.Yellow), new("Shatterstep.Achiv.K", "Achievement Eligibility: Shatterstep Kept", "Achiv Shatterstep Kept"))
                     .UsingChecker((evt, log) => !evt.Lost)
             ]),
         ]);
@@ -64,8 +64,8 @@ internal class WhisperingShadow : Kinfall
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (800, 800),
-                        (519, -9425.5, 4214, -5730.5));
+                        new(800, 800),
+                        new(519, -9425.5, 4214, -5730.5));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayNoImage, crMap, parentMap);
         return crMap;
     }

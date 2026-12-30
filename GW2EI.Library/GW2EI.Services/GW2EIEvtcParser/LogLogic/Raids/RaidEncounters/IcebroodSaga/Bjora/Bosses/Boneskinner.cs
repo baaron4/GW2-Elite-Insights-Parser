@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -17,28 +17,28 @@ internal class Boneskinner : Bjora
     public Boneskinner(int triggerID) : base(triggerID)
     {
         MechanicList.Add(new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(Grasp, Mech_Grasp, new (Symbols.Circle, Colors.Grey), new ("Grasp.H", "Grasp (Claw AoE)", "Grasp Hit"), Sev2),
-            new PlayerDstHealthDamageHitMechanic(Cascade, Mech_Cascade, new (Symbols.TriangleDown, Colors.DarkRed), new ("Cascade.H", "Cascade (Rectangle AoEs from paws stomp)", "Cascade Hit"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(Grasp, Mech_Grasp, new(Symbols.Circle, Colors.Grey), new("Grasp.H", "Grasp (Claw AoE)", "Grasp Hit"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(Cascade, Mech_Cascade, new(Symbols.TriangleDown, Colors.DarkRed), new("Cascade.H", "Cascade (Rectangle AoEs from paws stomp)", "Cascade Hit"), Sev2),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(BoneskinnerCharge, Mech_BoneskinnerCharge, new (Symbols.TriangleUp, Colors.Red), new ("H.Charge", "Hit by Charge", "Charge hit"), Sev1),
-                new EnemyCastEndMechanic(BoneskinnerCharge, Mech_BoneskinnerChargeCastEnd, new (Symbols.Hexagram, Colors.LightRed), new ("D.Torch", "Charged a torch", "Charge"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(BoneskinnerCharge, Mech_BoneskinnerCharge, new(Symbols.TriangleUp, Colors.Red), new("H.Charge", "Hit by Charge", "Charge hit"), Sev1),
+                new EnemyCastEndMechanic(BoneskinnerCharge, Mech_BoneskinnerChargeCastEnd, new(Symbols.Hexagram, Colors.LightRed), new("D.Torch", "Charged a torch", "Charge"), Sev0)
                     .UsingChecker((ce, log) => !ce.IsInterrupted),
             ]),
-            new PlayerDstHealthDamageHitMechanic(CrushingCruelty, Mech_CrushingCruelty, new (Symbols.Star, Colors.DarkGreen), new ("Crush.Cru.H", "Hit by Crushing Cruelty (Jump middle after Charge)", "Crushing Cruelty Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(CrushingCruelty, Mech_CrushingCruelty, new(Symbols.Star, Colors.DarkGreen), new("Crush.Cru.H", "Hit by Crushing Cruelty (Jump middle after Charge)", "Crushing Cruelty Hit"), Sev0),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(DeathWind, Mech_DeathWind, new (Symbols.TriangleUp, Colors.Orange), new ("Launched", "Hit by Death Wind", "Death Wind Hit"), Sev0), // This attack removes stability
-                new EnemyCastEndMechanic(DeathWind, Mech_DeathWindCastEnd, new (Symbols.TriangleUpOpen, Colors.LightOrange), new ("D.Wind", "Cast Death Wind (extinguished one torch)", "Death Wind"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(DeathWind, Mech_DeathWind, new(Symbols.TriangleUp, Colors.Orange), new("Launched", "Hit by Death Wind", "Death Wind Hit"), Sev0), // This attack removes stability
+                new EnemyCastEndMechanic(DeathWind, Mech_DeathWindCastEnd, new(Symbols.TriangleUpOpen, Colors.LightOrange), new("D.Wind", "Cast Death Wind (extinguished one torch)", "Death Wind"), Sev0)
                     .UsingChecker((ce, log) => !ce.IsInterrupted),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(DouseInDarkness, Mech_DouseInDarkness, new (Symbols.Cross, Colors.DarkTeal), new ("DouseDarkness.H", "Hit by Douse in Darkness", "Douse in Darkness Hit"), Sev1),
-                new EnemyCastEndMechanic(DouseInDarkness, Mech_DouseInDarknessCastEnd, new (Symbols.Cross, Colors.Teal), new ("D.Darkness", "Cast Douse in Darkness (extinguished all torches)", "Douse in Darkness"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(DouseInDarkness, Mech_DouseInDarkness, new(Symbols.Cross, Colors.DarkTeal), new("DouseDarkness.H", "Hit by Douse in Darkness", "Douse in Darkness Hit"), Sev1),
+                new EnemyCastEndMechanic(DouseInDarkness, Mech_DouseInDarknessCastEnd, new(Symbols.Cross, Colors.Teal), new("D.Darkness", "Cast Douse in Darkness (extinguished all torches)", "Douse in Darkness"), Sev0)
                     .UsingChecker((ce, log) => !ce.IsInterrupted),
             ]),
-            new PlayerDstHealthDamageHitMechanic(BarrageWispBoneskinner, Mech_BoneskinnerBarrageWisp, new (Symbols.TriangleRight, Colors.Green), new ("Barrage.H", "Hit by Barrage (Wisp AoE)", "Barrage Hit"), Sev0),
-            new EnemyCastStartMechanic(BoneskinnerBreakbar, Mech_BoneskinnerBreakbarStart, new (Symbols.Square, Colors.Purple), new ("Breakbar", "Casting a Breakbar", "Breakbar"), Sev3),
+            new PlayerDstHealthDamageHitMechanic(BarrageWispBoneskinner, Mech_BoneskinnerBarrageWisp, new(Symbols.TriangleRight, Colors.Green), new("Barrage.H", "Hit by Barrage (Wisp AoE)", "Barrage Hit"), Sev0),
+            new EnemyCastStartMechanic(BoneskinnerBreakbar, Mech_BoneskinnerBreakbarStart, new(Symbols.Square, Colors.Purple), new("Breakbar", "Casting a Breakbar", "Breakbar"), Sev3),
             new PlayerDstBuffApplyMechanic(UnrelentingPainBuff, Mech_UnrelentingPainApply, new(Symbols.DiamondOpen, Colors.Pink), new("UnrelPain.A", "Unreleting Pain Applied", "Unrelenting Pain Applied"), Sev0),
-            new EnemyDstBuffApplyMechanic(Exposed31589, Mech_BoneskinnerExposed, new (Symbols.SquareOpen, Colors.Pink), new ("Exposed.E", "Gained Exposed (Breakbar broken)", "Exposed"), Sev2),
+            new EnemyDstBuffApplyMechanic(Exposed31589, Mech_BoneskinnerExposed, new(Symbols.SquareOpen, Colors.Pink), new("Exposed.E", "Gained Exposed (Breakbar broken)", "Exposed"), Sev2),
         ])
         );
         Extension = "boneskin";
@@ -50,8 +50,8 @@ internal class Boneskinner : Bjora
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (905, 789),
-                        (-1013, -1550, 2221, 1266));
+                        new(905, 789),
+                        new(-1013, -1550, 2221, 1266));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayBoneskinner, crMap, parentMap);
         return crMap;
     }

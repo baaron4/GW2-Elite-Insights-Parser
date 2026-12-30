@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -51,8 +51,8 @@ internal class MountBalriorConvergenceInstance : ConvergenceLogic
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((1280, 1280),
-            (-15454, -22004, 20326, 20076));
+        var crMap = new CombatReplayMap(new(1280, 1280),
+            new(-15454, -22004, 20326, 20076));
 
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplayMountBalriorConvergence, crMap));
         return crMap;

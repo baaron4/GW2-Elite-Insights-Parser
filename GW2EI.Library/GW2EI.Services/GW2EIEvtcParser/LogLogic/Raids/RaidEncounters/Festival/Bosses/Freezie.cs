@@ -20,23 +20,23 @@ internal class Freezie : FestivalRaidEncounterLogic
     {
         MechanicList.Add(new MechanicGroup([
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(AuroraBeamTargetBuff, Mech_AuroraBeamTarget, new (Symbols.Star, Colors.Purple), new ("AuroraBeam.T", "Targeted by Aurora Beam", "Aurora Beam Target"), Sev1),
-                new PlayerDstHealthDamageHitMechanic([AuroraBeam1, AuroraBeam2, AuroraBeam3], Mech_AuroraBeam, new (Symbols.StarDiamond, Colors.Purple), new ("AuroraBeam.H", "Hit by Aurora Beam", "Aurora Beam Hit"), Sev0),
-                new EnemyCastStartMechanic([AuroraBeam1, AuroraBeam2, AuroraBeam3], Mech_AuroraBeamCast, new (Symbols.StarDiamondOpen, Colors.Purple), new ("AuroraBeam.C", "Casted Aurora Beam", "Aurora Beam Cast"), Sev3),
+                new PlayerDstBuffApplyMechanic(AuroraBeamTargetBuff, Mech_AuroraBeamTarget, new(Symbols.Star, Colors.Purple), new("AuroraBeam.T", "Targeted by Aurora Beam", "Aurora Beam Target"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([AuroraBeam1, AuroraBeam2, AuroraBeam3], Mech_AuroraBeam, new(Symbols.StarDiamond, Colors.Purple), new("AuroraBeam.H", "Hit by Aurora Beam", "Aurora Beam Hit"), Sev0),
+                new EnemyCastStartMechanic([AuroraBeam1, AuroraBeam2, AuroraBeam3], Mech_AuroraBeamCast, new(Symbols.StarDiamondOpen, Colors.Purple), new("AuroraBeam.C", "Casted Aurora Beam", "Aurora Beam Cast"), Sev3),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(GiantSnowballFreezieTargetBuff1, Mech_GiantSnowballTarget, new (Symbols.Star, Colors.Purple, 5), new ("GiantSnowball.T", "Targeted by Giant Snowball", "Giant Snowball Target"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(GiantSnowballFreezieDamage, Mech_GiantSnowball, new (Symbols.Circle, Colors.White), new ("GiantSnowball.H", "Hit by Giant Snowball", "Giant Snowball Hit"), Sev0),
-                new EnemyCastStartMechanic(GiantSnowballFreezieCast, Mech_GiantSnowballCast, new (Symbols.CircleOpen, Colors.White), new ("GiantSnowball.C", "Casted Giant Snowball", "Giant Snowball Cast"), Sev3),
+                new PlayerDstBuffApplyMechanic(GiantSnowballFreezieTargetBuff1, Mech_GiantSnowballTarget, new(Symbols.Star, Colors.Purple, 5), new("GiantSnowball.T", "Targeted by Giant Snowball", "Giant Snowball Target"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(GiantSnowballFreezieDamage, Mech_GiantSnowball, new(Symbols.Circle, Colors.White), new("GiantSnowball.H", "Hit by Giant Snowball", "Giant Snowball Hit"), Sev0),
+                new EnemyCastStartMechanic(GiantSnowballFreezieCast, Mech_GiantSnowballCast, new(Symbols.CircleOpen, Colors.White), new("GiantSnowball.C", "Casted Giant Snowball", "Giant Snowball Cast"), Sev3),
             ]),
-            new PlayerDstHealthDamageHitMechanic(Blizzard, Mech_Blizzard, new (Symbols.CircleOpen, Colors.Orange), new ("Blizzard.H", "Hit by Blizzard (Outer circle)", "Blizzard Hit"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(Blizzard, Mech_Blizzard, new(Symbols.CircleOpen, Colors.Orange), new("Blizzard.H", "Hit by Blizzard (Outer circle)", "Blizzard Hit"), Sev1),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(FrostPatchDamage, Mech_FrostPatch, new (Symbols.Octagon, Colors.Blue), new ("FrostPatch.H", "Hit by Frost Patch (Cracks)", "Frost Patch Hit (Cracks)"), Sev1),
-                new EnemyCastStartMechanic(FrostPatchSkill, Mech_FrostPatchCast, new (Symbols.Octagon, Colors.LightBlue), new ("FrostPatch.C", "Casted Frost Patch", "Frost Patch Cast"), Sev3),
+                new PlayerDstHealthDamageHitMechanic(FrostPatchDamage, Mech_FrostPatch, new(Symbols.Octagon, Colors.Blue), new("FrostPatch.H", "Hit by Frost Patch (Cracks)", "Frost Patch Hit (Cracks)"), Sev1),
+                new EnemyCastStartMechanic(FrostPatchSkill, Mech_FrostPatchCast, new(Symbols.Octagon, Colors.LightBlue), new("FrostPatch.C", "Casted Frost Patch", "Frost Patch Cast"), Sev3),
             ]),
-            new PlayerDstHealthDamageHitMechanic([JuttingIceSpikes1, JuttingIceSpikes2], Mech_JuttingIceSpikes, new (Symbols.TriangleDown, Colors.LightGrey), new ("IceSpike.H", "Hit by Jutting Ice Spike", "Jutting Ice Spike Hit"), Sev2),
-            new PlayerCastStartMechanic(FireSnowball, Mech_FireSnowball, new (Symbols.TriangleUp, Colors.White), new ("Snowball.C", "Used SAK: Throw Snowball", "Threw Snowball"), Sev2),
-            new EnemyDstBuffApplyMechanic(IcyBarrier, Mech_IcyBarrier, new (Symbols.Square, Colors.DarkBlue), new ("IcyBarrier.A", "Icy Barrier Applied", "Icy Barrier Application"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([JuttingIceSpikes1, JuttingIceSpikes2], Mech_JuttingIceSpikes, new(Symbols.TriangleDown, Colors.LightGrey), new("IceSpike.H", "Hit by Jutting Ice Spike", "Jutting Ice Spike Hit"), Sev2),
+            new PlayerCastStartMechanic(FireSnowball, Mech_FireSnowball, new(Symbols.TriangleUp, Colors.White), new("Snowball.C", "Used SAK: Throw Snowball", "Threw Snowball"), Sev2),
+            new EnemyDstBuffApplyMechanic(IcyBarrier, Mech_IcyBarrier, new(Symbols.Square, Colors.DarkBlue), new("IcyBarrier.A", "Icy Barrier Applied", "Icy Barrier Application"), Sev1),
         ])
         );
         Extension = "freezie";
@@ -44,12 +44,14 @@ internal class Freezie : FestivalRaidEncounterLogic
         LogID |= 0x000001;
     }
 
-    //internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log)
-    //{
-    //    return new CombatReplayMap(CombatReplayFreezie,
-    //                    (1008, 1008),
-    //                    (-1420, 3010, 1580, 6010));
-    //}
+    internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
+    {
+        var crMap = new CombatReplayMap(
+                        new(510, 574),
+                        new(-5640, 7548.3, -3332, 10151.6)); // This may need some minor adjustements
+        AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayFreezie, crMap, parentMap);
+        return crMap;
+    }
 
     internal override List<InstantCastFinder> GetInstantCastFinders()
     {

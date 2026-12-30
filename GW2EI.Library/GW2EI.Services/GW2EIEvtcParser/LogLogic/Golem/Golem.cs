@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -81,8 +81,8 @@ internal class Golem : LogLogic
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (895, 629),
-                        (18115.12, -13978.016, 22590.12, -10833.016));
+                        new(895, 629),
+                        new(18115.12, -13978.016, 22590.12, -10833.016));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayGolem, crMap, parentMap);
         return crMap;
     }

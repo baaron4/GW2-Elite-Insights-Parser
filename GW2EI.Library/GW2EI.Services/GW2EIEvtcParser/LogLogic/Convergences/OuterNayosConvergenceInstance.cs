@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
 using static GW2EIEvtcParser.LogLogic.LogCategories;
@@ -66,8 +66,8 @@ internal class OuterNayosConvergenceInstance : ConvergenceLogic
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((1800, 2000),
-             (-15360, -15360, 15360, 15360)); // TODO Fix values
+        var crMap = new CombatReplayMap(new(1800, 2000),
+             new(-15360, -15360, 15360, 15360)); // TODO Fix values
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplayOuterNayos, crMap));
         return crMap;
     }

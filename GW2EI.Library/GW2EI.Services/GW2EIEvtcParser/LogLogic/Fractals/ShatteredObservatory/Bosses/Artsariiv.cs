@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -19,14 +19,14 @@ internal class Artsariiv : ShatteredObservatory
 {
     internal readonly MechanicGroup Mechanics = new(
         [
-            new PlayerDstHealthDamageHitMechanic(VaultArtsariiv, Mech_VaultArtsariiv, new (Symbols.TriangleDownOpen,Colors.Yellow), new("Vault", "Vault from Big Adds","Vault (Add)"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(SlamArtsariiv, Mech_SlamArtsariiv, new (Symbols.Circle,Colors.LightOrange), new("Slam", "Slam (Vault) from Boss","Vault (Arts)"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(TeleportLunge, Mech_TeleportLunge, new (Symbols.StarTriangleDownOpen,Colors.LightOrange), new("3 Jump", "Triple Jump Mid->Edge","Triple Jump"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(AstralSurge, Mech_AstralSurge, new (Symbols.CircleOpen,Colors.Yellow), new("Floor Circle", "Different sized spiraling circles","1000 Circles"), Sev2),
-            new PlayerDstHealthDamageHitMechanic([RedMarble1, RedMarble2], Mech_RedMarble, new (Symbols.Circle,Colors.Red), new("Marble", "Red KD Marble after Jump","Red Marble"), Sev0),
-            new PlayerDstHealthDamageHitMechanic([TawShot1, TawShot2, TawShot3, TawShot4], Mech_TawShot, new (Symbols.CircleOpen, Colors.Red), new("Taw Shot", "Hit by Taw Shot projectile", "Taw Shot"), Sev2),
-            new PlayerSrcHealthDamageHitMechanic([TawShot1, TawShot2, TawShot3, TawShot4], Mech_TawShotReflected, new (Symbols.CircleXOpen, Colors.Red), new("Taw Shot Rfl.", "Hit reflected Taw Shot projectile", "Taw Shot Reflect"), Sev0),
-            new SpawnMechanic((int)TargetID.SparkArtsariiv, Mech_SparkSpawn, new (Symbols.Star,Colors.Teal),new("Spark","Spawned a Spark (missed marble)", "Spark"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(VaultArtsariiv, Mech_VaultArtsariiv, new(Symbols.TriangleDownOpen,Colors.Yellow), new("Vault", "Vault from Big Adds","Vault (Add)"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(SlamArtsariiv, Mech_SlamArtsariiv, new(Symbols.Circle,Colors.LightOrange), new("Slam", "Slam (Vault) from Boss","Vault (Arts)"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(TeleportLunge, Mech_TeleportLunge, new(Symbols.StarTriangleDownOpen,Colors.LightOrange), new("3 Jump", "Triple Jump Mid->Edge","Triple Jump"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(AstralSurge, Mech_AstralSurge, new(Symbols.CircleOpen,Colors.Yellow), new("Floor Circle", "Different sized spiraling circles","1000 Circles"), Sev2),
+            new PlayerDstHealthDamageHitMechanic([RedMarble1, RedMarble2], Mech_RedMarble, new(Symbols.Circle,Colors.Red), new("Marble", "Red KD Marble after Jump","Red Marble"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([TawShot1, TawShot2, TawShot3, TawShot4], Mech_TawShot, new(Symbols.CircleOpen, Colors.Red), new("Taw Shot", "Hit by Taw Shot projectile", "Taw Shot"), Sev2),
+            new PlayerSrcHealthDamageHitMechanic([TawShot1, TawShot2, TawShot3, TawShot4], Mech_TawShotReflected, new(Symbols.CircleXOpen, Colors.Red), new("Taw Shot Rfl.", "Hit reflected Taw Shot projectile", "Taw Shot Reflect"), Sev0),
+            new SpawnMechanic((int)TargetID.SparkArtsariiv, Mech_SparkSpawn, new(Symbols.Star,Colors.Teal),new("Spark","Spawned a Spark (missed marble)", "Spark"), Sev0),
         ]);
 
     public Artsariiv(int triggerID) : base(triggerID)
@@ -41,8 +41,8 @@ internal class Artsariiv : ShatteredObservatory
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (914, 914),
-                        (8991, 112, 11731, 2812));
+                        new(914, 914),
+                        new(8991, 112, 11731, 2812));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayArtsariiv, crMap, parentMap);
         return crMap;
     }

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -21,8 +21,8 @@ internal class Deimos : BastionOfThePenitent
 {
     internal readonly MechanicGroup Mechanics = new([
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(RapidDecay, Mech_RapidDecay, new (Symbols.CircleOpen,Colors.Black), new("Oil", "Rapid Decay (Black expanding oil)","Black Oil"), Sev1),
-                new PlayerDstFirstHealthDamageHitMechanic(RapidDecay, Mech_RapidDecayTrigger, new (Symbols.Circle,Colors.Black), new("Oil T.","Rapid Decay Trigger (Black expanding oil)", "Black Oil Trigger"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(RapidDecay, Mech_RapidDecay, new(Symbols.CircleOpen,Colors.Black), new("Oil", "Rapid Decay (Black expanding oil)","Black Oil"), Sev1),
+                new PlayerDstFirstHealthDamageHitMechanic(RapidDecay, Mech_RapidDecayTrigger, new(Symbols.Circle,Colors.Black), new("Oil T.","Rapid Decay Trigger (Black expanding oil)", "Black Oil Trigger"), Sev0)
                     .UsingChecker((ce, log) => {
                         SingleActor? actor = log.FindActor(ce.To);
                         if (actor == null)
@@ -36,32 +36,32 @@ internal class Deimos : BastionOfThePenitent
                 ),
             ]),
             new MechanicGroup([
-                new EnemyCastStartMechanic(OffBalance, Mech_OffBalanceCast, new (Symbols.DiamondTall,Colors.DarkTeal), new("TP CC", "Off Balance (Saul TP Breakbar)","Saul TP Start"), Sev3),
-                new EnemyCastEndMechanic(OffBalance, Mech_OffBalanceFail, new (Symbols.DiamondTall,Colors.Red), new("TP CC Fail", "Failed Saul TP CC","Failed CC (TP)"), Sev0)
+                new EnemyCastStartMechanic(OffBalance, Mech_OffBalanceCast, new(Symbols.DiamondTall,Colors.DarkTeal), new("TP CC", "Off Balance (Saul TP Breakbar)","Saul TP Start"), Sev3),
+                new EnemyCastEndMechanic(OffBalance, Mech_OffBalanceFail, new(Symbols.DiamondTall,Colors.Red), new("TP CC Fail", "Failed Saul TP CC","Failed CC (TP)"), Sev0)
                     .UsingChecker((ce,log) => ce.ActualDuration >= 2200),
-                new EnemyCastEndMechanic(OffBalance, Mech_OffBalanceSuccess, new (Symbols.DiamondTall,Colors.DarkGreen), new("TP CCed", "Saul TP CCed","CCed (TP)"), Sev0)
+                new EnemyCastEndMechanic(OffBalance, Mech_OffBalanceSuccess, new(Symbols.DiamondTall,Colors.DarkGreen), new("TP CCed", "Saul TP CCed","CCed (TP)"), Sev0)
                     .UsingChecker((ce, log) => ce.ActualDuration < 2200),
             ]),
             new MechanicGroup([
-                new EnemyCastStartMechanic(BoonThief, Mech_BoonThiefCast, new (Symbols.DiamondWide,Colors.DarkTeal), new("Thief CC", "Boon Thief (Saul Breakbar)","Boon Thief Start"), Sev3),
-                new EnemyCastEndMechanic(BoonThief, Mech_BoonThiefFail, new (Symbols.DiamondWide,Colors.Red), new("Thief CC Fail", "Failed Boon Thief CC","Failed CC (Thief)"), Sev0)
+                new EnemyCastStartMechanic(BoonThief, Mech_BoonThiefCast, new(Symbols.DiamondWide,Colors.DarkTeal), new("Thief CC", "Boon Thief (Saul Breakbar)","Boon Thief Start"), Sev3),
+                new EnemyCastEndMechanic(BoonThief, Mech_BoonThiefFail, new(Symbols.DiamondWide,Colors.Red), new("Thief CC Fail", "Failed Boon Thief CC","Failed CC (Thief)"), Sev0)
                     .UsingChecker((ce,log) => ce.ActualDuration >= 4400),
-                new EnemyCastEndMechanic(BoonThief, Mech_BoonThiefSuccess, new (Symbols.DiamondWide,Colors.DarkGreen), new("Thief CCed", "Boon Thief CCed","CCed (Thief)"), Sev0)
+                new EnemyCastEndMechanic(BoonThief, Mech_BoonThiefSuccess, new(Symbols.DiamondWide,Colors.DarkGreen), new("Thief CCed", "Boon Thief CCed","CCed (Thief)"), Sev0)
                     .UsingChecker((ce, log) => ce.ActualDuration < 4400),
             ]),
-            new PlayerDstHealthDamageHitMechanic([Annihilate2, Annihilate1], Mech_Annihilate, new (Symbols.Hexagon,Colors.Yellow), new("Pizza", "Annihilate (Cascading Pizza attack)","Boss Smash"), Sev0),
-            new PlayerDstHealthDamageHitMechanic([DemonicShockWaveRight, DemonicShockWaveLeft, DemonicShockWaveCenter], Mech_DemonicShockWave, new (Symbols.TriangleRightOpen,Colors.Red), new("10% Smash", "Knockback in 10% Phase","10% Smash"), Sev0),
-            new PlayerDstBuffApplyMechanic(TearInstability, Mech_TearInstability, new (Symbols.Diamond,Colors.DarkTeal), new("Tear", "Collected a Demonic Tear","Tear"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([Annihilate2, Annihilate1], Mech_Annihilate, new(Symbols.Hexagon,Colors.Yellow), new("Pizza", "Annihilate (Cascading Pizza attack)","Boss Smash"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([DemonicShockWaveRight, DemonicShockWaveLeft, DemonicShockWaveCenter], Mech_DemonicShockWave, new(Symbols.TriangleRightOpen,Colors.Red), new("10% Smash", "Knockback in 10% Phase","10% Smash"), Sev0),
+            new PlayerDstBuffApplyMechanic(TearInstability, Mech_TearInstability, new(Symbols.Diamond,Colors.DarkTeal), new("Tear", "Collected a Demonic Tear","Tear"), Sev1),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(MindCrush, Mech_MindCrush, new (Symbols.Square,Colors.Blue), new("Mind Crush", "Hit by Mind Crush without Bubble Protection","Mind Crush"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(MindCrush, Mech_MindCrush, new(Symbols.Square,Colors.Blue), new("Mind Crush", "Hit by Mind Crush without Bubble Protection","Mind Crush"), Sev0)
                     .UsingChecker( (de,log) => de.HealthDamage > 0),
-                new PlayerDstBuffApplyMechanic(WeakMinded, Mech_WeakMinded, new (Symbols.SquareOpen,Colors.LightPurple), new("Weak Mind", "Weak Minded (Debuff after Mind Crush)","Weak Minded"), Sev3),
+                new PlayerDstBuffApplyMechanic(WeakMinded, Mech_WeakMinded, new(Symbols.SquareOpen,Colors.LightPurple), new("Weak Mind", "Weak Minded (Debuff after Mind Crush)","Weak Minded"), Sev3),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(DeimosSelectedByGreen, Mech_DeimosSelectedByGreen, new (Symbols.Circle,Colors.Green), new("Green.D", "Chosen by the Eye of Janthir","Chosen (Green)"), Sev1),
-                new PlayerDstBuffApplyMechanic(GreenTeleport, Mech_DeimosGreenTeleport, new (Symbols.CircleOpen,Colors.Green), new("TP", "Teleport to/from Demonic Realm","Teleport"), Sev2),
+                new PlayerDstBuffApplyMechanic(DeimosSelectedByGreen, Mech_DeimosSelectedByGreen, new(Symbols.Circle,Colors.Green), new("Green.D", "Chosen by the Eye of Janthir","Chosen (Green)"), Sev1),
+                new PlayerDstBuffApplyMechanic(GreenTeleport, Mech_DeimosGreenTeleport, new(Symbols.CircleOpen,Colors.Green), new("TP", "Teleport to/from Demonic Realm","Teleport"), Sev2),
             ]),
-            new EnemyDstBuffApplyMechanic(UnnaturalSignet, Mech_UnnaturalSignet, new (Symbols.SquareOpen,Colors.Teal), new("DMG Debuff", "Double Damage Debuff on Deimos","+100% Dmg Buff"), Sev0)
+            new EnemyDstBuffApplyMechanic(UnnaturalSignet, Mech_UnnaturalSignet, new(Symbols.SquareOpen,Colors.Teal), new("DMG Debuff", "Double Damage Debuff on Deimos","+100% Dmg Buff"), Sev0)
         ]);
 
     private bool _hasPreEvent = false;
@@ -81,8 +81,8 @@ internal class Deimos : BastionOfThePenitent
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (765, 1000),
-                        (-9542, 1932, -7004, 5250));
+                        new(765, 1000),
+                        new(-9542, 1932, -7004, 5250));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayDeimos, crMap, parentMap);
         return crMap;
     }

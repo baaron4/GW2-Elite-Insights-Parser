@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -20,22 +20,22 @@ internal class Adina : TheKeyOfAhdashim
 {
     internal readonly MechanicGroup Mechanics = new([
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(RadiantBlindness, Mech_RadiantBlindness, new (Symbols.Circle,Colors.Magenta), new("R.Blind", "Unremovable blindness", "Radiant Blindness"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(DiamondPalisadeEye, Mech_DiamondPalisadeEye, new (Symbols.StarDiamond,Colors.Pink), new("Eye", "Looked at Eye", "Looked at Eye"), Sev0),
+                new PlayerDstBuffApplyMechanic(RadiantBlindness, Mech_RadiantBlindness, new(Symbols.Circle,Colors.Magenta), new("R.Blind", "Unremovable blindness", "Radiant Blindness"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(DiamondPalisadeEye, Mech_DiamondPalisadeEye, new(Symbols.StarDiamond,Colors.Pink), new("Eye", "Looked at Eye", "Looked at Eye"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(PerilousPulse, Mech_PerilousPulse, new (Symbols.TriangleRight,Colors.Pink), new("Perilous Pulse", "Perilous Pulse", "Perilous Pulse"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(PerilousPulse, Mech_PerilousPulse, new(Symbols.TriangleRight,Colors.Pink), new("Perilous Pulse", "Perilous Pulse", "Perilous Pulse"), Sev0)
                     .UsingBuffChecker(Stability, false),
-                new PlayerDstHealthDamageHitMechanic(StalagmitesDetonation, Mech_StalagmitesDetonation, new (Symbols.Pentagon,Colors.Red), new("Mines", "Hit by mines", "Mines"), Sev1),
-                new PlayerDstHealthDamageMechanic([DoubleRotatingEarthRays, TripleRotatingEarthRays], Mech_SandThrower, new (Symbols.Hourglass,Colors.Brown), new("S.Thrower", "Hit by rotating SandThrower", "SandThrower"), Sev0)
+                new PlayerDstHealthDamageHitMechanic(StalagmitesDetonation, Mech_StalagmitesDetonation, new(Symbols.Pentagon,Colors.Red), new("Mines", "Hit by mines", "Mines"), Sev1),
+                new PlayerDstHealthDamageMechanic([DoubleRotatingEarthRays, TripleRotatingEarthRays], Mech_SandThrower, new(Symbols.Hourglass,Colors.Brown), new("S.Thrower", "Hit by rotating SandThrower", "SandThrower"), Sev0)
                     .UsingChecker((de, log) => de.HasKilled),
             ]),
             new MechanicGroup([
-                new PlayerDstEffectMechanic(EffectGUIDs.AdinaSelectedForPillar, Mech_SelectedForPillar, new (Symbols.Circle,Colors.Brown), new("Slctd.Pillar", "Selected for dropping a Pillar", "Selected for Pillar"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(BoulderBarrage, Mech_BoulderBarrage, new (Symbols.Hexagon,Colors.Red), new("Boulder", "Hit by boulder thrown during pillars", "Boulder Barrage"), Sev0),
+                new PlayerDstEffectMechanic(EffectGUIDs.AdinaSelectedForPillar, Mech_SelectedForPillar, new(Symbols.Circle,Colors.Brown), new("Slctd.Pillar", "Selected for dropping a Pillar", "Selected for Pillar"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(BoulderBarrage, Mech_BoulderBarrage, new(Symbols.Hexagon,Colors.Red), new("Boulder", "Hit by boulder thrown during pillars", "Boulder Barrage"), Sev0),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(ErodingCurse, Mech_ErodingCurse, new (Symbols.Square,Colors.LightPurple), new("Curse", "Stacking damage debuff from Hand of Erosion", "Eroding Curse"), Sev1),
+                new PlayerDstBuffApplyMechanic(ErodingCurse, Mech_ErodingCurse, new(Symbols.Square,Colors.LightPurple), new("Curse", "Stacking damage debuff from Hand of Erosion", "Eroding Curse"), Sev1),
             ]),
         ]);
 
@@ -585,8 +585,8 @@ internal class Adina : TheKeyOfAhdashim
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (866, 1000),
-                        (13860, -2678, 15951, -268));
+                        new(866, 1000),
+                        new(13860, -2678, 15951, -268));
         if (log.AgentData.GetStableSpeciesByID(TargetID.AdinaPlateform).Count > 0 && log.CombatData.HasGadgetAnimData)
         {
             AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayNoImage, crMap, parentMap);

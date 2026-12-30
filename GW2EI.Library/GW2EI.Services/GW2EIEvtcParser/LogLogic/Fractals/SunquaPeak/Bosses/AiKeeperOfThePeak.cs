@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -23,58 +23,58 @@ internal class AiKeeperOfThePeak : SunquaPeak
     internal readonly MechanicGroup Mechanics = new(
         [
             // General
-            new PlayerDstHealthDamageHitMechanic(ElementalWhirl, Mech_ElementalWhirl, new (Symbols.Square,Colors.LightRed), new("Ele.Whrl.", "Elemental Whirl","Elemental Whirl"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(ElementalWhirl, Mech_ElementalWhirl, new(Symbols.Square,Colors.LightRed), new("Ele.Whrl.", "Elemental Whirl","Elemental Whirl"), Sev1),
             // Air
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationAir1, ElementalManipulationAir2, ElementalManipulationAir3], Mech_ElementalManipulationAir, new (Symbols.Square,Colors.Magenta), new("Ar.Mnp.", "Elemental Manipulation (Air)","Elemental Manipulation (Air)"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic([FulgorSphere1, FulgorSphere2], Mech_FulgorSphere, new (Symbols.Circle,Colors.Magenta), new("Flg.Sph.", "Fulgor Sphere","Fulgor Sphere"), Sev1),
-                    new PlayerDstHealthDamageHitMechanic(VolatileWind, Mech_VolatileWind, new (Symbols.TriangleLeft,Colors.Magenta), new("Vlt.Wnd.", "Volatile Wind","Volatile Wind"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationAir1, ElementalManipulationAir2, ElementalManipulationAir3], Mech_ElementalManipulationAir, new(Symbols.Square,Colors.Magenta), new("Ar.Mnp.", "Elemental Manipulation (Air)","Elemental Manipulation (Air)"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic([FulgorSphere1, FulgorSphere2], Mech_FulgorSphere, new(Symbols.Circle,Colors.Magenta), new("Flg.Sph.", "Fulgor Sphere","Fulgor Sphere"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(VolatileWind, Mech_VolatileWind, new(Symbols.TriangleLeft,Colors.Magenta), new("Vlt.Wnd.", "Volatile Wind","Volatile Wind"), Sev1),
                     new MechanicGroup(
                         [
-                            new PlayerDstHealthDamageHitMechanic(WindBurst, Mech_WindBurst, new (Symbols.TriangleDownOpen,Colors.Magenta), new("Wnd.Brst.", "Wind Burst","Wind Burst"), Sev2)
+                            new PlayerDstHealthDamageHitMechanic(WindBurst, Mech_WindBurst, new(Symbols.TriangleDownOpen,Colors.Magenta), new("Wnd.Brst.", "Wind Burst","Wind Burst"), Sev2)
                                 .WithStabilitySubMechanic(
-                                    new SubMechanic(Mech_WindBurstNoStab, new (Symbols.TriangleDown,Colors.Magenta), new("L.Wnd.Burst", "Launched up by Wind Burst","Wind Burst Launch"), Sev0),
+                                    new SubMechanic(Mech_WindBurstNoStab, new(Symbols.TriangleDown,Colors.Magenta), new("L.Wnd.Burst", "Launched up by Wind Burst","Wind Burst Launch"), Sev0),
                                     false
                                 ),
                         ]
                     ),
-                    new PlayerDstHealthDamageHitMechanic(CallOfStorms, Mech_CallOfStorms, new (Symbols.TriangleUp,Colors.Magenta), new("Call.Strs", "Call of Storms","Call of Storms"), Sev0),
-                    new EnemyDstBuffApplyMechanic(WhirlwindShield, Mech_WhirlwindShield, new (Symbols.BowtieOpen,Colors.Magenta), new("W.Shield" , "Whirlwind Shield","Whirlwind Shield"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(CallOfStorms, Mech_CallOfStorms, new(Symbols.TriangleUp,Colors.Magenta), new("Call.Strs", "Call of Storms","Call of Storms"), Sev0),
+                    new EnemyDstBuffApplyMechanic(WhirlwindShield, Mech_WhirlwindShield, new(Symbols.BowtieOpen,Colors.Magenta), new("W.Shield" , "Whirlwind Shield","Whirlwind Shield"), Sev0),
                 ]
             ),
             // Fire
             new MechanicGroup(
                 [
 
-                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationFire1, ElementalManipulationFire2, ElementalManipulationFire3], Mech_ElementalManipulationFire, new (Symbols.Square,Colors.Orange), new("Fr.Mnp.", "Elemental Manipulation (Fire)","Elemental Manipulation (Fire)"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic([RoilingFlames, RoilingFlamesDash], Mech_RoilingFlames, new (Symbols.Circle,Colors.Orange), new("Rlng.Flms.", "Roiling Flames","Roiling Flames"), Sev1),
-                    new PlayerSrcHealthDamageHitMechanic(RoilingFlamesDash, Mech_RoilingFlamesReflected, new (Symbols.CircleXOpen, Colors.Orange), new("Rlng.Flms.Rfl.", "Hit reflected Roiling Flames projectiles","Roiling Flames Reflect"), Sev0),
-                    new PlayerDstHealthDamageHitMechanic(VolatileFire, Mech_VolatileFire, new (Symbols.TriangleLeft,Colors.Orange), new("Vlt.Fr.", "Volatile Fire","Volatile Fire"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationFire1, ElementalManipulationFire2, ElementalManipulationFire3], Mech_ElementalManipulationFire, new(Symbols.Square,Colors.Orange), new("Fr.Mnp.", "Elemental Manipulation (Fire)","Elemental Manipulation (Fire)"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic([RoilingFlames, RoilingFlamesDash], Mech_RoilingFlames, new(Symbols.Circle,Colors.Orange), new("Rlng.Flms.", "Roiling Flames","Roiling Flames"), Sev1),
+                    new PlayerSrcHealthDamageHitMechanic(RoilingFlamesDash, Mech_RoilingFlamesReflected, new(Symbols.CircleXOpen, Colors.Orange), new("Rlng.Flms.Rfl.", "Hit reflected Roiling Flames projectiles","Roiling Flames Reflect"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(VolatileFire, Mech_VolatileFire, new(Symbols.TriangleLeft,Colors.Orange), new("Vlt.Fr.", "Volatile Fire","Volatile Fire"), Sev1),
                     new MechanicGroup(
                         [
-                            new EnemyCastStartMechanic(CallMeteorSummon, Mech_CallMeteorSummon, new (Symbols.BowtieOpen,Colors.Orange), new("Smn.Meteor", "Summoned Meteor", "Summon Meteor"), Sev0),
-                            new PlayerDstHealthDamageMechanic(CallMeteorHit, Mech_CallMeteorHit, new (Symbols.Hexagram,Colors.Orange), new("Mtr.H", "Hit by Meteor","Meteor Hit"), Sev0, 1000)
+                            new EnemyCastStartMechanic(CallMeteorSummon, Mech_CallMeteorSummon, new(Symbols.BowtieOpen,Colors.Orange), new("Smn.Meteor", "Summoned Meteor", "Summon Meteor"), Sev0),
+                            new PlayerDstHealthDamageMechanic(CallMeteorHit, Mech_CallMeteorHit, new(Symbols.Hexagram,Colors.Orange), new("Mtr.H", "Hit by Meteor","Meteor Hit"), Sev0, 1000)
                             .UsingChecker((evt, log) => evt.HasDowned || evt.HasKilled),
                         ]
                     ),
-                    new PlayerDstHealthDamageHitMechanic(FlameBurst, Mech_FlameBurst, new (Symbols.TriangleDown,Colors.Orange), new("Flm.Brst.", "Flame Burst","Flame Burst"), Sev1),
-                    new PlayerDstHealthDamageHitMechanic(FirestormAi, Mech_AiFirestorm, new (Symbols.TriangleUp,Colors.Orange), new("Fr.Strm", "Firestorm","Firestorm"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(FlameBurst, Mech_FlameBurst, new(Symbols.TriangleDown,Colors.Orange), new("Flm.Brst.", "Flame Burst","Flame Burst"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(FirestormAi, Mech_AiFirestorm, new(Symbols.TriangleUp,Colors.Orange), new("Fr.Strm", "Firestorm","Firestorm"), Sev1),
                 ]
             ),
             // Water
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationWater1, ElementalManipulationWater2, ElementalManipulationWater3], Mech_ElementalManipulationWater, new (Symbols.Square,Colors.LightBlue), new("Wtr.Mnp.", "Elemental Manipulation (Water)","Elemental Manipulation (Water)"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic([TorrentialBolt, TorrentialBoltDash], Mech_TorrentialBolt, new (Symbols.Circle,Colors.LightBlue), new("Tr.Blt.", "Torrential Bolt","Torrential Bolt"), Sev1),
-                    new PlayerSrcHealthDamageHitMechanic(TorrentialBoltDash, Mech_TorrentialBoltReflected, new (Symbols.CircleXOpen, Colors.LightBlue), new("Tr.Blt..Rfl.", "Hit reflected Torrential Bolt projectiles","Torrential Bolt Reflect"), Sev0),
-                    new PlayerDstHealthDamageHitMechanic(VolatileWater, Mech_VolatileWater, new (Symbols.TriangleLeft,Colors.LightBlue), new("Vlt.Wtr.", "Volatile Water","Volatile Water"), Sev1),
-                    new PlayerDstHealthDamageHitMechanic(AquaticBurst, Mech_AquaticBurst, new (Symbols.TriangleDown,Colors.LightBlue), new("Aq.Brst.", "Aquatic Burst","Aquatic Burst"), Sev1),
-                    new EnemyDstBuffApplyMechanic(TidalBarrier, Mech_TidalBarrier, new (Symbols.BowtieOpen,Colors.LightBlue), new("Tdl.Bar.", "Tidal Barrier", "Tidal Barrier"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([ElementalManipulationWater1, ElementalManipulationWater2, ElementalManipulationWater3], Mech_ElementalManipulationWater, new(Symbols.Square,Colors.LightBlue), new("Wtr.Mnp.", "Elemental Manipulation (Water)","Elemental Manipulation (Water)"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic([TorrentialBolt, TorrentialBoltDash], Mech_TorrentialBolt, new(Symbols.Circle,Colors.LightBlue), new("Tr.Blt.", "Torrential Bolt","Torrential Bolt"), Sev1),
+                    new PlayerSrcHealthDamageHitMechanic(TorrentialBoltDash, Mech_TorrentialBoltReflected, new(Symbols.CircleXOpen, Colors.LightBlue), new("Tr.Blt..Rfl.", "Hit reflected Torrential Bolt projectiles","Torrential Bolt Reflect"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(VolatileWater, Mech_VolatileWater, new(Symbols.TriangleLeft,Colors.LightBlue), new("Vlt.Wtr.", "Volatile Water","Volatile Water"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(AquaticBurst, Mech_AquaticBurst, new(Symbols.TriangleDown,Colors.LightBlue), new("Aq.Brst.", "Aquatic Burst","Aquatic Burst"), Sev1),
+                    new EnemyDstBuffApplyMechanic(TidalBarrier, Mech_TidalBarrier, new(Symbols.BowtieOpen,Colors.LightBlue), new("Tdl.Bar.", "Tidal Barrier", "Tidal Barrier"), Sev1),
                     new MechanicGroup(
                         [
-                            new PlayerDstBuffApplyMechanic(TidalBargain, Mech_TidalBargain, new (Symbols.StarOpen,Colors.LightBlue), new("Tdl.Brgn.", "Downed by Tidal Bargain","Tidal Bargain"), Sev0),
-                            new PlayerDstBuffRemoveMechanic(TidalBargain, Mech_TidalBargainDown, new (Symbols.Star,Colors.LightBlue), new("Tdl.Brgn.Dwn.","Downed by Tidal Bargain", "Tidal Bargain Downed"), Sev0)
+                            new PlayerDstBuffApplyMechanic(TidalBargain, Mech_TidalBargain, new(Symbols.StarOpen,Colors.LightBlue), new("Tdl.Brgn.", "Downed by Tidal Bargain","Tidal Bargain"), Sev0),
+                            new PlayerDstBuffRemoveMechanic(TidalBargain, Mech_TidalBargainDown, new(Symbols.Star,Colors.LightBlue), new("Tdl.Brgn.Dwn.","Downed by Tidal Bargain", "Tidal Bargain Downed"), Sev0)
                                 .UsingChecker((evt, log) => evt.RemovedStacks == 10 && Math.Abs(evt.RemovedDuration - 90000) < 10 * ServerDelayConstant && log.CombatData.GetBuffDataByIDByDst(Downed, evt.To).Any(x => Math.Abs(x.Time - evt.Time) < 50 && x is BuffApplyEvent bae)),
                         ]
                     ),
@@ -83,33 +83,33 @@ internal class AiKeeperOfThePeak : SunquaPeak
             // Dark
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic([EmpathicManipulationGuilt, EmpathicManipulation2, EmpathicManipulationSorrow, EmpathicManipulationFear, EmpathicManipulation5, EmpathicManipulation6, EmpathicManipulation7, EmpathicManipulation8, EmpathicManipulation9], Mech_EmpathicManipulation, new (Symbols.Square,Colors.LightPurple), new("Emp.Mnp.", "Empathic Manipulation","Empathic Manipulation"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic([FocusedWrath, FocusedWrathDash], Mech_FocusedWrath, new (Symbols.Circle,Colors.LightPurple), new("Fcsd.Wrth.", "Focused Wrath","Focused Wrath"), Sev1),
-                    new PlayerSrcHealthDamageHitMechanic(FocusedWrathDash, Mech_FocusedWrathReflected, new (Symbols.CircleXOpen, Colors.LightPurple), new("Fcsd.Wrth.Rfl.", "Hit reflected Focused Wrath projectiles", "Focused Wrath Reflect"), Sev0),
-                    new PlayerDstHealthDamageHitMechanic(NegativeBurst, Mech_NegativeBurst, new (Symbols.DiamondWide,Colors.LightPurple), new("N.Brst.", "Negative Burst","Negative Burst"), Sev1, 500),
-                    new PlayerDstHealthDamageHitMechanic(Terrorstorm, Mech_Terrorstorm, new (Symbols.DiamondTall,Colors.LightPurple), new("TrrStrm", "Terrorstorm","Terrorstorm"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([EmpathicManipulationGuilt, EmpathicManipulation2, EmpathicManipulationSorrow, EmpathicManipulationFear, EmpathicManipulation5, EmpathicManipulation6, EmpathicManipulation7, EmpathicManipulation8, EmpathicManipulation9], Mech_EmpathicManipulation, new(Symbols.Square,Colors.LightPurple), new("Emp.Mnp.", "Empathic Manipulation","Empathic Manipulation"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic([FocusedWrath, FocusedWrathDash], Mech_FocusedWrath, new(Symbols.Circle,Colors.LightPurple), new("Fcsd.Wrth.", "Focused Wrath","Focused Wrath"), Sev1),
+                    new PlayerSrcHealthDamageHitMechanic(FocusedWrathDash, Mech_FocusedWrathReflected, new(Symbols.CircleXOpen, Colors.LightPurple), new("Fcsd.Wrth.Rfl.", "Hit reflected Focused Wrath projectiles", "Focused Wrath Reflect"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(NegativeBurst, Mech_NegativeBurst, new(Symbols.DiamondWide,Colors.LightPurple), new("N.Brst.", "Negative Burst","Negative Burst"), Sev1, 500),
+                    new PlayerDstHealthDamageHitMechanic(Terrorstorm, Mech_Terrorstorm, new(Symbols.DiamondTall,Colors.LightPurple), new("TrrStrm", "Terrorstorm","Terrorstorm"), Sev1),
                     new MechanicGroup(
                         [
-                            new PlayerDstBuffApplyMechanic(CrushingGuilt, Mech_CrushingGuilt, new (Symbols.StarOpen,Colors.LightPurple), new("Crsh.Glt.", "Crushing Guilt","Crushing Guilt"), Sev0),
-                            new PlayerDstBuffRemoveMechanic(CrushingGuilt, Mech_CrushingGuiltDown, new (Symbols.Star,Colors.LightPurple), new("Crsh.Glt.Dwn.","Downed by Crushing Guilt", "Crushing Guilt Down"), Sev0)
+                            new PlayerDstBuffApplyMechanic(CrushingGuilt, Mech_CrushingGuilt, new(Symbols.StarOpen,Colors.LightPurple), new("Crsh.Glt.", "Crushing Guilt","Crushing Guilt"), Sev0),
+                            new PlayerDstBuffRemoveMechanic(CrushingGuilt, Mech_CrushingGuiltDown, new(Symbols.Star,Colors.LightPurple), new("Crsh.Glt.Dwn.","Downed by Crushing Guilt", "Crushing Guilt Down"), Sev0)
                                 .UsingChecker((evt, log) => evt.RemovedStacks == 10 && Math.Abs(evt.RemovedDuration - 90000) < 10 * ServerDelayConstant && log.CombatData.GetBuffDataByIDByDst(Downed, evt.To).Any(x => Math.Abs(x.Time - evt.Time) < 50 && x is BuffApplyEvent bae)),
                         ]
                     ),
-                    new PlayerDstBuffApplyMechanic([FixatedFear1, FixatedFear2, FixatedFear3, FixatedFear4], Mech_FixatedByFear, new (Symbols.Bowtie, Colors.Purple), new("Fear.Fix.A", "Fixated by Fear", "Fixated Application"), Sev0),
+                    new PlayerDstBuffApplyMechanic([FixatedFear1, FixatedFear2, FixatedFear3, FixatedFear4], Mech_FixatedByFear, new(Symbols.Bowtie, Colors.Purple), new("Fear.Fix.A", "Fixated by Fear", "Fixated Application"), Sev0),
                     new MechanicGroup(
                         [
-                            new EnemyCastStartMechanic(EmpathicManipulationFear, Mech_EmpathicManipulationFear, new (Symbols.TriangleUp,Colors.LightPurple), new("Fear Mnp.", "Empathic Manipulation (Fear)", "Empathic Manipulation (Fear)"), Sev2),
-                            new EnemyCastEndMechanic(EmpathicManipulationFear, Mech_EmpathicManipulationFearInterrupt, new (Symbols.TriangleUpOpen,Colors.LightPurple), new("IntFear.Mnp.", "Empathic Manipulation (Fear) Interrupt", "Empathic Manipulation (Fear) Interrupt"), Sev1)
+                            new EnemyCastStartMechanic(EmpathicManipulationFear, Mech_EmpathicManipulationFear, new(Symbols.TriangleUp,Colors.LightPurple), new("Fear Mnp.", "Empathic Manipulation (Fear)", "Empathic Manipulation (Fear)"), Sev2),
+                            new EnemyCastEndMechanic(EmpathicManipulationFear, Mech_EmpathicManipulationFearInterrupt, new(Symbols.TriangleUpOpen,Colors.LightPurple), new("IntFear.Mnp.", "Empathic Manipulation (Fear) Interrupt", "Empathic Manipulation (Fear) Interrupt"), Sev1)
                                 .UsingChecker((evt, log) => evt is AnimatedCastEvent ace && ace.IsInterrupted),
-                            new EnemyCastStartMechanic(EmpathicManipulationSorrow, Mech_EmpathicManipulationSorrow, new (Symbols.TriangleLeft,Colors.LightPurple), new("Sor.Mnp.", "Empathic Manipulation (Sorrow)", "Empathic Manipulation (Sorrow)"), Sev2),
-                            new EnemyCastEndMechanic(EmpathicManipulationSorrow, Mech_EmpathicManipulationSorrowInterrupt, new (Symbols.TriangleLeftOpen,Colors.LightPurple), new("IntSor.Mnp.", "Empathic Manipulation (Sorrow) Interrupt", "Empathic Manipulation (Sorrow) Interrupt"), Sev1)
+                            new EnemyCastStartMechanic(EmpathicManipulationSorrow, Mech_EmpathicManipulationSorrow, new(Symbols.TriangleLeft,Colors.LightPurple), new("Sor.Mnp.", "Empathic Manipulation (Sorrow)", "Empathic Manipulation (Sorrow)"), Sev2),
+                            new EnemyCastEndMechanic(EmpathicManipulationSorrow, Mech_EmpathicManipulationSorrowInterrupt, new(Symbols.TriangleLeftOpen,Colors.LightPurple), new("IntSor.Mnp.", "Empathic Manipulation (Sorrow) Interrupt", "Empathic Manipulation (Sorrow) Interrupt"), Sev1)
                                 .UsingChecker((evt, log) => evt is AnimatedCastEvent ace && ace.IsInterrupted),
-                            new EnemyCastStartMechanic(EmpathicManipulationGuilt, Mech_EmpathicManipulationGuilt, new (Symbols.TriangleRight,Colors.LightPurple), new("Glt.Mnp.", "Empathic Manipulation (Guilt)", "Empathic Manipulation (Guilt)"), Sev2),
-                            new EnemyCastEndMechanic(EmpathicManipulationGuilt, Mech_EmpathicManipulationGuiltInterrupt, new (Symbols.TriangleRightOpen,Colors.LightPurple), new("Int.Glt.Mnp.", "Empathic Manipulation (Guilt) Interrupt", "Empathic Manipulation (Guilt) Interrupt"), Sev1)
+                            new EnemyCastStartMechanic(EmpathicManipulationGuilt, Mech_EmpathicManipulationGuilt, new(Symbols.TriangleRight,Colors.LightPurple), new("Glt.Mnp.", "Empathic Manipulation (Guilt)", "Empathic Manipulation (Guilt)"), Sev2),
+                            new EnemyCastEndMechanic(EmpathicManipulationGuilt, Mech_EmpathicManipulationGuiltInterrupt, new(Symbols.TriangleRightOpen,Colors.LightPurple), new("Int.Glt.Mnp.", "Empathic Manipulation (Guilt) Interrupt", "Empathic Manipulation (Guilt) Interrupt"), Sev1)
                                 .UsingChecker((evt, log) => evt is AnimatedCastEvent ace && ace.IsInterrupted),
                         ]
                     ),
-                    new EnemyDstBuffApplyMechanic(CacophonousMind, Mech_CacophonousMind, new (Symbols.Pentagon,Colors.LightPurple), new("Ccphns.Mnd.", "Cacophonous Mind","Cacophonous Mind"), Sev0),
+                    new EnemyDstBuffApplyMechanic(CacophonousMind, Mech_CacophonousMind, new(Symbols.Pentagon,Colors.LightPurple), new("Ccphns.Mnd.", "Cacophonous Mind","Cacophonous Mind"), Sev0),
                 ]
             ),
         ]);
@@ -152,8 +152,8 @@ internal class AiKeeperOfThePeak : SunquaPeak
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (823, 1000),
-                        (5411, -95, 8413, 3552));
+                        new(823, 1000),
+                        new(5411, -95, 8413, 3552));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayAi, crMap, parentMap);
         return crMap;
     }

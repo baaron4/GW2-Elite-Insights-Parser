@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -18,14 +18,14 @@ internal class StatueOfIce : HallOfChains
     internal readonly MechanicGroup Mechanics = new(
         [
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(KingsWrathConeAoE, Mech_KingsWrathCone, new (Symbols.TriangleUp, Colors.White), new("Cone AoE", "Hit by King's Wrath (Cone AoEs)", "King's Wrath Cone AoE Hit"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(KingsWrathConeShards, Mech_KingsWrathConeShards, new (Symbols.TriangleLeft, Colors.LightBlue), new("Cone Shards", "Hit by King's Wrath (Frontal Cone Shards)", "King's Wrath Cone Shards Hit"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(KingsWrathConeAoE, Mech_KingsWrathCone, new(Symbols.TriangleUp, Colors.White), new("Cone AoE", "Hit by King's Wrath (Cone AoEs)", "King's Wrath Cone AoE Hit"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(KingsWrathConeShards, Mech_KingsWrathConeShards, new(Symbols.TriangleLeft, Colors.LightBlue), new("Cone Shards", "Hit by King's Wrath (Frontal Cone Shards)", "King's Wrath Cone Shards Hit"), Sev0),
             ]),
-            new PlayerDstHealthDamageHitMechanic(NumbingBreach, Mech_NumbingBreach, new (Symbols.BowtieOpen, Colors.LightBlue), new("Cracks", "Stood on Numbing Breach (Ice Cracks in the Ground)", "Cracks"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(NumbingBreach, Mech_NumbingBreach, new(Symbols.BowtieOpen, Colors.LightBlue), new("Cracks", "Stood on Numbing Breach (Ice Cracks in the Ground)", "Cracks"), Sev0),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(FrozenWind, Mech_FrozenWind, new (Symbols.CircleOpen, Colors.Green), new("Green", "Frozen Wind (Stood in Green)", "Green Stack"), Sev0),
-                new PlayerDstBuffApplyMechanic(Glaciate, Mech_Glaciate, new (Symbols.Square, Colors.Purple), new("Glaciate", "Glaciated (Frozen by 4th Stack of Frozen Wind)", "Glaciate"), Sev0),
-                new EnemySrcEffectMechanic(EffectGUIDs.BrokenKingIceBreakerGreenExplosion, Mech_IceBreaker, new (Symbols.CircleX, Colors.DarkGreen), new("Ice Breaker", "Hailstorm Explosion (Missed Green)", "Ice Breaker (Green Missed)"), Sev0),
+                new PlayerDstBuffApplyMechanic(FrozenWind, Mech_FrozenWind, new(Symbols.CircleOpen, Colors.Green), new("Green", "Frozen Wind (Stood in Green)", "Green Stack"), Sev0),
+                new PlayerDstBuffApplyMechanic(Glaciate, Mech_Glaciate, new(Symbols.Square, Colors.Purple), new("Glaciate", "Glaciated (Frozen by 4th Stack of Frozen Wind)", "Glaciate"), Sev0),
+                new EnemySrcEffectMechanic(EffectGUIDs.BrokenKingIceBreakerGreenExplosion, Mech_IceBreaker, new(Symbols.CircleX, Colors.DarkGreen), new("Ice Breaker", "Hailstorm Explosion (Missed Green)", "Ice Breaker (Green Missed)"), Sev0),
             ]),
         ]);
     public StatueOfIce(int triggerID) : base(triggerID)
@@ -40,8 +40,8 @@ internal class StatueOfIce : HallOfChains
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (999, 890),
-                        (2497, 5388, 7302, 9668));
+                        new(999, 890),
+                        new(2497, 5388, 7302, 9668));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayStatueOfIce, crMap, parentMap);
         return crMap;
     }

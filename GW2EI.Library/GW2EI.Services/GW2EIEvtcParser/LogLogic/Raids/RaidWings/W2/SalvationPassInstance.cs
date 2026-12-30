@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -39,7 +39,7 @@ internal class SalvationPassInstance : SalvationPass
 
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((800, 1800), (-12288, -27648, 12288, 27648));
+        var crMap = new CombatReplayMap(new(800, 1800), new(-12288, -27648, 12288, 27648));
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplaySalvationPass, crMap));
         foreach (var subLogic in _subLogics)

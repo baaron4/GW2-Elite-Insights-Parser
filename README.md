@@ -526,4 +526,4 @@ Table containing detailed information about every combat event that happened in 
 
 Thank you to all our [contributors](https://github.com/baaron4/GW2-Elite-Insights-Parser/graphs/contributors).
 
-Special thanks to Linus and TBTerra for creating images for the Combat Replay arenas.
+Special thanks to Linus, TBTerra and Mintounette for creating images for the Combat Replay arenas.

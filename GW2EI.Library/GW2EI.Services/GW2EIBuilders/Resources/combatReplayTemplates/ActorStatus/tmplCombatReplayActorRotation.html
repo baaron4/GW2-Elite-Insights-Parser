@@ -37,7 +37,7 @@
             },
             getCastbarGradient(cast) {
                 const start = 1000 * cast.time;
-                const passed = this.time - start;
+                const passed = this.offsetedTime - start;
                 const executed = cast.executed != 0 ? cast.executed : cast.duration;
                 const expected = cast.expected != 0 ? cast.expected : cast.duration;
                 const cancel = cast.type === RotationStatus.CANCEL;
@@ -79,11 +79,14 @@
             getCastbarTimes(cast) {
                 const executed = (cast.executed != 0 ? cast.executed : cast.duration) / 1000;
                 const expected = (cast.expected != 0 ? cast.expected : cast.duration) / 1000;
-                const passed = this.time / 1000 - cast.time;
+                const passed = this.offsetedTime / 1000 - cast.time;
                 return `${passed.toFixed(2)} / ${executed.toFixed(2)}${expected > executed ? ` (${expected.toFixed(2)})` : ''}`;
             }
         },
         computed: {
+            offsetedTime: function() {
+                return this.time - 1000 * this.encounterPhase.start;
+            },
             skillsInQueue: function() {
                 return this.isMinion ? 7 : 8;
             },
@@ -126,7 +129,7 @@
                 });
             },
             nextSkillIndex: function () {
-                const time = this.time / 1000.0;
+                const time = this.offsetedTime / 1000.0;
                 return binarySearchFirstIndex(this.actorRotation, skill => skill.time > time);
             },
             castingSkill: function () {
@@ -137,7 +140,7 @@
                 const actorRotationDurationIndex = this.actorRotationDurationIndexes[this.nextSkillIndex - 1];
                 const candidates = this.actorRotation.slice(actorRotationDurationIndex, this.nextSkillIndex);
 
-                const time = this.time / 1000.0;
+                const time = this.offsetedTime / 1000.0;
                 const result = candidates.findLast(c => c.time <= time && c.time + c.duration / 1000.0 >= time);
                 return result;
             },

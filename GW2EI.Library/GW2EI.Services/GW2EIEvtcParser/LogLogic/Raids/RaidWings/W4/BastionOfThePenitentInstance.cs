@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIGW2API;
@@ -43,7 +43,7 @@ internal class BastionOfThePenitentInstance : BastionOfThePenitent
     }
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
-        var crMap = new CombatReplayMap((1920, 1080), (-15414, -9216, 22648, 12288));
+        var crMap = new CombatReplayMap(new(1920, 1080), new(-15414, -9216, 22648, 12288));
         var parentCRMap = CombatReplayMap.CreateSquareMapFrom(crMap);
         arenaDecorations.Add(new ArenaDecoration((log.LogData.LogStart, log.LogData.LogEnd), CombatReplayBastionOfThePenitent, crMap));
         foreach (var subLogic in _subLogics)

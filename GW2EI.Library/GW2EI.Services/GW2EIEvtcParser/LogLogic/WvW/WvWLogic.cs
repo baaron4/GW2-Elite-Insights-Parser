@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
@@ -43,14 +43,14 @@ internal class WvWLogic : LogLogic
             LogID |= LogIDs.WvWMasks.FullInstanceMask;
         }
         MechanicList.Add(new MechanicGroup([
-            new PlayerDamageMechanic(Mech_KillingBlowPlayer, new (Symbols.TriangleDown, Colors.Blue), new("Kllng.Blw.Player", "Killing Blows inflicted by Squad Players to enemy Players", "Killing Blows to enemy Players"), Sev0, (log, a) => {
+            new PlayerDamageMechanic(Mech_KillingBlowPlayer, new(Symbols.TriangleDown, Colors.Blue), new("Kllng.Blw.Player", "Killing Blows inflicted by Squad Players to enemy Players", "Killing Blows to enemy Players"), Sev0, (log, a) => {
                 if (a.Type != AgentItem.AgentType.Player)
                 {
                     return new List<HealthDamageEvent>();
                 }
                 return log.FindActor(a).GetDamageEvents(null, log); //TODO_PERF(Rennorb)
             }).UsingChecker((x, log) => x.HasKilled && (x.To.Type == AgentItem.AgentType.NonSquadPlayer || x.To.IsSpecies(TargetID.WorldVersusWorld))),
-            new EnemyDamageMechanic(Mech_KillingBlowEnemy, new (Symbols.TriangleDown, Colors.Red), new("Kllng.Blw.Enemy", "Killing Blows inflicted enemy Players by Squad Players", "Killing Blows received by enemies"), Sev0, (log, a) => log.FindActor(a).GetDamageTakenEvents(null, log)) //TODO_PERF(Rennorb)
+            new EnemyDamageMechanic(Mech_KillingBlowEnemy, new(Symbols.TriangleDown, Colors.Red), new("Kllng.Blw.Enemy", "Killing Blows inflicted enemy Players by Squad Players", "Killing Blows received by enemies"), Sev0, (log, a) => log.FindActor(a).GetDamageTakenEvents(null, log)) //TODO_PERF(Rennorb)
                 .UsingChecker((x, log) => x.HasKilled && x.CreditedFrom.Type == AgentItem.AgentType.Player),
         ]));
     }
@@ -111,42 +111,42 @@ internal class WvWLogic : LogLogic
         switch (mapID.MapID)
         {
             case EternalBattleground:
-                crMap = new CombatReplayMap((954, 1000),
-                    (-36864 + 950, -36864 + 2250, 36864 + 950, 36864 + 2250),
-                    (-36864, -36864, 36864, 36864),
-                    (8958, 12798, 12030, 15870));
+                crMap = new CombatReplayMap(new(954, 1000),
+                    new(-36864 + 950, -36864 + 2250, 36864 + 950, 36864 + 2250),
+                    new(-36864, -36864, 36864, 36864),
+                    new(8958, 12798, 12030, 15870));
                 arenaDecorations.Add(new ArenaDecoration(lifespan, CombatReplayEternalBattlegrounds, crMap));
                 break;
             case GreenAlpineBorderland:
-                crMap = new CombatReplayMap((697, 1000),
-                    (-30720, -43008, 30720, 43008),
-                    (-30720, -43008, 30720, 43008),
-                    (5630, 11518, 8190, 15102));
+                crMap = new CombatReplayMap(new(697, 1000),
+                    new(-30720, -43008, 30720, 43008),
+                    new(-30720, -43008, 30720, 43008),
+                    new(5630, 11518, 8190, 15102));
                 arenaDecorations.Add(new ArenaDecoration(lifespan, CombatReplayAlpineBorderlands, crMap));
                 break;
             case BlueAlpineBorderland:
-                crMap = new CombatReplayMap((697, 1000),
-                    (-30720, -43008, 30720, 43008),
-                    (-30720, -43008, 30720, 43008),
-                    (12798, 10878, 15358, 14462));
+                crMap = new CombatReplayMap(new(697, 1000),
+                    new(-30720, -43008, 30720, 43008),
+                    new(-30720, -43008, 30720, 43008),
+                    new(12798, 10878, 15358, 14462));
                 arenaDecorations.Add(new ArenaDecoration(lifespan, CombatReplayAlpineBorderlands, crMap));
                 break;
             case RedDesertBorderland:
-                crMap = new CombatReplayMap((1000, 1000),
-                    (-36864, -36864, 36864, 36864),
-                    (-36864, -36864, 36864, 36864),
-                    (9214, 8958, 12286, 12030));
+                crMap = new CombatReplayMap(new(1000, 1000),
+                    new(-36864, -36864, 36864, 36864),
+                    new(-36864, -36864, 36864, 36864),
+                    new(9214, 8958, 12286, 12030));
                 arenaDecorations.Add(new ArenaDecoration(lifespan, CombatReplayDesertBorderlands, crMap));
                 break;
             case EdgeOfTheMists:
-                crMap = new CombatReplayMap((3556, 3646), (-36864, -36864, 36864, 36864));
+                crMap = new CombatReplayMap(new(3556, 3646), new(-36864, -36864, 36864, 36864));
                 arenaDecorations.Add(new ArenaDecoration(lifespan, CombatReplayEdgeOfTheMists, crMap));
                 break;
             default:
                 crMap = base.GetCombatMapInternal(log, arenaDecorations);
                 break;
         }
-        var boundingCRMap = new CombatReplayMap((800, 800), (0, 0, 0, 0));
+        var boundingCRMap = new CombatReplayMap(new(800, 800), new(0, 0, 0, 0));
         boundingCRMap.ComputeBoundingBox(log);
         LogLogicUtils.AddDefaultViewpointOnParentFromChild(boundingCRMap, crMap, LogID);
         return crMap;

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -20,12 +20,12 @@ internal class River : HallOfChains
 {
     internal readonly MechanicGroup Mechanics = new([
 
-            new PlayerDstHealthDamageHitMechanic(BombShellRiverOfSouls, Mech_BombShellRiverOfSouls, new (Symbols.Circle,Colors.Orange), new("Bomb Hit","Hit by Hollowed Bomber Exlosion", "Hit by Bomb"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(SoullessTorrent, Mech_SoullessTorrent, new (Symbols.Square,Colors.Orange), new("Stun Bomb", "Stunned by Soulless Torrent (Mini Bomb)", "Stun Bomb"), Sev0)
+            new PlayerDstHealthDamageHitMechanic(BombShellRiverOfSouls, Mech_BombShellRiverOfSouls, new(Symbols.Circle,Colors.Orange), new("Bomb Hit","Hit by Hollowed Bomber Exlosion", "Hit by Bomb"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(SoullessTorrent, Mech_SoullessTorrent, new(Symbols.Square,Colors.Orange), new("Stun Bomb", "Stunned by Soulless Torrent (Mini Bomb)", "Stun Bomb"), Sev0)
                 .UsingBuffChecker(Stability, false),
-            new EnemySrcHealthDamageHitMechanic(BombShellRiverOfSouls, Mech_BombShellRiverOfSoulsOnDesmina, new (Symbols.Circle, Colors.LightOrange), new("Bomb Hit Desmina", "Hollowed Bomber hit Desmina", "Bomb Desmina"), Sev0)
+            new EnemySrcHealthDamageHitMechanic(BombShellRiverOfSouls, Mech_BombShellRiverOfSoulsOnDesmina, new(Symbols.Circle, Colors.LightOrange), new("Bomb Hit Desmina", "Hollowed Bomber hit Desmina", "Bomb Desmina"), Sev0)
                 .UsingChecker((de, log) => de.To.IsSpecies(TargetID.Desmina)),
-            new EnemySrcHealthDamageHitMechanic(EnervatorDamageSkillToDesmina, Mech_EnervatorDamageDesmina, new (Symbols.TriangleDown, Colors.GreenishYellow), new("Tether Desmina", "Enervator tethers and damages Desmina", "Enervator Tether"), Sev0)
+            new EnemySrcHealthDamageHitMechanic(EnervatorDamageSkillToDesmina, Mech_EnervatorDamageDesmina, new(Symbols.TriangleDown, Colors.GreenishYellow), new("Tether Desmina", "Enervator tethers and damages Desmina", "Enervator Tether"), Sev0)
                 .UsingChecker((de, log) => de.To.IsSpecies(TargetID.Desmina)),
         ]);
     public River(int triggerID) : base(triggerID)
@@ -43,8 +43,8 @@ internal class River : HallOfChains
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1000, 387),
-                        (-12201, -4866, 7742, 2851));
+                        new(1000, 387),
+                        new(-12201, -4866, 7742, 2851));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayRiver, crMap, parentMap);
         return crMap;
     }

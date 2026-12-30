@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -18,10 +18,10 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class StatueOfDeath : HallOfChains
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstHealthDamageHitMechanic(HungeringMiasma, Mech_HungeringMiasma, new (Symbols.TriangleLeftOpen,Colors.DarkGreen), new("Vomit", "Hungering Miasma (Vomit Goo)","Vomit Dmg"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(HungeringMiasma, Mech_HungeringMiasma, new(Symbols.TriangleLeftOpen,Colors.DarkGreen), new("Vomit", "Hungering Miasma (Vomit Goo)","Vomit Dmg"), Sev0),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(ReclaimedEnergyBuff, Mech_LightOrbCollect, new (Symbols.Circle,Colors.Yellow), new("Light Orb Collected", "Applied when taking a light orb","Light Orb"), Sev0),
-                new PlayerCastStartMechanic(ReclaimedEnergySkill, Mech_LightOrbThrown, new (Symbols.CircleOpen,Colors.Yellow), new("Light Orb Thrown", "Has thrown a light orb","Light Orb Thrown"), Sev0)
+                new PlayerDstBuffApplyMechanic(ReclaimedEnergyBuff, Mech_LightOrbCollect, new(Symbols.Circle,Colors.Yellow), new("Light Orb Collected", "Applied when taking a light orb","Light Orb"), Sev0),
+                new PlayerCastStartMechanic(ReclaimedEnergySkill, Mech_LightOrbThrown, new(Symbols.CircleOpen,Colors.Yellow), new("Light Orb Thrown", "Has thrown a light orb","Light Orb Thrown"), Sev0)
                     .UsingChecker((evt, log) => !evt.IsInterrupted),
             ]),
         ]);
@@ -39,8 +39,8 @@ internal class StatueOfDeath : HallOfChains
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (710, 709),
-                        (1306, -9381, 4720, -5968));
+                        new(710, 709),
+                        new(1306, -9381, 4720, -5968));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayStatueOfDeath, crMap, parentMap);
         return crMap;
     }

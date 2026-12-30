@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -21,49 +21,49 @@ internal class Arkk : ShatteredObservatory
     internal readonly MechanicGroup Mechanics = new([
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic([ HorizonStrikeArkk1, HorizonStrikeArkk2 ], Mech_HorizonStrikeArkk, new (Symbols.Circle, Colors.LightOrange), new("Horizon Strike.A", "Horizon Strike (turning pizza slices during Arkk)","Horizon Strike (Arkk)"), Sev1),
-                    new PlayerDstHealthDamageHitMechanic(HorizonStrikeNormal, Mech_HorizonStrikeArkkNormal, new (Symbols.Circle,Colors.DarkRed), new("Horizon Strike norm", "Horizon Strike (normal during Arkk)","Horizon Strike (normal, Arkk)"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic([ HorizonStrikeArkk1, HorizonStrikeArkk2 ], Mech_HorizonStrikeArkk, new(Symbols.Circle, Colors.LightOrange), new("Horizon Strike.A", "Horizon Strike (turning pizza slices during Arkk)","Horizon Strike (Arkk)"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(HorizonStrikeNormal, Mech_HorizonStrikeArkkNormal, new(Symbols.Circle,Colors.DarkRed), new("Horizon Strike norm", "Horizon Strike (normal during Arkk)","Horizon Strike (normal, Arkk)"), Sev1),
                 ]
             ),
             new MechanicGroup(
                 [
-                    new PlayerDstHealthDamageHitMechanic(SolarFury, Mech_SolarFury, new (Symbols.Circle,Colors.LightRed), new("Ball", "Stood in Red Overhead Ball Field","Red Ball Aoe"), Sev0),
-                    new PlayerDstHealthDamageHitMechanic(SolarDischarge, Mech_SolarDischarge, new (Symbols.CircleOpen,Colors.Red), new("Shockwave", "Knockback shockwave after Overhead Balls","Shockwave"), Sev0),
-                    new PlayerDstHealthDamageHitMechanic(SolarStomp, Mech_SolarStomp, new (Symbols.TriangleUp,Colors.Magenta), new("Stomp", "Solar Stomp (Evading Stomp)","Evading Jump"), Sev1),
+                    new PlayerDstHealthDamageHitMechanic(SolarFury, Mech_SolarFury, new(Symbols.Circle,Colors.LightRed), new("Ball", "Stood in Red Overhead Ball Field","Red Ball Aoe"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(SolarDischarge, Mech_SolarDischarge, new(Symbols.CircleOpen,Colors.Red), new("Shockwave", "Knockback shockwave after Overhead Balls","Shockwave"), Sev0),
+                    new PlayerDstHealthDamageHitMechanic(SolarStomp, Mech_SolarStomp, new(Symbols.TriangleUp,Colors.Magenta), new("Stomp", "Solar Stomp (Evading Stomp)","Evading Jump"), Sev1),
                 ]
             ),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([ DiffractiveEdge1, DiffractiveEdge2 ], Mech_DiffractiveEdge, new (Symbols.Star,Colors.Yellow), new("5 Cone", "Diffractive Edge (5 Cone Knockback)","Five Cones"), Sev1),
-                new PlayerDstHealthDamageHitMechanic(FocusedRage, Mech_FocusedRage, new (Symbols.TriangleDown,Colors.Orange), new("Cone KB", "Knockback in Cone with overhead crosshair","Knockback Cone"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([ DiffractiveEdge1, DiffractiveEdge2 ], Mech_DiffractiveEdge, new(Symbols.Star,Colors.Yellow), new("5 Cone", "Diffractive Edge (5 Cone Knockback)","Five Cones"), Sev1),
+                new PlayerDstHealthDamageHitMechanic(FocusedRage, Mech_FocusedRage, new(Symbols.TriangleDown,Colors.Orange), new("Cone KB", "Knockback in Cone with overhead crosshair","Knockback Cone"), Sev1),
             ]),
-            new PlayerDstHealthDamageHitMechanic([ StarburstCascade1, StarburstCascade2 ], Mech_StarburstCascade, new (Symbols.CircleOpen,Colors.LightOrange), new("Float Ring", "Starburst Cascade (Expanding/Retracting Lifting Ring)","Float Ring"), Sev0, 500),
-            new PlayerDstHealthDamageHitMechanic(OverheadSmash, Mech_OverheadSmashArkk, new (Symbols.TriangleLeft,Colors.LightRed), new("Smash", "Overhead Smash","Overhead Smash"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(ExplodeArkk, Mech_ExplodeArkk, new (Symbols.Circle,Colors.Yellow), new("Bloom Explode", "Hit by Solar Bloom explosion","Bloom Explosion"), Sev1),
-            new PlayerDstBuffApplyMechanic(CosmicMeteor, Mech_CosmicMeteor, new (Symbols.CircleOpen,Colors.Green), new("Green", "Temporal Realignment (Green) application","Green"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([ StarburstCascade1, StarburstCascade2 ], Mech_StarburstCascade, new(Symbols.CircleOpen,Colors.LightOrange), new("Float Ring", "Starburst Cascade (Expanding/Retracting Lifting Ring)","Float Ring"), Sev0, 500),
+            new PlayerDstHealthDamageHitMechanic(OverheadSmash, Mech_OverheadSmashArkk, new(Symbols.TriangleLeft,Colors.LightRed), new("Smash", "Overhead Smash","Overhead Smash"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(ExplodeArkk, Mech_ExplodeArkk, new(Symbols.Circle,Colors.Yellow), new("Bloom Explode", "Hit by Solar Bloom explosion","Bloom Explosion"), Sev1),
+            new PlayerDstBuffApplyMechanic(CosmicMeteor, Mech_CosmicMeteor, new(Symbols.CircleOpen,Colors.Green), new("Green", "Temporal Realignment (Green) application","Green"), Sev0),
             new MechanicGroup(
                 [
-                    new EnemyCastStartMechanic(ArkkBreakbarCast, Mech_ArkkBreakbarStart, new (Symbols.DiamondTall,Colors.DarkTeal), new("Breakbar", "Start Breakbar","CC"), Sev3),
-                    new EnemyDstBuffApplyMechanic(Exposed31589, Mech_ArkkBreakbarFail, new (Symbols.DiamondTall,Colors.Red), new("CC.Fail", "Breakbar (Failed CC)","CC Fail"), Sev0)
+                    new EnemyCastStartMechanic(ArkkBreakbarCast, Mech_ArkkBreakbarStart, new(Symbols.DiamondTall,Colors.DarkTeal), new("Breakbar", "Start Breakbar","CC"), Sev3),
+                    new EnemyDstBuffApplyMechanic(Exposed31589, Mech_ArkkBreakbarFail, new(Symbols.DiamondTall,Colors.Red), new("CC.Fail", "Breakbar (Failed CC)","CC Fail"), Sev0)
                         .UsingChecker((bae,log) => bae.To.IsSpecies(TargetID.Arkk) && !log.CombatData.GetAnimatedCastData(ArkkBreakbarCast).Any(x => bae.To.Is(x.Caster) && x.Time < bae.Time && bae.Time < x.ExpectedEndTime + ServerDelayConstant)),
-                    new EnemyDstBuffApplyMechanic(Exposed31589, Mech_ArkkBreakbarSuccess, new (Symbols.DiamondTall,Colors.DarkGreen), new("CCed", "Breakbar broken","CCed"), Sev0)
+                    new EnemyDstBuffApplyMechanic(Exposed31589, Mech_ArkkBreakbarSuccess, new(Symbols.DiamondTall,Colors.DarkGreen), new("CCed", "Breakbar broken","CCed"), Sev0)
                         .UsingChecker((bae,log) => bae.To.IsSpecies(TargetID.Arkk) && log.CombatData.GetAnimatedCastData(ArkkBreakbarCast).Any(x => bae.To.Is(x.Caster) && x.Time < bae.Time && bae.Time < x.ExpectedEndTime + ServerDelayConstant)),
                 ]
             ),
-            new PlayerDstHealthDamageHitMechanic(OverheadSmashArchdiviner, Mech_OverheadSmashArkkArchDiviner, new (Symbols.TriangleLeftOpen,Colors.LightRed), new("A.Smsh", "Overhead Smash (Arcdiviner)","Smash (Add)"), Sev2),
-            new PlayerDstHealthDamageHitMechanic(RollingChaos, Mech_RollingChaos, new (Symbols.CircleOpen,Colors.LightRed), new("KD Marble", "Rolling Chaos (Arrow marble)","KD Marble"), Sev1),
-            new EnemyCastStartMechanic(CosmicStreaks, Mech_CosmicStreaks, new (Symbols.DiamondOpen,Colors.Pink), new("DDR Beam", "Triple Death Ray Cast (last phase)","Death Ray Cast"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(OverheadSmashArchdiviner, Mech_OverheadSmashArkkArchDiviner, new(Symbols.TriangleLeftOpen,Colors.LightRed), new("A.Smsh", "Overhead Smash (Arcdiviner)","Smash (Add)"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(RollingChaos, Mech_RollingChaos, new(Symbols.CircleOpen,Colors.LightRed), new("KD Marble", "Rolling Chaos (Arrow marble)","KD Marble"), Sev1),
+            new EnemyCastStartMechanic(CosmicStreaks, Mech_CosmicStreaks, new(Symbols.DiamondOpen,Colors.Pink), new("DDR Beam", "Triple Death Ray Cast (last phase)","Death Ray Cast"), Sev0),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(WhirlingDevastation, Mech_WhirlingDevastation, new (Symbols.StarDiamondOpen,Colors.DarkPink), new("Whirl", "Whirling Devastation (Gladiator Spin)","Gladiator Spin"), Sev2, 300),
+                new PlayerDstHealthDamageHitMechanic(WhirlingDevastation, Mech_WhirlingDevastation, new(Symbols.StarDiamondOpen,Colors.DarkPink), new("Whirl", "Whirling Devastation (Gladiator Spin)","Gladiator Spin"), Sev2, 300),
                 new MechanicGroup(
                     [
-                        new EnemyCastStartMechanic(PullCharge, Mech_PullArkkGladiatorStart, new (Symbols.Bowtie,Colors.DarkTeal), new("Pull", "Pull Charge (Gladiator Pull)","Gladiator Pull"), Sev1), //
-                        new EnemyCastEndMechanic(PullCharge, Mech_PullArkkGladiatorFail, new (Symbols.Bowtie,Colors.Red), new("Pull CC Fail", "Pull Charge CC failed","CC fail (Gladiator)"), Sev1)
+                        new EnemyCastStartMechanic(PullCharge, Mech_PullArkkGladiatorStart, new(Symbols.Bowtie,Colors.DarkTeal), new("Pull", "Pull Charge (Gladiator Pull)","Gladiator Pull"), Sev1), //
+                        new EnemyCastEndMechanic(PullCharge, Mech_PullArkkGladiatorFail, new(Symbols.Bowtie,Colors.Red), new("Pull CC Fail", "Pull Charge CC failed","CC fail (Gladiator)"), Sev1)
                             .UsingChecker((ce,log) => ce.ActualDuration > 3200), //
-                        new EnemyCastEndMechanic(PullCharge, Mech_PullArkkGladiatorSuccess, new (Symbols.Bowtie,Colors.DarkGreen), new("Pull CCed", "Pull Charge CCed","CCed (Gladiator)"), Sev1)
+                        new EnemyCastEndMechanic(PullCharge, Mech_PullArkkGladiatorSuccess, new(Symbols.Bowtie,Colors.DarkGreen), new("Pull CCed", "Pull Charge CCed","CCed (Gladiator)"), Sev1)
                             .UsingChecker((ce, log) => ce.ActualDuration < 3200), //
                     ]
                 ),
-                new PlayerDstHealthDamageHitMechanic(SpinningCut, Mech_SpinningCut, new (Symbols.StarSquareOpen,Colors.LightPurple), new("Daze", "Spinning Cut (3rd Gladiator Auto->Daze)","Gladiator Daze"), Sev1), //
+                new PlayerDstHealthDamageHitMechanic(SpinningCut, Mech_SpinningCut, new(Symbols.StarSquareOpen,Colors.LightPurple), new("Daze", "Spinning Cut (3rd Gladiator Auto->Daze)","Gladiator Daze"), Sev1), //
             ]),
         ]);
 
@@ -79,8 +79,8 @@ internal class Arkk : ShatteredObservatory
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (914, 914),
-                        (-19291, -18274, -16571, -15554));
+                        new(914, 914),
+                        new(-19291, -18274, -16571, -15554));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayArkk, crMap, parentMap);
         return crMap;
     }

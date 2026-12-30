@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
@@ -17,43 +17,43 @@ internal class EternalTyrant : SolitaryThrone
 {
     internal readonly MechanicGroup Mechanics = new([
         new MechanicGroup([
-            new PlayerDstBuffApplyMechanic(TargetedEternalTyrant, Mech_CosmicBlastTarget, new (Symbols.CircleXOpen, Colors.White), new("Blast.T", "Targeted by Cosmic Blast (Low Gravity)", "Cosmic Blast Target"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(CosmicBlastHit, Mech_CosmicBlastHit, new (Symbols.TriangleUp, Colors.White), new("Blast.H", "Hit by Cosmic Blast (Low Gravity)", "Cosmic Blast Hit"), Sev0),
+            new PlayerDstBuffApplyMechanic(TargetedEternalTyrant, Mech_CosmicBlastTarget, new(Symbols.CircleXOpen, Colors.White), new("Blast.T", "Targeted by Cosmic Blast (Low Gravity)", "Cosmic Blast Target"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(CosmicBlastHit, Mech_CosmicBlastHit, new(Symbols.TriangleUp, Colors.White), new("Blast.H", "Hit by Cosmic Blast (Low Gravity)", "Cosmic Blast Hit"), Sev0),
         ]),
         new MechanicGroup([
-            new PlayerDstEffectMechanic(EffectGUIDs.AoEIndicatorFilling280, Mech_GravityFieldTarget, new (Symbols.CircleCrossOpen, Colors.DarkBlue), new("Field.T", "Targeted by Gravity Field", "Gravity Field Target"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(GravityFieldHit, Mech_GravityFieldHit, new (Symbols.Circle, Colors.DarkBlue), new("Field.H", "Hit by Gravity Field", "Gravity Field Hit"), Sev1),
+            new PlayerDstEffectMechanic(EffectGUIDs.AoEIndicatorFilling280, Mech_GravityFieldTarget, new(Symbols.CircleCrossOpen, Colors.DarkBlue), new("Field.T", "Targeted by Gravity Field", "Gravity Field Target"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(GravityFieldHit, Mech_GravityFieldHit, new(Symbols.Circle, Colors.DarkBlue), new("Field.H", "Hit by Gravity Field", "Gravity Field Hit"), Sev1),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(AstralBarrageHit, Mech_AstralBarrageHit, new (Symbols.Star, Colors.Orange), new("Barrage.H", "Hit by Astral Barrage (Small AoE)", "Astral Barrage Hit"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(AstralBarrageHit, Mech_AstralBarrageHit, new(Symbols.Star, Colors.Orange), new("Barrage.H", "Hit by Astral Barrage (Small AoE)", "Astral Barrage Hit"), Sev1),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(CosmicWave, Mech_CosmicWaveHit, new (Symbols.TriangleDown, Colors.Orange), new("Wave.H", "Hit by Cosmic Wave (Frontal)", "Cosmic Wave Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(CosmicWave, Mech_CosmicWaveHit, new(Symbols.TriangleDown, Colors.Orange), new("Wave.H", "Hit by Cosmic Wave (Frontal)", "Cosmic Wave Hit"), Sev0),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(AstralOrb, Mech_AstralOrbHit, new (Symbols.StarTriangleDownOpen, Colors.SkyBlue), new("Orb.H", "Hit by Astral Orb", "Astral Orb Hit"), Sev2),
-            new PlayerSrcHealthDamageHitMechanic(AstralOrb, Mech_AstralOrbReflect, new (Symbols.StarTriangleDown, Colors.SkyBlue), new("Orb.Rfl", "Hit reflected Astral Orb", "Astral Orb Reflect"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(AstralOrb, Mech_AstralOrbHit, new(Symbols.StarTriangleDownOpen, Colors.SkyBlue), new("Orb.H", "Hit by Astral Orb", "Astral Orb Hit"), Sev2),
+            new PlayerSrcHealthDamageHitMechanic(AstralOrb, Mech_AstralOrbReflect, new(Symbols.StarTriangleDown, Colors.SkyBlue), new("Orb.Rfl", "Hit reflected Astral Orb", "Astral Orb Reflect"), Sev0),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(AstralPulse, Mech_AstralPulseHit, new (Symbols.BowtieOpen, Colors.SkyBlue), new("Pulse.H", "Hit by Astral Pulse", "Astral Pulse Hit"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(AstralPulse, Mech_AstralPulseHit, new(Symbols.BowtieOpen, Colors.SkyBlue), new("Pulse.H", "Hit by Astral Pulse", "Astral Pulse Hit"), Sev2),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(SelfDestruct, Mech_SelfDestructHit, new (Symbols.Bowtie, Colors.Red), new("Destruct.H", "Hit by Self-Destruct (Add Explosion)", "Self-Destruct Hit"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(ExplodingEnergy, Mech_ExplodingEnergyHit, new (Symbols.BowtieOpen, Colors.Red), new("Energy.H", "Hit by Exploding Energy (Add Kill)", "Exploding Energy Hit"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(SelfDestruct, Mech_SelfDestructHit, new(Symbols.Bowtie, Colors.Red), new("Destruct.H", "Hit by Self-Destruct (Add Explosion)", "Self-Destruct Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(ExplodingEnergy, Mech_ExplodingEnergyHit, new(Symbols.BowtieOpen, Colors.Red), new("Energy.H", "Hit by Exploding Energy (Add Kill)", "Exploding Energy Hit"), Sev2),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(ArcDPSGenericKill, Mech_CelestialImpactHit, new (Symbols.YDown, Colors.Red), new("Impact.H", "Hit by Celestial Impact (Instant Kill)", "Celestial Impact Hit"), Sev0)
+            new PlayerDstHealthDamageHitMechanic(ArcDPSGenericKill, Mech_CelestialImpactHit, new(Symbols.YDown, Colors.Red), new("Impact.H", "Hit by Celestial Impact (Instant Kill)", "Celestial Impact Hit"), Sev0)
                 .UsingChecker((hit, log) => hit.From.IsSpecies(TargetID.EternalTyrant) && log.CombatData.GetAnimatedCastData(hit.From).Any(x => (x.SkillID == CelestialImpact || x.SkillID == CelestialImpactFinal) && hit.Time > x.Time && hit.Time <= x.EndTime + ServerDelayConstant)),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(StormSummoning, Mech_StormSummoningHit, new (Symbols.StarDiamond, Colors.Red), new("Summ.H", "Hit by Storm Summoning (Rime Sprite Spawn)", "Storm Summoning Hit"), Sev0),
-            new PlayerDstBuffApplyMechanic(AttractingRimeSprites, Mech_AttracingRimeSprites, new (Symbols.Y, Colors.White), new("Fixate", "Fixated by Rime Sprite", "Rime Sprite Fixate"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(FrigidWinds, Mech_FrigidWindsHit, new (Symbols.StarDiamondOpen, Colors.White), new("Winds.H", "Hit by Frigid Winds (Rime Sprite)", "Frigid Winds Hit"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(StormSummoning, Mech_StormSummoningHit, new(Symbols.StarDiamond, Colors.Red), new("Summ.H", "Hit by Storm Summoning (Rime Sprite Spawn)", "Storm Summoning Hit"), Sev0),
+            new PlayerDstBuffApplyMechanic(AttractingRimeSprites, Mech_AttracingRimeSprites, new(Symbols.Y, Colors.White), new("Fixate", "Fixated by Rime Sprite", "Rime Sprite Fixate"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(FrigidWinds, Mech_FrigidWindsHit, new(Symbols.StarDiamondOpen, Colors.White), new("Winds.H", "Hit by Frigid Winds (Rime Sprite)", "Frigid Winds Hit"), Sev1),
         ]),
         new MechanicGroup([
-            new PlayerDstHealthDamageHitMechanic(JadeShards, Mech_JadeShardsHit, new (Symbols.StarSquareOpen, Colors.DarkYellow), new("Jade.H", "Hit by Jade Shards (Earth Rings)", "Jade Shards Hit"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(SearingRadial, Mech_SearingRadialHit, new (Symbols.StarDiamond, Colors.Orange), new("Sear.H", "Hit by Searing Radial (Fire Wall)", "Searing Radial Hit"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(LightningStrikeEternalTyrant, Mech_LightningStrikeHit, new (Symbols.CircleOpenDot, Colors.CobaltBlue), new("Lightning.H", "Hit by Lightning Strike", "Lightning Strike Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(JadeShards, Mech_JadeShardsHit, new(Symbols.StarSquareOpen, Colors.DarkYellow), new("Jade.H", "Hit by Jade Shards (Earth Rings)", "Jade Shards Hit"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(SearingRadial, Mech_SearingRadialHit, new(Symbols.StarDiamond, Colors.Orange), new("Sear.H", "Hit by Searing Radial (Fire Wall)", "Searing Radial Hit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(LightningStrikeEternalTyrant, Mech_LightningStrikeHit, new(Symbols.CircleOpenDot, Colors.CobaltBlue), new("Lightning.H", "Hit by Lightning Strike", "Lightning Strike Hit"), Sev0),
         ]),
     ]);
 

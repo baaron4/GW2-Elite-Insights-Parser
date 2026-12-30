@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -19,28 +19,28 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class Slothasor : SalvationPass
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstHealthDamageHitMechanic(TantrumDamage, Mech_Tantrum, new (Symbols.CircleOpen,Colors.Yellow), new("Tantrum", "Tantrum (Triple Circles after Ground slamming)","Tantrum"), Sev0, 5000),
+            new PlayerDstHealthDamageHitMechanic(TantrumDamage, Mech_Tantrum, new(Symbols.CircleOpen,Colors.Yellow), new("Tantrum", "Tantrum (Triple Circles after Ground slamming)","Tantrum"), Sev0, 5000),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(VolatilePoisonBuff, Mech_VolatilePoisonTarget, new (Symbols.Circle,Colors.Red), new("Poison", "Volatile Poison Application (Special Action Key)","Poison (Action Key)"), Sev0),
-                new PlayerDstHealthDamageHitMechanic(VolatilePoisonSkill, Mech_VolatilePoison, new (Symbols.CircleOpen,Colors.Red), new("Poison dmg", "Stood in Volatile Poison","Poison dmg"), Sev0),
+                new PlayerDstBuffApplyMechanic(VolatilePoisonBuff, Mech_VolatilePoisonTarget, new(Symbols.Circle,Colors.Red), new("Poison", "Volatile Poison Application (Special Action Key)","Poison (Action Key)"), Sev0),
+                new PlayerDstHealthDamageHitMechanic(VolatilePoisonSkill, Mech_VolatilePoison, new(Symbols.CircleOpen,Colors.Red), new("Poison dmg", "Stood in Volatile Poison","Poison dmg"), Sev0),
             ]),
-            new PlayerDstHealthDamageHitMechanic(Halitosis, Mech_Halitosis, new (Symbols.TriangleRightOpen,Colors.LightOrange), new("Breath", "Halitosis (Flame Breath)","Flame Breath"), Sev2),
-            new PlayerDstHealthDamageHitMechanic(SporeRelease, Mech_SporeRelease, new (Symbols.Pentagon,Colors.Red), new("Shake", "Spore Release (Coconut Shake)","Shake"), Sev0),
-            new PlayerDstBuffApplyMechanic(MagicTransformation, Mech_MagicTransformation, new (Symbols.Hexagram,Colors.Teal), new("Slub", "Magic Transformation (Ate Magic Mushroom)","Slub Transform"), Sev1)
+            new PlayerDstHealthDamageHitMechanic(Halitosis, Mech_Halitosis, new(Symbols.TriangleRightOpen,Colors.LightOrange), new("Breath", "Halitosis (Flame Breath)","Flame Breath"), Sev2),
+            new PlayerDstHealthDamageHitMechanic(SporeRelease, Mech_SporeRelease, new(Symbols.Pentagon,Colors.Red), new("Shake", "Spore Release (Coconut Shake)","Shake"), Sev0),
+            new PlayerDstBuffApplyMechanic(MagicTransformation, Mech_MagicTransformation, new(Symbols.Hexagram,Colors.Teal), new("Slub", "Magic Transformation (Ate Magic Mushroom)","Slub Transform"), Sev1)
                     .UsingTimeClamper((time, log, encounterPhase) => Math.Max(encounterPhase.Start, time)),
-            //new Mechanic(Nauseated, "Nauseated", ParseEnum.BossIDS.Slothasor, new ("diamond-tall-open",Colors.LightPurple), new("Slub CD",0), //can be skipped imho, identical person and timestamp as Slub Transform
-            new PlayerDstBuffApplyMechanic(FixatedTimed, Mech_SlothFixated, new (Symbols.Star,Colors.Magenta), new("Fixate", "Fixated by Slothasor","Fixated"), Sev1),
-            new PlayerDstHealthDamageHitMechanic([ToxicCloud1, ToxicCloud2], Mech_ToxicCloud, new (Symbols.PentagonOpen,Colors.DarkGreen), new("Floor", "Toxic Cloud (stood in green floor poison)","Toxic Floor"), Sev3),
+            //new Mechanic(Nauseated, "Nauseated", ParseEnum.BossIDS.Slothasor, new("diamond-tall-open",Colors.LightPurple), new("Slub CD",0), //can be skipped imho, identical person and timestamp as Slub Transform
+            new PlayerDstBuffApplyMechanic(FixatedTimed, Mech_SlothFixated, new(Symbols.Star,Colors.Magenta), new("Fixate", "Fixated by Slothasor","Fixated"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([ToxicCloud1, ToxicCloud2], Mech_ToxicCloud, new(Symbols.PentagonOpen,Colors.DarkGreen), new("Floor", "Toxic Cloud (stood in green floor poison)","Toxic Floor"), Sev3),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(Fear, Mech_BreakbarFear, new (Symbols.SquareOpen,Colors.Red), new("Fear", "Hit by fear after breakbar","Feared"), Sev3)
+                new PlayerDstBuffApplyMechanic(Fear, Mech_BreakbarFear, new(Symbols.SquareOpen,Colors.Red), new("Fear", "Hit by fear after breakbar","Feared"), Sev3)
                     .UsingChecker((ba,log) => ba.AppliedDuration == 8000),
-                new EnemyDstBuffApplyMechanic(NarcolepsyBuff, Mech_NarcolepsyStart, new (Symbols.DiamondTall,Colors.DarkTeal), new("CC.Slth", "Narcolepsy (Breakbar)","Breakbar"), Sev2),
-                new EnemyDstBuffRemoveMechanic(NarcolepsyBuff, Mech_NarcolepsyFail, new (Symbols.DiamondTall,Colors.Red), new("CC.Slth Fail", "Narcolepsy (Failed CC)","CC Fail"), Sev0)
+                new EnemyDstBuffApplyMechanic(NarcolepsyBuff, Mech_NarcolepsyStart, new(Symbols.DiamondTall,Colors.DarkTeal), new("CC.Slth", "Narcolepsy (Breakbar)","Breakbar"), Sev2),
+                new EnemyDstBuffRemoveMechanic(NarcolepsyBuff, Mech_NarcolepsyFail, new(Symbols.DiamondTall,Colors.Red), new("CC.Slth Fail", "Narcolepsy (Failed CC)","CC Fail"), Sev0)
                     .UsingChecker((br,log) => br.RemovedDuration > 120000),
-                new EnemyDstBuffRemoveMechanic(NarcolepsyBuff, Mech_NarcolepsySuccess, new (Symbols.DiamondTall,Colors.DarkGreen), new("CCed.Slth", "Narcolepsy (Breakbar broken)","CCed"), Sev0)
+                new EnemyDstBuffRemoveMechanic(NarcolepsyBuff, Mech_NarcolepsySuccess, new(Symbols.DiamondTall,Colors.DarkGreen), new("CCed.Slth", "Narcolepsy (Breakbar broken)","CCed"), Sev0)
                     .UsingChecker( (br,log) => br.RemovedDuration <= 120000),
             ]),
-            new PlayerDstBuffApplyMechanic(SlipperySlubling, Mech_SlipperySlubling, new (Symbols.Star,Colors.Yellow), new("Slppr.Slb", "Slippery Slubling","Slippery Slubling"), Sev2),
+            new PlayerDstBuffApplyMechanic(SlipperySlubling, Mech_SlipperySlubling, new(Symbols.Star,Colors.Yellow), new("Slppr.Slb", "Slippery Slubling","Slippery Slubling"), Sev2),
         ]);
     public Slothasor(int triggerID) : base(triggerID)
     {
@@ -55,8 +55,8 @@ internal class Slothasor : SalvationPass
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (654, 1000),
-                        (5822, -3491, 9549, 2205));
+                        new(654, 1000),
+                        new(5822, -3491, 9549, 2205));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplaySlothasor, crMap, parentMap);
         return crMap;
     }

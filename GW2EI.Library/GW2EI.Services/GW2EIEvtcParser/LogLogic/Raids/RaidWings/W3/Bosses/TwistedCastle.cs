@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Extensions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -18,15 +18,15 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class TwistedCastle : StrongholdOfTheFaithful
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstBuffApplyMechanic(SpatialDistortion, Mech_SpatialDistortion, new (Symbols.Circle,Colors.Magenta), new("Statue TP", "Teleported by Statue", "Statue Teleport"), Sev0, 500),
+            new PlayerDstBuffApplyMechanic(SpatialDistortion, Mech_SpatialDistortion, new(Symbols.Circle,Colors.Magenta), new("Statue TP", "Teleported by Statue", "Statue Teleport"), Sev0, 500),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(StillWaters, Mech_StillWatersImmunity, new (Symbols.DiamondTall,Colors.Magenta), new("Still Waters (Immunity)", "Used a fountain for immunity", "Still Waters (Immunity)"), Sev2)
+                new PlayerDstBuffApplyMechanic(StillWaters, Mech_StillWatersImmunity, new(Symbols.DiamondTall,Colors.Magenta), new("Still Waters (Immunity)", "Used a fountain for immunity", "Still Waters (Immunity)"), Sev2)
                     .UsingChecker((evt, log) => log.CombatData.GetBuffDataByIDByDst(SoothingWaters, evt.To).Any(x => x is BuffApplyEvent ba && Math.Abs(ba.Time - evt.Time) < 500)),
-                new PlayerDstBuffApplyMechanic(StillWaters, Mech_StillWatersRemoval, new (Symbols.StarDiamond,Colors.Magenta), new("Still Waters (Removal)", "Used a fountain for stack removal", "Still Waters (Removal)"), Sev2)
+                new PlayerDstBuffApplyMechanic(StillWaters, Mech_StillWatersRemoval, new(Symbols.StarDiamond,Colors.Magenta), new("Still Waters (Removal)", "Used a fountain for stack removal", "Still Waters (Removal)"), Sev2)
                     .UsingChecker((evt, log) => !log.CombatData.GetBuffDataByIDByDst(SoothingWaters, evt.To).Any(x => x is BuffApplyEvent ba && Math.Abs(ba.Time - evt.Time) < 500)),
             ]),
-            new PlayerDstBuffApplyMechanic(Madness, Mech_Madness, new (Symbols.Square,Colors.LightPurple), new("Madness", "Stacking debuff", "Madness"), Sev1),
-            new PlayerDstBuffApplyMechanic(ChaoticHaze, Mech_ChaoticHaze, new (Symbols.Hexagon,Colors.Red), new("Chaotic Haze", "Damaging Debuff from bombardement", "Chaotic Haze"), Sev0, 500),
+            new PlayerDstBuffApplyMechanic(Madness, Mech_Madness, new(Symbols.Square,Colors.LightPurple), new("Madness", "Stacking debuff", "Madness"), Sev1),
+            new PlayerDstBuffApplyMechanic(ChaoticHaze, Mech_ChaoticHaze, new(Symbols.Hexagon,Colors.Red), new("Chaotic Haze", "Damaging Debuff from bombardement", "Chaotic Haze"), Sev0, 500),
         ]);
     public TwistedCastle(int triggerID) : base(triggerID)
     {
@@ -42,8 +42,8 @@ internal class TwistedCastle : StrongholdOfTheFaithful
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (774, 1000),
-                        (-8058, -4321, 819, 7143));
+                        new(774, 1000),
+                        new(-8058, -4321, 819, 7143));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayTwistedCastle, crMap, parentMap);
         return crMap;
     }

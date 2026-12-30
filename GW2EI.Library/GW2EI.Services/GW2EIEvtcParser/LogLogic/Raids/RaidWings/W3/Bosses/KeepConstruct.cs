@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.ParsedData;
 using GW2EIEvtcParser.ParserHelpers;
@@ -17,34 +17,34 @@ namespace GW2EIEvtcParser.LogLogic;
 internal class KeepConstruct : StrongholdOfTheFaithful
 {
     internal readonly MechanicGroup Mechanics = new([
-            new PlayerDstBuffApplyMechanic([StatueFixated1, StatueFixated2], Mech_StatueFixated, new (Symbols.Star,Colors.Magenta), new("Fixate", "Fixated by Statue","Fixated"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(HailOfFury, Mech_HailOfFury, new (Symbols.CircleOpen,Colors.Red), new("Debris", "Hail of Fury (Falling Debris)","Debris"), Sev2),
-            new EnemyDstBuffApplyMechanic(Compromised, Mech_Compromised, new (Symbols.Hexagon,Colors.Blue), new("Rift#", "Compromised (Pushed Orb through Rifts)","Compromised"), Sev1),
+            new PlayerDstBuffApplyMechanic([StatueFixated1, StatueFixated2], Mech_StatueFixated, new(Symbols.Star,Colors.Magenta), new("Fixate", "Fixated by Statue","Fixated"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(HailOfFury, Mech_HailOfFury, new(Symbols.CircleOpen,Colors.Red), new("Debris", "Hail of Fury (Falling Debris)","Debris"), Sev2),
+            new EnemyDstBuffApplyMechanic(Compromised, Mech_Compromised, new(Symbols.Hexagon,Colors.Blue), new("Rift#", "Compromised (Pushed Orb through Rifts)","Compromised"), Sev1),
             new MechanicGroup([
-                new EnemyDstBuffApplyMechanic(MagicBlast, Mech_MagicBlast33, new (Symbols.Star,Colors.Teal), new("M.B.# 33%", "Magic Blast (Orbs eaten by KC) at 33%","Magic Blast 33%"), Sev0)
+                new EnemyDstBuffApplyMechanic(MagicBlast, Mech_MagicBlast33, new(Symbols.Star,Colors.Teal), new("M.B.# 33%", "Magic Blast (Orbs eaten by KC) at 33%","Magic Blast 33%"), Sev0)
                     .UsingChecker( (de, log) => de.To.GetCurrentHealthPercent(log, de.Time) <= 40),
-                new EnemyDstBuffApplyMechanic(MagicBlast, Mech_MagicBlast66, new (Symbols.Star,Colors.DarkTeal), new("M.B.# 66%", "Magic Blast (Orbs eaten by KC) at 66%","Magic Blast 66%"), Sev0)
+                new EnemyDstBuffApplyMechanic(MagicBlast, Mech_MagicBlast66, new(Symbols.Star,Colors.DarkTeal), new("M.B.# 66%", "Magic Blast (Orbs eaten by KC) at 66%","Magic Blast 66%"), Sev0)
                     .UsingChecker( (de, log) => {
                             var curHP = de.To.GetCurrentHealthPercent(log, de.Time);
                             return curHP <= 70 &&  curHP >= 60;
                         }
                     ),
             ]),
-            new SpawnMechanic((int) TargetID.InsidiousProjection, Mech_InsidiousProjection, new (Symbols.Bowtie,Colors.Red), new("Merge", "Insidious Projection spawn (2 Statue merge)","Merged Statues"), Sev0),
-            new PlayerDstHealthDamageHitMechanic([PhantasmalBlades2,PhantasmalBlades3, PhantasmalBlades1], Mech_PhantasmalBlades, new (Symbols.HexagramOpen,Colors.Magenta), new("Pizza", "Phantasmal Blades (rotating Attack)","Phantasmal Blades"), Sev1),
-            new PlayerDstHealthDamageHitMechanic(TowerDrop, Mech_TowerDrop, new (Symbols.Circle,Colors.LightOrange), new("Jump", "Tower Drop (KC Jump)","Tower Drop"), Sev1),
-            new PlayerDstBuffApplyMechanic(XerasFury, Mech_XerasFury, new (Symbols.Circle,Colors.Orange), new("Bomb", "Xera's Fury (Large Bombs) application","Bombs"), Sev0),
+            new SpawnMechanic((int) TargetID.InsidiousProjection, Mech_InsidiousProjection, new(Symbols.Bowtie,Colors.Red), new("Merge", "Insidious Projection spawn (2 Statue merge)","Merged Statues"), Sev0),
+            new PlayerDstHealthDamageHitMechanic([PhantasmalBlades2,PhantasmalBlades3, PhantasmalBlades1], Mech_PhantasmalBlades, new(Symbols.HexagramOpen,Colors.Magenta), new("Pizza", "Phantasmal Blades (rotating Attack)","Phantasmal Blades"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(TowerDrop, Mech_TowerDrop, new(Symbols.Circle,Colors.LightOrange), new("Jump", "Tower Drop (KC Jump)","Tower Drop"), Sev1),
+            new PlayerDstBuffApplyMechanic(XerasFury, Mech_XerasFury, new(Symbols.Circle,Colors.Orange), new("Bomb", "Xera's Fury (Large Bombs) application","Bombs"), Sev0),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic(RadiantEnergyWhiteOrb, Mech_RadiantEnergyGood, new (Symbols.Circle,Colors.White), new("GW.Orb", "Good White Orb","Good White Orb"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(RadiantEnergyWhiteOrb, Mech_RadiantEnergyGood, new(Symbols.Circle,Colors.White), new("GW.Orb", "Good White Orb","Good White Orb"), Sev1)
                     .UsingChecker((de,log) => de.To.HasBuff(log, RadiantAttunementOrb, de.Time)),
-                new PlayerDstHealthDamageHitMechanic(CrimsonEnergyRedOrb, Mech_CrimsonEnergyGood, new (Symbols.Circle,Colors.DarkRed), new("GR.Orb", "Good Red Orb","Good Red Orb"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(CrimsonEnergyRedOrb, Mech_CrimsonEnergyGood, new(Symbols.Circle,Colors.DarkRed), new("GR.Orb", "Good Red Orb","Good Red Orb"), Sev1)
                     .UsingChecker((de,log) => de.To.HasBuff(log, CrimsonAttunementOrb, de.Time)),
-                new PlayerDstHealthDamageHitMechanic(RadiantEnergyWhiteOrb, Mech_RadiantEnergyBad, new (Symbols.Circle,Colors.Grey), new("BW.Orb", "Bad White Orb","Bad White Orb"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(RadiantEnergyWhiteOrb, Mech_RadiantEnergyBad, new(Symbols.Circle,Colors.Grey), new("BW.Orb", "Bad White Orb","Bad White Orb"), Sev1)
                     .UsingChecker((de,log) => !de.To.HasBuff(log, RadiantAttunementOrb, de.Time)),
-                new PlayerDstHealthDamageHitMechanic(CrimsonEnergyRedOrb, Mech_CrimsonEnergyBad, new (Symbols.Circle,Colors.Red), new("BR.Orb", "Bad Red Orb","Bad Red Orb"), Sev1)
+                new PlayerDstHealthDamageHitMechanic(CrimsonEnergyRedOrb, Mech_CrimsonEnergyBad, new(Symbols.Circle,Colors.Red), new("BR.Orb", "Bad Red Orb","Bad Red Orb"), Sev1)
                     .UsingChecker((de,log) => !de.To.HasBuff(log, CrimsonAttunementOrb, de.Time)),
             ]),
-            new PlayerSrcAllHealthDamageHitsMechanic(Mech_CoreHit, new (Symbols.StarOpen,Colors.LightOrange), new("Core Hit","Core was Hit by Player", "Core Hit"), Sev2, 1000)
+            new PlayerSrcAllHealthDamageHitsMechanic(Mech_CoreHit, new(Symbols.StarOpen,Colors.LightOrange), new("Core Hit","Core was Hit by Player", "Core Hit"), Sev2, 1000)
                 .UsingChecker((de, log) => de.To.IsSpecies(TargetID.KeepConstructCore) && de is DirectHealthDamageEvent)
         ]);
     public KeepConstruct(int triggerID) : base(triggerID)
@@ -60,8 +60,8 @@ internal class KeepConstruct : StrongholdOfTheFaithful
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (987, 1000),
-                        (-5467, 8069, -2282, 11297));
+                        new(987, 1000),
+                        new(-5467, 8069, -2282, 11297));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayKeepConstruct, crMap, parentMap);
         return crMap;
     }

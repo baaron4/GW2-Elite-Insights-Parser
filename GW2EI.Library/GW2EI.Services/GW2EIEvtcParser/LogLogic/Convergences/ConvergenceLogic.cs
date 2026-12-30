@@ -1,4 +1,4 @@
-﻿using GW2EIEvtcParser.EIData;
+using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.ParsedData;
 using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.EIData.Mechanic.MechanicSeverity;
@@ -16,7 +16,7 @@ internal abstract class ConvergenceLogic : LogLogic
         SkillMode = SkillModeEnum.PvE;
         MechanicList.Add(new MechanicGroup(
         [
-            new PlayerDstBuffApplyMechanic([KryptisEssence, CalibratedEssence, PowerOfAncora], Mech_EssenceCollected, new (Symbols.CircleOpenDot, Colors.LightBlue), new("Essence", "Collected Essence", "Essence Gain"), Sev2),
+            new PlayerDstBuffApplyMechanic([KryptisEssence, CalibratedEssence, PowerOfAncora], Mech_EssenceCollected, new(Symbols.CircleOpenDot, Colors.LightBlue), new("Essence", "Collected Essence", "Essence Gain"), Sev2),
         ]));
         LogCategoryInformation.Category = LogCategory.Convergence;
         LogID |= LogIDs.LogMasks.ConvergenceMask;

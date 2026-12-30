@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -27,74 +27,74 @@ internal class GreerTheBlightbringer : MountBalrior
 
     internal readonly MechanicGroup Mechanics = new([
             new MechanicGroup([
-                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesGreer, new (Symbols.YDown, Colors.Pink), new("ProjRefl.Greer.H", "Reflected projectiles have hit Greer", "Reflected Projectile Hit (Greer)"), Sev0)
+                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesGreer, new(Symbols.YDown, Colors.Pink), new("ProjRefl.Greer.H", "Reflected projectiles have hit Greer", "Reflected Projectile Hit (Greer)"), Sev0)
                     .UsingChecker((hde, log) => hde.To.IsSpecies(TargetID.Greer))
                     .WithBuilds(GW2Builds.November2024MountBalriorRelease, GW2Builds.December2024MountBalriorNerfs),
-                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesReeg, new (Symbols.YDown, Colors.Purple), new("ProjRefl.Reeg.H", "Reflected projectiles have hit Reeg", "Reflected Projectile Hit (Reeg)"), Sev1)
+                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesReeg, new(Symbols.YDown, Colors.Purple), new("ProjRefl.Reeg.H", "Reflected projectiles have hit Reeg", "Reflected Projectile Hit (Reeg)"), Sev1)
                     .UsingChecker((hde, log) => hde.To.IsSpecies(TargetID.Reeg))
                     .WithBuilds(GW2Builds.November2024MountBalriorRelease, GW2Builds.December2024MountBalriorNerfs),
-                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesGree, new (Symbols.YDown, Colors.LightPurple), new("ProjRefl.Gree.H", "Reflected projectiles have hit Gree", "Reflected Projectile Hit (Gree)"), Sev1)
+                new PlayerSrcHealthDamageHitMechanic(ReflectableProjectiles, Mech_GreerReflectableProjectilesGree, new(Symbols.YDown, Colors.LightPurple), new("ProjRefl.Gree.H", "Reflected projectiles have hit Gree", "Reflected Projectile Hit (Gree)"), Sev1)
                     .UsingChecker((hde, log) => hde.To.IsSpecies(TargetID.Gree))
                     .WithBuilds(GW2Builds.November2024MountBalriorRelease, GW2Builds.December2024MountBalriorNerfs),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([RotTheWorld, RotTheWorldCM], Mech_RotTheWorld, new (Symbols.Star, Colors.Teal), new("RotWorld.H", "Hit by Rot the World (Breakbar AoEs)", "Rot the World Hit"), Sev2, 50),
+                new PlayerDstHealthDamageHitMechanic([RotTheWorld, RotTheWorldCM], Mech_RotTheWorld, new(Symbols.Star, Colors.Teal), new("RotWorld.H", "Hit by Rot the World (Breakbar AoEs)", "Rot the World Hit"), Sev2, 50),
                 new MechanicGroup([
-                    new PlayerDstHealthDamageHitMechanic([EruptionOfRot, EruptionOfRot2, EruptionOfRot3, EruptionOfRot4, EruptionOfRot5, EruptionOfRot6], Mech_EruptionOfRot, new (Symbols.Hexagram, Colors.GreenishYellow), new("ErupRot.H", "Hit by Eruption of Rot", "Eruption of Rot Hit"), Sev2),
-                    new PlayerDstHealthDamageHitMechanic([RotEruption, RotEruptionCM], Mech_RotEruption, new (Symbols.TriangleSEOpen, Colors.DarkBlue), new("RotErup", "Hit by Rot Eruption", "Rot Eruption Hit"), Sev2),
-                    new PlayerDstBuffApplyMechanic(EruptionOfRotBuff, Mech_EruptionOfRootStood, new (Symbols.StarTriangleDown, Colors.LightBrown), new("ErupRot.S", "Stood in Eruption of Rot (Green)", "Stood in Eruption of Rot"), Sev2),
-                    new PlayerDstBuffApplyMechanic(EruptionOfRotBuff, Mech_EruptionOfRootDowned, new (Symbols.StarTriangleDownOpen, Colors.LightBrown), new("ErupRot.Dwn", "Downed by stacking Eruption of Rot (Green)", "Downed by Eruption of Rot"), Sev0)
+                    new PlayerDstHealthDamageHitMechanic([EruptionOfRot, EruptionOfRot2, EruptionOfRot3, EruptionOfRot4, EruptionOfRot5, EruptionOfRot6], Mech_EruptionOfRot, new(Symbols.Hexagram, Colors.GreenishYellow), new("ErupRot.H", "Hit by Eruption of Rot", "Eruption of Rot Hit"), Sev2),
+                    new PlayerDstHealthDamageHitMechanic([RotEruption, RotEruptionCM], Mech_RotEruption, new(Symbols.TriangleSEOpen, Colors.DarkBlue), new("RotErup", "Hit by Rot Eruption", "Rot Eruption Hit"), Sev2),
+                    new PlayerDstBuffApplyMechanic(EruptionOfRotBuff, Mech_EruptionOfRootStood, new(Symbols.StarTriangleDown, Colors.LightBrown), new("ErupRot.S", "Stood in Eruption of Rot (Green)", "Stood in Eruption of Rot"), Sev2),
+                    new PlayerDstBuffApplyMechanic(EruptionOfRotBuff, Mech_EruptionOfRootDowned, new(Symbols.StarTriangleDownOpen, Colors.LightBrown), new("ErupRot.Dwn", "Downed by stacking Eruption of Rot (Green)", "Downed by Eruption of Rot"), Sev0)
                         .UsingChecker((bae, log) => bae.To.IsDowned(log, bae.Time)),
-                    new PlayerDstEffectMechanic([EffectGUIDs.GreerEruptionOfRotGreen, EffectGUIDs.GreerEruptionOfRotGreen2, EffectGUIDs.GreerEruptionofRotGreen3], Mech_EruptionOfRootTarget, new (Symbols.Circle, Colors.Green), new("ErupRot.T", "Targeted by Eruption of Rot (Green)", "Eruption of Rot (Green)"), Sev1),
+                    new PlayerDstEffectMechanic([EffectGUIDs.GreerEruptionOfRotGreen, EffectGUIDs.GreerEruptionOfRotGreen2, EffectGUIDs.GreerEruptionofRotGreen3], Mech_EruptionOfRootTarget, new(Symbols.Circle, Colors.Green), new("ErupRot.T", "Targeted by Eruption of Rot (Green)", "Eruption of Rot (Green)"), Sev1),
                 ]),
-                new PlayerDstHealthDamageHitMechanic([RipplesOfRot, RipplesOfRot2, RipplesOfRotCM, RipplesOfRotCM2], Mech_RipplesOfRot, new (Symbols.StarSquareOpenDot, Colors.Chocolate), new("RippRot.H", "Hit by Ripples of Rot", "Ripples of Rot Hit"), Sev1),
-                new PlayerDstBuffApplyMechanic(PlagueRot, Mech_PlagueRot, new (Symbols.YDown, Colors.DarkRed), new("PlagueRot", "Received Plague Rot", "Plague Rot"), Sev0),
+                new PlayerDstHealthDamageHitMechanic([RipplesOfRot, RipplesOfRot2, RipplesOfRotCM, RipplesOfRotCM2], Mech_RipplesOfRot, new(Symbols.StarSquareOpenDot, Colors.Chocolate), new("RippRot.H", "Hit by Ripples of Rot", "Ripples of Rot Hit"), Sev1),
+                new PlayerDstBuffApplyMechanic(PlagueRot, Mech_PlagueRot, new(Symbols.YDown, Colors.DarkRed), new("PlagueRot", "Received Plague Rot", "Plague Rot"), Sev0),
                 new MechanicGroup([
-                    new AchievementEligibilityMechanic(Ach_Unplagued, Mech_UnplaguedLost, new (Symbols.YDown, Colors.DarkYellow), new("Unplagued.Achiv.L", "Achievement Eligibility: Guaranteed Plague Free Lost", "Achiv Unplagued Lost"))
+                    new AchievementEligibilityMechanic(Ach_Unplagued, Mech_UnplaguedLost, new(Symbols.YDown, Colors.DarkYellow), new("Unplagued.Achiv.L", "Achievement Eligibility: Guaranteed Plague Free Lost", "Achiv Unplagued Lost"))
                         .UsingChecker((evt, log) => evt.Lost),
-                    new AchievementEligibilityMechanic(Ach_Unplagued, Mech_UnplaguedKept, new (Symbols.YDown, Colors.Yellow), new("Unplagued.Achiv.K", "Achievement Eligibility: Guaranteed Plague Free Kept", "Achiv Unplagued Kept"))
+                    new AchievementEligibilityMechanic(Ach_Unplagued, Mech_UnplaguedKept, new(Symbols.YDown, Colors.Yellow), new("Unplagued.Achiv.K", "Achievement Eligibility: Guaranteed Plague Free Kept", "Achiv Unplagued Kept"))
                         .UsingChecker((evt, log) => !evt.Lost)
                 ]),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([RakeTheRot, RakeTheRot2, RakeTheRot3], Mech_RakeTheRot, new (Symbols.PentagonOpen, Colors.LightBlue), new("Rake.H", "Hit by Rake the Rot", "Rake the Rot Hit"), Sev0)
+                new PlayerDstHealthDamageHitMechanic([RakeTheRot, RakeTheRot2, RakeTheRot3], Mech_RakeTheRot, new(Symbols.PentagonOpen, Colors.LightBlue), new("Rake.H", "Hit by Rake the Rot", "Rake the Rot Hit"), Sev0)
                     .UsingBuffChecker(Stability, false),
-                new PlayerDstHealthDamageHitMechanic([SweepTheMold, SweepTheMold2, SweepTheMold3], Mech_SweepTheMold, new (Symbols.PentagonOpen, Colors.Blue), new("Sweep.H", "Hit by Sweep the Mold", "Sweep the Mold Hit"), Sev0)
+                new PlayerDstHealthDamageHitMechanic([SweepTheMold, SweepTheMold2, SweepTheMold3], Mech_SweepTheMold, new(Symbols.PentagonOpen, Colors.Blue), new("Sweep.H", "Hit by Sweep the Mold", "Sweep the Mold Hit"), Sev0)
                     .UsingBuffChecker(Stability, false),
-                new PlayerDstHealthDamageHitMechanic([StompTheGrowth, StompTheGrowth2, StompTheGrowth3], Mech_StompTheGrowth, new (Symbols.CircleOpen, Colors.LightOrange), new("Stomp.H", "Hit by Stomp the Growth", "Stomp the Growth Hit"), Sev2),
-                new PlayerDstHealthDamageHitMechanic(WaveOfCorruption, Mech_WaveOfCorruption, new (Symbols.HourglassOpen, Colors.LightRed), new("WaveCor.H", "Hit by Wave of Corruption", "Wave of Corruption Hit"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([StompTheGrowth, StompTheGrowth2, StompTheGrowth3], Mech_StompTheGrowth, new(Symbols.CircleOpen, Colors.LightOrange), new("Stomp.H", "Hit by Stomp the Growth", "Stomp the Growth Hit"), Sev2),
+                new PlayerDstHealthDamageHitMechanic(WaveOfCorruption, Mech_WaveOfCorruption, new(Symbols.HourglassOpen, Colors.LightRed), new("WaveCor.H", "Hit by Wave of Corruption", "Wave of Corruption Hit"), Sev1),
             ]),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([SeedsOfDecay, SeedsOfDecay2, SeedsOfDecay3], Mech_SeedsOfDecay, new (Symbols.TriangleLeftOpen, Colors.Sand), new("SeedsDec.H", "Hit by Seeds of Decay (Greer's Armor Falling)", "Seeds of Decay Hit"), Sev3),
-                new PlayerDstHealthDamageHitMechanic([CageOfDecay, CageOfDecay2, CageOfDecay3, CageOfDecay4, CageOfDecay5], Mech_CageOfDecay, new (Symbols.Hourglass, Colors.LightPurple), new("Cage.H", "Hit by Cage of Decay", "Cage of Decay Hit"), Sev1, 50),
+                new PlayerDstHealthDamageHitMechanic([SeedsOfDecay, SeedsOfDecay2, SeedsOfDecay3], Mech_SeedsOfDecay, new(Symbols.TriangleLeftOpen, Colors.Sand), new("SeedsDec.H", "Hit by Seeds of Decay (Greer's Armor Falling)", "Seeds of Decay Hit"), Sev3),
+                new PlayerDstHealthDamageHitMechanic([CageOfDecay, CageOfDecay2, CageOfDecay3, CageOfDecay4, CageOfDecay5], Mech_CageOfDecay, new(Symbols.Hourglass, Colors.LightPurple), new("Cage.H", "Hit by Cage of Decay", "Cage of Decay Hit"), Sev1, 50),
             ]),
-            new EnemyCastStartMechanic(TheWorldEndsInDecay, Mech_WorldEndsInDecay, new (Symbols.X, Colors.DarkRed), new("Enrage", "The World Ends in Decay (Enrage)", "The World Ends in Decay (Enrage)"), Sev0),
+            new EnemyCastStartMechanic(TheWorldEndsInDecay, Mech_WorldEndsInDecay, new(Symbols.X, Colors.DarkRed), new("Enrage", "The World Ends in Decay (Enrage)", "The World Ends in Decay (Enrage)"), Sev0),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([RainOfSpores, RainOfSpores2], Mech_RainOfSpores, new (Symbols.Hexagon, Colors.Green), new("RainSpore.H", "Hit by Rain of Spores", "Rain of Spores Hit"), Sev0, 50),
-                new PlayerDstHealthDamageHitMechanic([ScatteringSporeblast, ScatteringSporeblast2], Mech_ScatteringSporeblast, new (Symbols.SquareOpen, Colors.GreenishYellow), new("ScatSpore.H", "Hit by Scattering Sporeblast", "Scattering Sporeblast Hit"), Sev1, 50),
+                new PlayerDstHealthDamageHitMechanic([RainOfSpores, RainOfSpores2], Mech_RainOfSpores, new(Symbols.Hexagon, Colors.Green), new("RainSpore.H", "Hit by Rain of Spores", "Rain of Spores Hit"), Sev0, 50),
+                new PlayerDstHealthDamageHitMechanic([ScatteringSporeblast, ScatteringSporeblast2], Mech_ScatteringSporeblast, new(Symbols.SquareOpen, Colors.GreenishYellow), new("ScatSpore.H", "Hit by Scattering Sporeblast", "Scattering Sporeblast Hit"), Sev1, 50),
             ]),
             new MechanicGroup([
-                new PlayerDstBuffApplyMechanic(InfectiousRotBuff, Mech_InfectiousRot, new (Symbols.CircleX, Colors.Red), new("InfRot.T", "Targeted by Infectious Rot (Hit by Noxious Blight)", "Infectious Rot Target"), Sev0),
-                new PlayerDstHealthDamageHitMechanic([NoxiousBlight, NoxiousBlight2, NoxiousBlightCM, NoxiousBlightCM2], Mech_NoxiousBlight, new (Symbols.TriangleNEOpen, Colors.DarkPink), new("NoxBlight.H", "Hit by Noxious Blight", "Noxious Blight Hit"), Sev1),
+                new PlayerDstBuffApplyMechanic(InfectiousRotBuff, Mech_InfectiousRot, new(Symbols.CircleX, Colors.Red), new("InfRot.T", "Targeted by Infectious Rot (Hit by Noxious Blight)", "Infectious Rot Target"), Sev0),
+                new PlayerDstHealthDamageHitMechanic([NoxiousBlight, NoxiousBlight2, NoxiousBlightCM, NoxiousBlightCM2], Mech_NoxiousBlight, new(Symbols.TriangleNEOpen, Colors.DarkPink), new("NoxBlight.H", "Hit by Noxious Blight", "Noxious Blight Hit"), Sev1),
             ]),
-            new PlayerDstHealthDamageHitMechanic([EnfeeblingMiasma, EnfeeblingMiasma2, EnfeeblingMiasma3, EnfeeblingMiasma4], Mech_EnfeeblingMiasma, new (Symbols.TriangleDown, Colors.LightPurple), new("EnfMiasma.H", "Hit by Enfeebling Miasma", "Enfeebling Miasma Hit"), Sev1),
-            new PlayerDstHealthDamageHitMechanic([AuraOfCorruptionDamage_ReegGreeEreg, AuraOfCorruptionDamage_Greer], Mech_AuraOfCorruption, new (Symbols.CircleOpenDot, Colors.Purple), new("AuraCorr.H", "Hit by Aura of Corruption (Hitbox)", "Aura of Corruption Hit"), Sev3),
+            new PlayerDstHealthDamageHitMechanic([EnfeeblingMiasma, EnfeeblingMiasma2, EnfeeblingMiasma3, EnfeeblingMiasma4], Mech_EnfeeblingMiasma, new(Symbols.TriangleDown, Colors.LightPurple), new("EnfMiasma.H", "Hit by Enfeebling Miasma", "Enfeebling Miasma Hit"), Sev1),
+            new PlayerDstHealthDamageHitMechanic([AuraOfCorruptionDamage_ReegGreeEreg, AuraOfCorruptionDamage_Greer], Mech_AuraOfCorruption, new(Symbols.CircleOpenDot, Colors.Purple), new("AuraCorr.H", "Hit by Aura of Corruption (Hitbox)", "Aura of Corruption Hit"), Sev3),
             new MechanicGroup([
-                new PlayerDstHealthDamageHitMechanic([BlobOfBlight, BlobOfBlight2, BlobOfBlight3], Mech_BlobOfBlight, new (Symbols.Star, Colors.CobaltBlue), new("BlobBlight.H", "Hit by Blob of Blight", "Blob of Blight Hit"), Sev0),
-                new PlayerDstBuffApplyMechanic(TargetBuff, Mech_BlobOfBlightTarget, new (Symbols.CircleXOpen, Colors.LightBlue), new("BlobBlight.T", "Targeted by Blob of Blight", "Blob of Blight Target"), Sev1),
+                new PlayerDstHealthDamageHitMechanic([BlobOfBlight, BlobOfBlight2, BlobOfBlight3], Mech_BlobOfBlight, new(Symbols.Star, Colors.CobaltBlue), new("BlobBlight.H", "Hit by Blob of Blight", "Blob of Blight Hit"), Sev0),
+                new PlayerDstBuffApplyMechanic(TargetBuff, Mech_BlobOfBlightTarget, new(Symbols.CircleXOpen, Colors.LightBlue), new("BlobBlight.T", "Targeted by Blob of Blight", "Blob of Blight Target"), Sev1),
             ]),
-            new PlayerDstBuffRemoveMechanic(Boons, Mech_BoonsCorruptedGreer, new (Symbols.Octagon, Colors.Purple), new("BoonCorrupt", "Boons corrupted (any)", "Boons Corrupted"), Sev0, 100)
+            new PlayerDstBuffRemoveMechanic(Boons, Mech_BoonsCorruptedGreer, new(Symbols.Octagon, Colors.Purple), new("BoonCorrupt", "Boons corrupted (any)", "Boons Corrupted"), Sev0, 100)
                 .UsingChecker((brae, log) => brae.By.IsAnySpecies([(int)TargetID.Greer, (int)TargetID.Gree, (int)TargetID.Reeg, (int)TargetID.Ereg])),
             new MechanicGroup([
-                new PlayerSrcBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreerEncounterReflect, new (Symbols.YUp, Colors.DarkRed), new("Empowered.Rfl", "Reflected empowering orb back to target", "Empowered Enemy"), Sev0),
-                new EnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreerEncounter, new (Symbols.YUp, Colors.Red), new("Empowered", "Gained Empowered", "Empowered"), Sev0),
-                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreer, new (Symbols.Y, Colors.Red), new("Empowered.Gr", "Greer Gained Empowered", "Greer Empowered"), Sev0)
+                new PlayerSrcBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreerEncounterReflect, new(Symbols.YUp, Colors.DarkRed), new("Empowered.Rfl", "Reflected empowering orb back to target", "Empowered Enemy"), Sev0),
+                new EnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreerEncounter, new(Symbols.YUp, Colors.Red), new("Empowered", "Gained Empowered", "Empowered"), Sev0),
+                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGreer, new(Symbols.Y, Colors.Red), new("Empowered.Gr", "Greer Gained Empowered", "Greer Empowered"), Sev0)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.Greer)),
-                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredEreg, new (Symbols.YRight, Colors.Red), new("Empowered.E", "Ereg Gained Empowered", "Ereg Empowered"), Sev0)
+                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredEreg, new(Symbols.YRight, Colors.Red), new("Empowered.E", "Ereg Gained Empowered", "Ereg Empowered"), Sev0)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.Ereg)),
-                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGree, new (Symbols.YLeft, Colors.Red), new("Empowered.Ge", "Gree Gained Empowered", "Gree Empowered"), Sev0)
+                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredGree, new(Symbols.YLeft, Colors.Red), new("Empowered.Ge", "Gree Gained Empowered", "Gree Empowered"), Sev0)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.Gree)),
-                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredReeg, new (Symbols.YDown, Colors.Red), new("Empowered.R", "Reeg Gained Empowered", "Reeg Empowered"), Sev0)
+                new EnemySrcEnemyDstBuffApplyMechanic(EmpoweredGreer, Mech_EmpoweredReeg, new(Symbols.YDown, Colors.Red), new("Empowered.R", "Reeg Gained Empowered", "Reeg Empowered"), Sev0)
                     .UsingChecker((brae, log) => brae.To.IsSpecies(TargetID.Reeg)),
             ]),
         ]);
@@ -111,8 +111,8 @@ internal class GreerTheBlightbringer : MountBalrior
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (1912, 1845),
-                        (11300, -10621, 18374, -3794));
+                        new(1912, 1845),
+                        new(11300, -10621, 18374, -3794));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplayGreerTheBlightbringer, crMap, parentMap);
         return crMap;
     }

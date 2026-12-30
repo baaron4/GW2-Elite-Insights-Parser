@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using GW2EIEvtcParser.EIData;
 using GW2EIEvtcParser.Exceptions;
 using GW2EIEvtcParser.Extensions;
@@ -19,19 +19,19 @@ internal class Siax : Nightmare
 {
     internal readonly MechanicGroup Mechanics = new(
         [
-            new PlayerDstHealthDamageHitMechanic(VileSpit, Mech_VileSpit, new (Symbols.Circle,Colors.DarkGreen), new("Spit", "Vile Spit (green goo)","Poison Spit"), Sev0),
-            new PlayerDstHealthDamageHitMechanic(TailLashSiax, Mech_TailLashSiax, new (Symbols.TriangleLeft,Colors.Yellow), new("Tail.S", "Tail Lash Siax (half circle Knockback)","Tail Lash (Siax)"), Sev1),
+            new PlayerDstHealthDamageHitMechanic(VileSpit, Mech_VileSpit, new(Symbols.Circle,Colors.DarkGreen), new("Spit", "Vile Spit (green goo)","Poison Spit"), Sev0),
+            new PlayerDstHealthDamageHitMechanic(TailLashSiax, Mech_TailLashSiax, new(Symbols.TriangleLeft,Colors.Yellow), new("Tail.S", "Tail Lash Siax (half circle Knockback)","Tail Lash (Siax)"), Sev1),
             new MechanicGroup([
-                new SpawnMechanic((int)TargetID.NightmareHallucinationSiax, Mech_HallucinationSpawnedSiax, new (Symbols.StarOpen,Colors.Black), new("Hallu", "Nightmare Hallucination Spawn","Hallucination"), Sev2),
-                new PlayerDstBuffApplyMechanic(FixatedNightmare, Mech_HallucinationSiaxFixated, new (Symbols.StarOpen,Colors.Magenta), new("Fixate", "Fixated by Volatile Hallucination", "Fixated"), Sev1),
+                new SpawnMechanic((int)TargetID.NightmareHallucinationSiax, Mech_HallucinationSpawnedSiax, new(Symbols.StarOpen,Colors.Black), new("Hallu", "Nightmare Hallucination Spawn","Hallucination"), Sev2),
+                new PlayerDstBuffApplyMechanic(FixatedNightmare, Mech_HallucinationSiaxFixated, new(Symbols.StarOpen,Colors.Magenta), new("Fixate", "Fixated by Volatile Hallucination", "Fixated"), Sev1),
             ]),
             new MechanicGroup(
                 [
-                    new EnemyCastStartMechanic([CausticExplosionSiaxPhase66, CausticExplosionSiaxPhase33], Mech_CausticExplosionSiaxCastStart, new (Symbols.DiamondTall,Colors.Yellow), new("Phase", "Phase Start","Phase"), Sev3),
-                    new EnemyCastEndMechanic([CausticExplosionSiaxPhase66, CausticExplosionSiaxPhase33], Mech_CausticExplosionSiaxCastEnd, new (Symbols.DiamondTall,Colors.Red), new("Phase Fail", "Phase Fail (Failed to kill Echos in time)","Phase Fail"), Sev0)
+                    new EnemyCastStartMechanic([CausticExplosionSiaxPhase66, CausticExplosionSiaxPhase33], Mech_CausticExplosionSiaxCastStart, new(Symbols.DiamondTall,Colors.Yellow), new("Phase", "Phase Start","Phase"), Sev3),
+                    new EnemyCastEndMechanic([CausticExplosionSiaxPhase66, CausticExplosionSiaxPhase33], Mech_CausticExplosionSiaxCastEnd, new(Symbols.DiamondTall,Colors.Red), new("Phase Fail", "Phase Fail (Failed to kill Echos in time)","Phase Fail"), Sev0)
                         .UsingChecker((ce,log) => ce.ActualDuration >= 20649), //
-                    new EnemyCastStartMechanic(CausticExplosionSiaxBreakbar, Mech_CausticExplosionSiaxBreakbarStart, new (Symbols.DiamondWide,Colors.DarkTeal), new("CC.S", "Breakbar Start","Breakbar"), Sev3),
-                    new EnemyCastEndMechanic(CausticExplosionSiaxBreakbar, Mech_CausticExplosionSiaxBreakbarEnd, new (Symbols.DiamondWide,Colors.Red), new("CC.S Fail", "Failed to CC in time","CC Fail"), Sev0)
+                    new EnemyCastStartMechanic(CausticExplosionSiaxBreakbar, Mech_CausticExplosionSiaxBreakbarStart, new(Symbols.DiamondWide,Colors.DarkTeal), new("CC.S", "Breakbar Start","Breakbar"), Sev3),
+                    new EnemyCastEndMechanic(CausticExplosionSiaxBreakbar, Mech_CausticExplosionSiaxBreakbarEnd, new(Symbols.DiamondWide,Colors.Red), new("CC.S Fail", "Failed to CC in time","CC Fail"), Sev0)
                         .UsingChecker( (ce,log) => ce.ActualDuration >= 15232),
                 ]
             ),
@@ -48,8 +48,8 @@ internal class Siax : Nightmare
     internal override CombatReplayMap GetCombatMapInternal(ParsedEvtcLog log, CombatReplayDecorationContainer arenaDecorations, CombatReplayMap? parentMap = null)
     {
         var crMap = new CombatReplayMap(
-                        (476, 548),
-                        (663, -4127, 3515, -997));
+                        new(476, 548),
+                        new(663, -4127, 3515, -997));
         AddArenaDecorationsPerEncounter(log, arenaDecorations, LogID, CombatReplaySiax, crMap, parentMap);
         return crMap;
     }

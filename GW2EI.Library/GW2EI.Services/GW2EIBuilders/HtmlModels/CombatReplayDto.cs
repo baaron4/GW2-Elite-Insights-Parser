@@ -21,8 +21,8 @@ internal class CombatReplayDto
         CombatReplayMap map = log.LogData.Logic.GetCombatReplayMap(log);
         ColorMap = [];
         (Actors, DecorationRenderings, DecorationMetadata) = log.GetCombatReplayDescriptions(used.skills, used.buffs, ColorMap);
-        (int width, int height) = map.GetPixelMapSize();
-        Sizes = [width, height];
+        var pixelMapSize = map.GetPixelMapSize();
+        Sizes = [pixelMapSize.Width, pixelMapSize.Height];
         MapBounds = [map.MinX, map.MinY, map.MaxX, map.MaxY];
         InchToPixel = map.GetInchToPixel();
         PollingRate = ParserHelper.CombatReplayPollingRate;
