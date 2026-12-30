@@ -155,7 +155,7 @@ internal static class DragonhunterHelper
             foreach (EffectEvent effect in effects)
             {
                 (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, effect.Duration);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, image, 0.3, false, 0.3f);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 180, image, 0.3, false, 0.5f);
             }
         }
     }
@@ -169,11 +169,11 @@ internal static class DragonhunterHelper
                 (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, effectDuration);
                 if (skill.SkillID == TestOfFaith)
                 {
-                    AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 230, 240, image, 0.5, false, 0.5f);
+                    AddDoughnutSkillDecoration(replay, effect, color, skill, lifespan, 230, 240, image, 0.5, false, 0.7f);
                 }
                 else
                 {
-                    AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, image, 0.5, false, 0.5f);
+                    AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, image, 0.5, false, 0.7f);
                 }
             }
         }
