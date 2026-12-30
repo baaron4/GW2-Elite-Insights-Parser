@@ -534,6 +534,8 @@ public static class EffectGUIDs
     public static readonly Guid ThiefShadowPortalArmedInactive = new("97AF46D347914E4FBDB37BFEC91C4711"); // unarmed portal has no effect, is this pov only?
     public static readonly Guid ThiefShadowPortalActiveEntrance = new("8535B486C1BCD24A87B7AC895FB26BB0");
     public static readonly Guid ThiefShadowPortalActiveExit = new("97AF46D347914E4FBDB37BFEC91C4711");
+    public static readonly Guid DaredevilImpalingLotus1 = new("BD9A5FBDDA72FE4C9F08F436C4F6AEA2"); // duration 3000
+    public static readonly Guid DaredevilImpalingLotus2 = new("800A77D54917F04F9ABE23761C9B58BC"); // duration 0 - default duartion 3000.0002
     public static readonly Guid DeadeyeMercy = new("B59FCEFCF1D5D84B9FDB17F11E9B52E6");
     public static readonly Guid SpecterWellOfGloom1 = new("F4260FA8B35EFC40B6990F5015E486A3"); // These 3 effects happen before the AoE, the placement can be moved with skill retargetting
     public static readonly Guid SpecterWellOfGloom2 = new("F5BD1268C23E0C4C85E7DFC927360EFE");

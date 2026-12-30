@@ -836,7 +836,12 @@ internal static class ProfHelper
                 break;
             // Thief
             case Spec.Thief:
+                ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Daredevil:
+                ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                DaredevilHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Deadeye:
                 ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;

@@ -153,6 +153,7 @@ internal static class EffectImages
     internal const string EffectPitfall = "https://i.imgur.com/zfuVCR2.png";
     internal const string EffectPrepareThousandNeedles = "https://i.imgur.com/61N93zk.png";
     internal const string EffectThousandNeedles = "https://i.imgur.com/4db1FTF.png";
+    internal const string EffectImpalingLotus = "https://i.imgur.com/evkaAEr.png";
 }
 
 #pragma warning restore CA1823 // Unused field
