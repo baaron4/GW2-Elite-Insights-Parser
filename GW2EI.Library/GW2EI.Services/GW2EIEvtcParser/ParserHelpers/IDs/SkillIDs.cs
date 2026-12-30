@@ -1714,6 +1714,7 @@ public static class SkillIDs
     public const long ShieldOfCourageActive = 29906;
     public const long WeakeningCharge = 29911;
     public const long ChronophantasmaBuff = 29913; // Buff on the first phantasm summoned
+    public const long ScorchedEarth = 29923;
     public const long InfusingTerrorSkill = 29958;
     public const long HealingPrism = 29997;
     public const long ImpairingDaggersHit3 = 30017;

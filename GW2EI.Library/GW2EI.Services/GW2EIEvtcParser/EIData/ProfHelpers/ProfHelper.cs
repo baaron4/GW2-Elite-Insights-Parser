@@ -850,7 +850,9 @@ internal static class ProfHelper
                 break;
             // Warrior
             case Spec.Warrior:
+                break;
             case Spec.Berserker:
+                BerserkerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Spellbreaker:
                 SpellbreakerHelper.ComputeProfessionCombatReplayActors(player, log, replay);

@@ -290,6 +290,7 @@ public static class EffectGUIDs
     public static readonly Guid BladeswornDragonspikeMine = new("B5BE541DBF290E4AA381E1E52A2A3525");
     public static readonly Guid BerserkerOutrage = new("AC32B7F7BB281B4D94713F180C44F322");
     public static readonly Guid BerserkerKingOfFires = new("5E77D6C93F3D0747B0B81169C7C0E506"); // duration 500
+    public static readonly Guid BerserkerScorchedEarth = new ("39A7D421A3F57F4C90BC5E3D8417DE46"); // duration 4706
     public static readonly Guid ParagonNeverSurrenderInitial = new("CB237E7C35B61E47A67663B95CB6E094");
     public static readonly Guid ParagonNeverSurrenderEcho = new("82EF409FBC174B409BD21ACB509031DB");
     #endregion
