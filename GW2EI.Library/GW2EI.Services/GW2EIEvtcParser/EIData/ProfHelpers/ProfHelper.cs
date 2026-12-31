@@ -1146,6 +1146,30 @@ internal static class ProfHelper
             AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
         }
     }
+
+    /// <summary>
+    /// Add missiles going from a Point A to Point B, supports multi launches and adds the skill image
+    /// </summary>
+    internal static void AddNonHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
+        CombatReplayDecorationContainer.AddNonHomingMissile(log, missileEvent, (_, lifespan, connector) =>
+        {
+            replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill));
+            replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill));
+        });
+    }
+
+    /// <summary>
+    /// Add missiles going from a Point A to Point B, supports multi launches
+    /// </summary>
+    internal static void AddNonHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        foreach (MissileEvent missileEvent in missileEvents)
+        {
+            AddNonHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
+        }
+    }
     #endregion MISSILE
     #endregion SKILL DECORATIONS
     #region DAMAGE MOD CHECKERS

@@ -457,5 +457,9 @@ internal static class NecromancerHelper
         var epiMissiles = log.CombatData.GetMissileEventsBySrcBySkillID(player.AgentItem, Epidemic);
         var skillEpi = new SkillModeDescriptor(player, Spec.Necromancer, Epidemic);
         AddHomingMissileSkillDecorations(log, replay, epiMissiles, color, skillEpi, 50, EffectImages.EffectEpidemic);
+
+        var graspMissiles = log.CombatData.GetMissileEventsBySrcBySkillID(player.AgentItem, SpectralGrasp);
+        var skillGrasp = new SkillModeDescriptor(player, Spec.Necromancer, SpectralGrasp, SkillModeCategory.CC);
+        AddNonHomingMissileSkillDecorations(log, replay, graspMissiles, color, skillGrasp, 50, EffectImages.EffectSpectralGrasp);
     }
 }

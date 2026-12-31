@@ -878,6 +878,7 @@ public static class SkillIDs
     public const long SignetOfUndeathSkill = 10611;
     public const long SignetOfTheLocust = 10614;
     public const long DeadlyFeast = 10619;
+    public const long SpectralGrasp = 10620;
     public const long SignetOfSpite = 10621;
     public const long PlagueSignetBuff = 10630;
     public const long LichForm = 10631;
