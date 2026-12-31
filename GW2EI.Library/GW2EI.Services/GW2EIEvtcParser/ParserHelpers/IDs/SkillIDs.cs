@@ -3797,6 +3797,7 @@ public static class SkillIDs
     public const long SteelDivide = 62772;
     public const long CycloneTrigger = 62789;
     public const long DragonSlashForce = 62797;
+    public const long ElectricFence = 62804;
     public const long RelentlessFire = 62805;
     public const long ForerunnerOfDeath = 62811;
     public const long DeployJadeSphereFire = 62813;

@@ -866,6 +866,7 @@ internal static class ProfHelper
                 SpellbreakerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Bladesworn:
+                BladeswornHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Paragon:
                 break;
