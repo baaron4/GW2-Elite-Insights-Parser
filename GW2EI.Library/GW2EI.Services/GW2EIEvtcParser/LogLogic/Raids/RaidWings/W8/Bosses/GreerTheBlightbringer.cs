@@ -155,7 +155,20 @@ internal class GreerTheBlightbringer : MountBalrior
         CombatItem? logStartNPCUpdate = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.LogNPCUpdate);
         if (logStartNPCUpdate != null)
         {
-            startToUse = GetEnterCombatTime(logData, agentData, combatData, logStartNPCUpdate.Time, [(int)TargetID.Greer, (int)TargetID.Gree, (int)TargetID.Reeg], logStartNPCUpdate.DstAgent);
+            var greer = GetLogStartNPCUpdateMatchingAgent(agentData, logStartNPCUpdate.Time, (int)TargetID.Greer, logStartNPCUpdate.DstAgent);
+            var gree = agentData.GetStableSpeciesByID(TargetID.Gree).FirstOrDefault(x => x.InAwareTimes(greer));
+            var reeg = agentData.GetStableSpeciesByID(TargetID.Reeg).FirstOrDefault(x => x.InAwareTimes(greer));
+            if (gree == null || reeg == null)
+            {
+                CombatItem? firstDamageEvent = combatData.FirstOrDefault(x => (x.SrcMatchesAgent(greer) || x.DstMatchesAgent(greer)) && x.IsNonZeroDamageEvent() && x.Time >= logStartNPCUpdate.Time - ParserHelper.ServerDelayConstant);
+                if (firstDamageEvent == null)
+                {
+                    // No reeg or gree, no damage events for greer, use log end as offset as encounter did not actually ever start
+                    return logData.EvtcLogEnd;
+                }
+                return greer.FirstAware;
+            }
+            return Math.Min(gree.FirstAware, reeg.FirstAware);
         }
         return startToUse;
     }

@@ -72,13 +72,15 @@ internal class MountBalriorInstance : MountBalrior
             foreach (var greer in greers)
             {
                 offset++;
-                // TBC
-                var enterCombat = log.CombatData.GetEnterCombatEvents(greer.AgentItem).FirstOrDefault();
-                if (enterCombat == null && !log.CombatData.GetDamageTakenData(greer.AgentItem).Any(x => x.HealthDamage > 0 && x.CreditedFrom.IsPlayer))
+                var greeOrReeg = greeAndRegs.FirstOrDefault(x => x.InAwareTimes(greer));
+                var firstDamage = log.CombatData.GetDamageTakenData(greer.AgentItem).FirstOrDefault(x => x.HealthDamage > 0 && x.CreditedFrom.IsPlayer);
+                if (firstDamage == null && greeOrReeg == null)
                 {
+                    // No damage and no adds, skip this encounter
                     continue;
                 }
-                long start = enterCombat != null ? enterCombat.Time : greer.FirstAware;
+                // Start is either first aware of gree or reeg or first aware of greer (if no adds but damage)
+                long start = greeOrReeg != null ? greeOrReeg.FirstAware : greer.FirstAware;
                 bool success = false;
                 long end = greer.LastAware;
                 if (chest != null && chest.InAwareTimes(end - 500, end + 500))

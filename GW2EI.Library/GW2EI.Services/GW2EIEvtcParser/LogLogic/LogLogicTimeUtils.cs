@@ -56,17 +56,22 @@ internal static class LogLogicTimeUtils
         return mainTarget.FirstAware;
     }
 
+    internal static AgentItem GetLogStartNPCUpdateMatchingAgent(AgentData agentData, long upperLimit, int id, ulong agent)
+    {
+        return agentData.GetStableSpeciesByIDAndAgent(id, agent).FirstOrDefault() ?? // check for targeted agent, on old logs agent will be 0, defaulting to a simple first or default on complete list of species id
+                                agentData.GetStableSpeciesByID(id).FirstOrDefault(x => x.InAwareTimes(upperLimit)) ?? // check for aware species id
+                                agentData.GetStableSpeciesByID(id).FirstOrDefault(x => x.FirstAware > upperLimit) ?? // check for species id aware after event
+                                throw new MissingKeyActorsException("Main target not found");
+    }
+
     internal static long GetEnterCombatTime(LogData logData, AgentData agentData, IReadOnlyList<CombatItem> combatData, long upperLimit, int[] ids, ulong agent)
     {
         long start = long.MaxValue;
         foreach (int id in ids)
         {
-            AgentItem target = agentData.GetStableSpeciesByIDAndAgent(id, agent).FirstOrDefault() ?? // check for targeted agent, on old logs agent will be 0, defaulting to a simple first or default on complete list of species id
-                                agentData.GetStableSpeciesByID(id).FirstOrDefault(x => x.InAwareTimes(upperLimit)) ?? // check for aware species id
-                                agentData.GetStableSpeciesByID(id).FirstOrDefault(x => x.FirstAware > upperLimit) ?? // check for species id aware after event
-                                throw new MissingKeyActorsException("Main target not found");
-            upperLimit = GetPostLogStartNPCUpdateDamageEventTime(logData, agentData, combatData, upperLimit, target);
-            CombatItem? enterCombat = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.EnterCombat && x.SrcMatchesAgent(target) && x.Time <= upperLimit + ParserHelper.TimeThresholdConstant);
+            AgentItem target = GetLogStartNPCUpdateMatchingAgent(agentData, upperLimit, id, agent);
+            long targetUpperLimit = GetPostLogStartNPCUpdateDamageEventTime(logData, agentData, combatData, upperLimit, target);
+            CombatItem? enterCombat = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.EnterCombat && x.SrcMatchesAgent(target) && x.Time <= targetUpperLimit + ParserHelper.TimeThresholdConstant);
             if (enterCombat != null)
             {
                 CombatItem? exitCombat = combatData.FirstOrDefault(x => x.IsStateChange == StateChange.ExitCombat && x.SrcMatchesAgent(target) && x.Time <= enterCombat.Time);
