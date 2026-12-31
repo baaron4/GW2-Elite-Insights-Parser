@@ -384,6 +384,9 @@ public static class EffectGUIDs
     public static readonly Guid GuardianSolarStormSpearImpact = new("928509D0D350234EA86589063083FEB0"); // duration 0 - player src
     public static readonly Guid GuardianEmpower1 = new("124CBEBD2272D04999CEACBA67FD9A6B"); // Duration 5000 - Around Dst - Starts on cast time
     public static readonly Guid GuardianEmpower2 = new("44CFDE741F85CB47A88529C0F547400E"); // Duration 0 - Around Dst - Pulsing effect
+    public static readonly Guid GuardianPurgingFlamesAoE = new("5CAF9E12D9D15F4BABA7EB764FA72560"); // duration 5000
+    public static readonly Guid GuardianPurgingFlamesPulses = new("C3A1B904266A254292C3441CF7E36FFB"); // duration 0 - default duration 2000
+    public static readonly Guid GuardianHallowedGround = new("4C49A14F1C347F4F9BE52B19C5CA094B"); // duration 8000
     public static readonly Guid FirebrandValiantBulwark = new("1430A107F74F164387668DE2744A1528");
     public static readonly Guid FirebrandStalwartStand1 = new("E20B6672FDCE57409B229DB152BF2286"); // duration 4000
     public static readonly Guid FirebrandStalwartStand2 = new("CA4F198982BFD44180D63EB043F9F710"); // duration 4000

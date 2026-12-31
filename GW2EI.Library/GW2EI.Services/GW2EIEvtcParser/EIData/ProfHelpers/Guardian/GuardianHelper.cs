@@ -564,6 +564,36 @@ internal static class GuardianHelper
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 180, EffectImages.EffectSymbolOfLuminance);
             }
         }
+
+        // Purging Flames
+        var purgingFlames = new SkillModeDescriptor(player, Spec.Guardian, GuardianPurgingFlames, SkillModeCategory.Cleanse);
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.GuardianPurgingFlamesAoE, out var purgingFlamesAoEs))
+        {
+            foreach (EffectEvent effect in purgingFlamesAoEs)
+            {
+                lifespan = effect.ComputeLifespan(log, 5000);
+                AddCircleSkillDecoration(replay, effect, color, purgingFlames, lifespan, 180, EffectImages.EffectPurgingFlames);
+            }
+        }
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.GuardianPurgingFlamesPulses, out var purgingFlamesPulses))
+        {
+            foreach (EffectEvent effect in purgingFlamesPulses)
+            {
+                lifespan = effect.ComputeLifespan(log, 2000);
+                replay.Decorations.Add(new CircleDecoration(180, lifespan, color, 0.5, new PositionConnector(effect.Position)).UsingFilled(false).UsingGrowingEnd(lifespan.end).UsingSkillMode(purgingFlames));
+            }
+        }
+
+        // Hallowed Ground
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.GuardianHallowedGround, out var hallowedGround))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Guardian, HallowedGround, SkillModeCategory.ImportantBuffs);
+            foreach (EffectEvent effect in hallowedGround)
+            {
+                lifespan = effect.ComputeLifespan(log, 8000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectHallowedGround);
+            }
+        }
     }
 
     internal static void AddSymbolDecorations(PlayerActor player, ParsedEvtcLog log, CombatReplay replay, SkillModeDescriptor skill, (Guid regular, Guid large) effects, long duration, string icon)

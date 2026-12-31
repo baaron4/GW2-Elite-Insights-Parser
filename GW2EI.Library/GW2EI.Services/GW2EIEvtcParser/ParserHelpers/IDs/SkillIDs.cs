@@ -392,6 +392,7 @@ public static class SkillIDs
     public const long POV_AegisTimer = 9177; // guardian passive aegis
     public const long ShieldOfTheAvenger = 9182;
     public const long ShieldOfTheAvengerSomething = 9183;
+    public const long GuardianPurgingFlames = 9187;
     public const long SymbolOfSpears = 9192;
     public const long RingOfWarding = 9195;
     public const long SymbolOfLight = 9208;
@@ -409,6 +410,7 @@ public static class SkillIDs
     public const long JudgesIntervention = 9247;
     public const long ContemplationOfPurity = 9248;
     public const long WallOfReflection = 9251;
+    public const long HallowedGround = 9253;
     public const long RenewedFocus = 9255;
     public const long ReinforcedArmor = 9283;
     public const long FlameBlast_SigilOfFire = 9284; // Minor, Major and Superior use the same skill, different sigil cooldown
