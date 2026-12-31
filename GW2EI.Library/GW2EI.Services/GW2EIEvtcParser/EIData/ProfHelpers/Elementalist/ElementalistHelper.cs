@@ -469,7 +469,7 @@ internal static class ElementalistHelper
             var skill = new SkillModeDescriptor(player, Spec.Elementalist, Updraft, SkillModeCategory.CC);
             foreach (EffectEvent effect in updrafts)
             {
-                lifespan = effect.ComputeLifespan(log, 750);                
+                lifespan = effect.ComputeLifespan(log, 750);
                 var (circle, icon) = GetCircleSkillDecoration(effect, color, skill, lifespan, 240, EffectImages.EffectUpdraft, 0.3, false);
                 replay.Decorations.AddWithGrowing(circle, lifespan.end, true);
                 replay.Decorations.Add(icon);
