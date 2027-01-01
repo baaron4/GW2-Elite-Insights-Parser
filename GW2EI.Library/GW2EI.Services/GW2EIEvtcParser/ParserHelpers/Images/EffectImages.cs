@@ -161,6 +161,9 @@ internal static class EffectImages
     internal const string EffectHallowedGround = "https://i.imgur.com/kEztpji.png";
     internal const string EffectSpectralGrasp = "https://i.imgur.com/4ZnpE84.png";
     internal const string EffectElectricFence = "https://i.imgur.com/nFLgGOw.png";
+    internal const string EffectTimeWarp = "https://i.imgur.com/iIVQD69.png";
+    internal const string EffectWellOfPower = "https://i.imgur.com/WYLUmMq.png";
+    internal const string EffectSeedOfLife = "https://i.imgur.com/vuHhJOa.png";
 }
 
 #pragma warning restore CA1823 // Unused field

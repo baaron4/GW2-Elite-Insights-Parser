@@ -835,6 +835,7 @@ public static class SkillIDs
     public const long MindStabSwordClone = 10299;
     public const long Feedback = 10302;
     public const long PhaseRetreat = 10310;
+    public const long TimeWarp = 10311;
     public const long StabSpearClone = 10319;
     public const long JabSpearClone = 10320;
     public const long PhantasmalWhalersVolley = 10330;
@@ -874,6 +875,7 @@ public static class SkillIDs
     public const long Epidemic = 10606;
     public const long WellOfDarkness = 10607;
     public const long SpectralRing = 10608;
+    public const long WellOfPower = 10609;
     public const long SignetOfUndeathBuff = 10610;
     public const long SignetOfUndeathSkill = 10611;
     public const long SignetOfTheLocust = 10614;

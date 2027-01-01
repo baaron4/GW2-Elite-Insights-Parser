@@ -649,5 +649,16 @@ internal static class MesmerHelper
                 AddCircleSkillDecoration(replay, effect, color, skillDamage, lifespanDamage, 240, EffectImages.EffectChaosStorm);
             }
         }
+
+        // Time Warp
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.MesmerTimeWarp2, out var timeWarp))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Mesmer, TimeWarp, SkillModeCategory.ImportantBuffs);
+            foreach (EffectEvent effect in timeWarp)
+            {
+                lifespan = effect.ComputeDynamicLifespan(log, 5000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectTimeWarp);
+            }
+        }
     }
 }

@@ -261,46 +261,19 @@ internal static class NecromancerHelper
         Color color = Colors.Necromancer;
         (long start, long end) lifespan;
 
-        // Well of Blood
-        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerWellOfBlood, out var wellOfBloods))
-        {
-            var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfBlood, SkillModeCategory.Heal);
-            foreach (EffectEvent effect in wellOfBloods)
-            {
-                lifespan = effect.ComputeLifespan(log, 5000);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfBlood);
-            }
-        }
-        // Well of Suffering
-        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerWellOfSuffering, out var wellOfSufferings))
-        {
-            var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfSuffering);
-            foreach (EffectEvent effect in wellOfSufferings)
-            {
-                lifespan = effect.ComputeLifespan(log, 6000);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfSuffering);
-            }
-        }
-        // Well of Darkness
-        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerWellOfDarkness, out var wellOfDarknesses))
-        {
-            var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfDarkness);
-            foreach (EffectEvent effect in wellOfDarknesses)
-            {
-                lifespan = effect.ComputeLifespan(log, 5000);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfDarkness);
-            }
-        }
-        // Well of Corruption
-        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerWellOfCorruption, out var wellOfCorruptions))
-        {
-            var skill = new SkillModeDescriptor(player, Spec.Necromancer, WellOfCorruption);
-            foreach (EffectEvent effect in wellOfCorruptions)
-            {
-                lifespan = effect.ComputeLifespan(log, 5000);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectWellOfCorruption);
-            }
-        }
+        // Wells
+        var wellOfBlood = new SkillModeDescriptor(player, Spec.Necromancer, WellOfBlood, SkillModeCategory.Heal);
+        var wellOfSuffering = new SkillModeDescriptor(player, Spec.Necromancer, WellOfSuffering);
+        var wellOfDarkness = new SkillModeDescriptor(player, Spec.Necromancer, WellOfDarkness);
+        var wellOfCorruption = new SkillModeDescriptor(player, Spec.Necromancer, WellOfCorruption, SkillModeCategory.Strip);
+        var wellOfPower = new SkillModeDescriptor(player, Spec.Necromancer, WellOfPower, SkillModeCategory.Cleanse);
+
+        AddWellsDecorations(log, replay, player, EffectGUIDs.NecromancerWellOfBlood, wellOfBlood, color, EffectImages.EffectWellOfBlood, 5000);
+        AddWellsDecorations(log, replay, player, EffectGUIDs.NecromancerWellOfSuffering, wellOfSuffering, color, EffectImages.EffectWellOfSuffering, 6000);
+        AddWellsDecorations(log, replay, player, EffectGUIDs.NecromancerWellOfDarkness, wellOfDarkness, color, EffectImages.EffectWellOfDarkness, 5000);
+        AddWellsDecorations(log, replay, player, EffectGUIDs.NecromancerWellOfCorruption, wellOfCorruption, color, EffectImages.EffectWellOfCorruption, 5000);
+        AddWellsDecorations(log, replay, player, EffectGUIDs.NecromancerWellOfPower, wellOfPower, color, EffectImages.EffectWellOfPower, 5000);
+        
         // Corrosive Poison Cloud
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.NecromancerCorrosivePoisonCloud, out var poisonClouds))
         {
@@ -461,5 +434,17 @@ internal static class NecromancerHelper
         var graspMissiles = log.CombatData.GetMissileEventsBySrcBySkillID(player.AgentItem, SpectralGrasp);
         var skillGrasp = new SkillModeDescriptor(player, Spec.Necromancer, SpectralGrasp, SkillModeCategory.CC);
         AddNonHomingMissileSkillDecorations(log, replay, graspMissiles, color, skillGrasp, 50, EffectImages.EffectSpectralGrasp);
+    }
+
+    private static void AddWellsDecorations(ParsedEvtcLog log, CombatReplay replay, PlayerActor player, Guid effectGuid, SkillModeDescriptor skill, Color color, string image, long effectDuration)
+    {
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effectGuid, out var effects))
+        {
+            foreach (EffectEvent effect in effects)
+            {
+                (long start, long end) lifespan = effect.ComputeLifespan(log, effectDuration);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, image);
+            }
+        }
     }
 }

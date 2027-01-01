@@ -98,6 +98,8 @@ public static class EffectGUIDs
     public static readonly Guid MesmerChaosArmorGround = new("731F6451C6C9874DA629D92C355194F0"); // 2000ms duration, by agent on ground
     public static readonly Guid MesmerChaosStorm1 = new("921F3521FB79F240B1A8F7EC855F8DF9"); // 5000ms duration
     public static readonly Guid MesmerChaosStorm2 = new("EFB9CDA30AEBC744B9D377A99BEBC0B2"); // Collides with Necromancer marks, Engineer Spear Devastator
+    public static readonly Guid MesmerTimeWarp1 = new("13A1A10C54240746B27F35DDB74A827B"); // duration 0
+    public static readonly Guid MesmerTimeWarp2 = new("1A9180A85FDB9D4A9EC3CB9EAD70ECAB"); // duration 5000
     public static readonly Guid ChronomancerSeizeTheMomentShatter = new("4C7A5E148F7FD642B34EE4996DDCBBAB"); // This seems to happen everytime split second, rewinder, time sink or continuum split are cast under SeizeTheMoment
     public static readonly Guid ChronomancerSplitSecond = new("C035166E3E4C414ABE640F47797D9B4A"); // this is also triggered by the clones while being sourced to the chrono
     public static readonly Guid ChronomancerRewinder = new("DC1C8A043ADCD24B9458688A792B04BA"); // this is also triggered by the clones while being sourced to the chrono
@@ -170,6 +172,7 @@ public static class EffectGUIDs
     public static readonly Guid NecromancerWellOfSuffering = new("E24BA6F2CCB8374CB7F5BE829BC7228E");
     public static readonly Guid NecromancerWellOfDarkness = new("824EF999A0B6D14D9AC2EC843C6984D5");
     public static readonly Guid NecromancerWellOfCorruption = new("FF96BAE8EC4D5A4CBF6E13C15649F3DA");
+    public static readonly Guid NecromancerWellOfPower = new("820C1A58FC266C41806B5D4E0AC08B9F"); // duration 5000
     public static readonly Guid NecromancerCorrosivePoisonCloud = new("68D13E0EBB247A40B2F131B2C729443E");
     public static readonly Guid NecromancerPlaguelands = new("883D5C97F3673843A8423D01B97ED78F");
     public static readonly Guid NecromancerPlaguelandsPulse1 = new("7E12B3B1896BC748AE50333267CDBFB9");
@@ -500,8 +503,8 @@ public static class EffectGUIDs
     public static readonly Guid RangerHealingSpringActive = new("4B67AD5794D7824EABB0C6BDBB90FFB5"); // has owner, duration 5000
     public static readonly Guid DruidGlyphOfEquality = new("9B8A1BE554450B4899B64F7579DF0A8C");
     public static readonly Guid DruidGlyphOfEqualityCA = new("74870558C43E4747955C573CAAC630A7");
-    public static readonly Guid DruidSeedOfLife = new("19C4FA17A38E7E4780722799B48BF2BE"); // has owner
-    public static readonly Guid DruidSeedOfLifeBlossom = new("666BCBD61F72E042B08EFE1C62555245"); // has owner, ~720ms delayed
+    public static readonly Guid DruidSeedOfLife = new("19C4FA17A38E7E4780722799B48BF2BE"); // has owner - duration 990
+    public static readonly Guid DruidSeedOfLifeBlossom = new("666BCBD61F72E042B08EFE1C62555245"); // has owner, ~720ms delayed - default duration 333.33334
     public static readonly Guid DruidSublimeConversion1 = new("5707A4A2BFFAD048BBDEC9CA0F2A61E1");
     public static readonly Guid DruidSublimeConversion2 = new("2F74AC468871444BB66AF5D8B25EC870");
     public static readonly Guid DruidGlyphOfTheStars = new("84BD2B25ADE2E34C8E8B508283BE8077");
