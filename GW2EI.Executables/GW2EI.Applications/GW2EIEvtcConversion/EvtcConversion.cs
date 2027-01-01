@@ -552,7 +552,7 @@ public sealed class EvtcConversion
         Console.WriteLine("     2: for evtc.zip.");
         Console.WriteLine("     3: for zevtc.");
         Console.WriteLine("     4: for evtc.br.");
-        Console.WriteLine("all: for all supported formats.");
+        Console.WriteLine("     all: for all supported formats.");
         Console.WriteLine("-output_format [format] : mandatory argument, indicates which format to convert to. In:");
         Console.WriteLine("     1: for evtc.");
         Console.WriteLine("     2: for evtc.zip.");
