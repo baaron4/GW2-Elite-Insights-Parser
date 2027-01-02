@@ -11,17 +11,18 @@
                 </li>
             </ul>
             <div v-if="showNormalPhases && !isTouchDevice" class="d-flex">
-                <a href="#" class="dropdown-toggle mx-auto" data-toggle="dropdown" title="Phase Selector">
-                    {{ selectedPhase && !selectedPhase.breakbarPhase ? getPhaseName(selectedPhase) : 'Phase Selector' }}
-                    <span class="caret"></span>
-                </a>
-                <ul class="dropdown-menu p-2 font-weight-normal scrollabledropdown wd-200px">
-                    <li v-for="(phase, index) in normalPhases" class="phase-selector-item" :class="{ 'active': selectedPhase === phase }"
-                        @click="updatePhaseTime(phase)"
-                        :data-original-title="phase.durationS + ' seconds <br /> Start: ' + phase.start + '<br /> End: ' + phase.end">
-                        {{ getPhaseName(phase) }}
-                    </li>
-                </ul>
+                <div class="dropdown mx-auto">
+                    <button type="button" class="form-control d-inline w-auto h-auto dropdown-toggle" data-toggle="dropdown" title="Phase Selector">
+                        {{ selectedPhase && !selectedPhase.breakbarPhase ? getPhaseName(selectedPhase) : 'Phase Selector' }}
+                    </button>
+                    <ul class="dropdown-menu p-2 font-weight-normal scrollabledropdown wd-200px">
+                        <li v-for="(phase, index) in normalPhases" class="phase-selector-item" :class="{ 'active': selectedPhase === phase }"
+                            @click="updatePhaseTime(phase)"
+                            :data-original-title="phase.durationS + ' seconds <br /> Start: ' + phase.start + '<br /> End: ' + phase.end">
+                            {{ getPhaseName(phase) }}
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
         <div class="d-flex mt-1">
