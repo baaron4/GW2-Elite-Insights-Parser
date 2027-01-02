@@ -1,8 +1,10 @@
-﻿using GW2EIEvtcParser.ParserHelpers;
+﻿using GW2EIEvtcParser.ParsedData;
+using GW2EIEvtcParser.ParserHelpers;
 using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.DamageModifierIDs;
 using static GW2EIEvtcParser.EIData.Buff;
 using static GW2EIEvtcParser.EIData.DamageModifiersUtils;
+using static GW2EIEvtcParser.EIData.ProfHelper;
 using static GW2EIEvtcParser.ParserHelper;
 using static GW2EIEvtcParser.SkillIDs;
 
@@ -77,4 +79,19 @@ internal static class BerserkerHelper
         new Buff("Heat the Soul", HeatTheSoulBuff, Source.Berserker, BuffClassification.Other, TraitImages.HeatTheSoul),
     ];
 
+    internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
+    {
+        Color color = Colors.Warrior;
+        (long start, long end) lifespan;
+
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.BerserkerScorchedEarth, out var scorchedEarth))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Berserker, ScorchedEarth);
+            foreach (EffectEvent effect in scorchedEarth)
+            {
+                lifespan = effect.ComputeLifespan(log, 4706);
+                AddSquareSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectScorchedEarth);
+            }
+        }
+    }
 }

@@ -29,13 +29,13 @@ internal static class ThiefHelper
         new BuffGiveCastFinder(SpiderVenomSkill,SpiderVenomBuff).
             UsingChecker((evt, combatData, agentData, skillData) => !evt.To.Is(evt.By) || Math.Abs(evt.AppliedDuration - 24000) < ServerDelayConstant)
             .UsingNotAccurate(), // same id as leeching venom trait?
-        new EffectCastFinder(Pitfall, EffectGUIDs.ThiefPitfallAoE)
+        new EffectCastFinder(Pitfall, EffectGUIDs.ThiefPitfall2)
             .UsingSrcBaseSpecChecker(Spec.Thief),
         new EffectCastFinder(ThousandNeedles, EffectGUIDs.EnemyAoE240)
-            .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.ThiefThousandNeedlesAoE1, 280, 20)
-            .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.ThiefThousandNeedlesAoE2, 280, 20)
+            .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.ThiefThousandNeedles1, 280, 20)
+            .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.ThiefThousandNeedles2, 280, 20)
             .UsingSrcBaseSpecChecker(Spec.Thief),
-        new EffectCastFinder(SealArea, EffectGUIDs.ThiefSealAreaAoE)
+        new EffectCastFinder(SealArea, EffectGUIDs.ThiefSealArea)
             .UsingSrcBaseSpecChecker(Spec.Thief),
         new BuffGainCastFinder(ShadowPortal, ShadowPortalOpenedBuff),
         new EffectCastFinderByDst(InfiltratorsSignetSkill, EffectGUIDs.ThiefInfiltratorsSignet1)
@@ -233,7 +233,7 @@ internal static class ThiefHelper
         Color color = Colors.Thief;
         (long start, long end) lifespan;
 
-        // Shadow Portal locations
+        // Prepare Shadow Portal
         var entranceDecorations = new List<AttachedDecoration>();
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowPortalActiveEntrance, out var shadowPortalActiveEntrance))
         {
@@ -244,6 +244,8 @@ internal static class ThiefHelper
                 AddCircleSkillDecoration(replay, enter, color, skill, lifespan, 90, EffectImages.PortalShadowPortalPrepare, 0.5, true);
             }
         }
+
+        // Shadow Portal
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowPortalActiveExit, out var shadowPortalActiveExit))
         {
             foreach (EffectEvent exit in shadowPortalActiveExit)
@@ -261,16 +263,21 @@ internal static class ThiefHelper
             }
         }
 
-        // Seal Area
-        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefSealAreaAoE, out var sealAreaAoEs))
-        {
-            var skill = new SkillModeDescriptor(player, Spec.Thief, SealArea, SkillModeCategory.ProjectileManagement | SkillModeCategory.CC);
-            foreach (EffectEvent effect in sealAreaAoEs)
-            {
-                lifespan = effect.ComputeLifespan(log, 8000);
-                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectSealArea);
-            }
-        }
+        var prepSealArea = new SkillModeDescriptor(player, Spec.Thief, PrepareSealArea);
+        var sealArea = new SkillModeDescriptor(player, Spec.Thief, SealArea, SkillModeCategory.ProjectileManagement | SkillModeCategory.CC);
+        var prepPitfall = new SkillModeDescriptor(player, Spec.Thief, PreparePitfall);
+        var pitfall = new SkillModeDescriptor(player, Spec.Thief, PitfallSkill, SkillModeCategory.CC);
+        var prepThousandNeedles = new SkillModeDescriptor(player, Spec.Thief, PrepareThousandNeedles);
+        var thousandNeedles = new SkillModeDescriptor(player, Spec.Thief, ThousandNeedles, SkillModeCategory.CC);
+
+        AddPreparationDecorations(log, player, replay, prepSealArea, color, EffectGUIDs.ThiefPrepareSealArea, EffectImages.EffectPrepareSealArea, 300000);
+        AddPreparationDecorations(log, player, replay, prepPitfall, color, EffectGUIDs.ThiefPreparePitfall, EffectImages.EffectPreparePitfall, 300000);
+        AddPreparationDecorations(log, player, replay, prepThousandNeedles, color, EffectGUIDs.ThiefPrepareThousandNeedles, EffectImages.EffectPrepareThousandNeedles, 300000);
+        // Activations
+        AddPreparationDecorations(log, player, replay, sealArea, color, EffectGUIDs.ThiefSealArea, EffectImages.EffectSealArea, 8000);
+        AddPreparationDecorations(log, player, replay, pitfall, color, EffectGUIDs.ThiefPitfall2, EffectImages.EffectPitfall, 4000);
+        AddPreparationDecorations(log, player, replay, thousandNeedles, color, EffectGUIDs.ThiefThousandNeedles2, EffectImages.EffectThousandNeedles, 8000);
+
         // Shadow Refuge
         if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowRefuge, out var shadowRefuges))
         {
@@ -281,5 +288,41 @@ internal static class ThiefHelper
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectShadowRefuge);
             }
         }
+
+        // Shadowstep
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefShadowstep, out var shadowstep))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Thief, Shadowstep);
+            foreach (EffectEvent effect in shadowstep)
+            {
+                lifespan = effect.ComputeDynamicLifespan(log, 15000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 120, EffectImages.EffectShadowstep);
+            }
+        }
+
+        // Choking Gas
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.ThiefChokingGas, out var chokingGas))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Thief, ChokingGas, SkillModeCategory.CC);
+            foreach (EffectEvent effect in chokingGas)
+            {
+                lifespan = effect.ComputeLifespan(log, 3000);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectChokingGas);
+            }
+        }
     }
+
+    private static void AddPreparationDecorations(ParsedEvtcLog log, PlayerActor player, CombatReplay replay, SkillModeDescriptor skill, Color color, Guid effectGuid, string image, long effectDuration)
+    {
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, effectGuid, out var effects))
+        {
+            foreach (EffectEvent effect in effects)
+            {
+                (long start, long end) lifespan = effect.ComputeDynamicLifespan(log, effectDuration);
+                float iconOpacity = skill.SkillID == SealArea || skill.SkillID == Pitfall || skill.SkillID == ThousandNeedles ? 0.7f : 0.5f;
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, image, 0.5, false, iconOpacity);
+            }
+        }
+    }
+
 }

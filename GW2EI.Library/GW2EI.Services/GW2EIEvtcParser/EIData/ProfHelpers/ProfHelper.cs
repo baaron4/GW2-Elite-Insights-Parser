@@ -753,7 +753,12 @@ internal static class ProfHelper
                 break;
             // Guardian
             case Spec.Guardian:
+                GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Dragonhunter:
+                GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                DragonhunterHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Willbender:
                 GuardianHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
@@ -786,8 +791,11 @@ internal static class ProfHelper
                 break;
             // Necromancer
             case Spec.Necromancer:
+                NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Reaper:
                 NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                ReaperHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Scourge:
                 NecromancerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
@@ -831,7 +839,12 @@ internal static class ProfHelper
                 break;
             // Thief
             case Spec.Thief:
+                ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Daredevil:
+                ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                DaredevilHelper.ComputeProfessionCombatReplayActors(player, log, replay);
+                break;
             case Spec.Deadeye:
                 ThiefHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
@@ -845,12 +858,15 @@ internal static class ProfHelper
                 break;
             // Warrior
             case Spec.Warrior:
+                break;
             case Spec.Berserker:
+                BerserkerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Spellbreaker:
                 SpellbreakerHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Bladesworn:
+                BladeswornHelper.ComputeProfessionCombatReplayActors(player, log, replay);
                 break;
             case Spec.Paragon:
                 break;
@@ -1081,6 +1097,31 @@ internal static class ProfHelper
         var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
         return (rectangleDec, iconDec);
     }
+
+    /// <summary>
+    /// Adds generic rectangle decoration in the shape of a square, to be used for player skills.
+    /// </summary>
+    internal static void AddSquareSkillDecoration(CombatReplay replay, EffectEvent effect, Color color, SkillModeDescriptor skill, (long start, long end) lifespan, uint length, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        var connector = new PositionConnector(effect.Position);
+        var (rectangleDec, iconDec) = GetSquareSkillDecoration(effect, color, skill, connector, lifespan, length, icon, opacity, filled, iconOpacity);
+        replay.Decorations.Add(rectangleDec);
+        replay.Decorations.Add(iconDec);
+    }
+
+    /// <summary>
+    /// Create and get a rectangle in the shape of a square and icon decorations.<br></br>
+    /// To be used for skill decorations that need to use <see cref="CombatReplayDecorationContainer"/> utilities.
+    /// </summary>
+    /// <returns>Tuple with <see cref="RectangleDecoration"/> and <see cref="IconDecoration"/>.</returns>
+    internal static (RectangleDecoration, IconDecoration) GetSquareSkillDecoration(EffectEvent effect, Color color, SkillModeDescriptor skill, PositionConnector connector, (long start, long end) lifespan, uint length, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(length * 0.75));
+        var rotationConnector = new AngleConnector(effect.Rotation.Z);
+        var rectangleDec = (RectangleDecoration)new RectangleDecoration(length, lifespan, color, opacity, connector).UsingFilled(filled).UsingRotationConnector(rotationConnector).UsingSkillMode(skill);
+        var iconDec = (IconDecoration)new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill);
+        return (rectangleDec, iconDec);
+    }
     #endregion RECTANGLE
     #region MISSILE
     /// <summary>
@@ -1104,6 +1145,30 @@ internal static class ProfHelper
         foreach (MissileEvent missileEvent in missileEvents)
         {
             AddHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
+        }
+    }
+
+    /// <summary>
+    /// Add missiles going from a Point A to Point B, supports multi launches and adds the skill image
+    /// </summary>
+    internal static void AddNonHomingMissileSkillDecoration(ParsedEvtcLog log, CombatReplay replay, MissileEvent missileEvent, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        uint size = Math.Min(CombatReplaySkillDefaultSizeInWorld, (uint)(0.75 * (2 * radius)));
+        CombatReplayDecorationContainer.AddNonHomingMissile(log, missileEvent, (_, lifespan, connector) =>
+        {
+            replay.Decorations.Add(new CircleDecoration(radius, lifespan, color, opacity, connector).UsingFilled(filled).UsingSkillMode(skill));
+            replay.Decorations.Add(new IconDecoration(icon, CombatReplaySkillDefaultSizeInPixel, size, iconOpacity, lifespan, connector).UsingSkillMode(skill));
+        });
+    }
+
+    /// <summary>
+    /// Add missiles going from a Point A to Point B, supports multi launches
+    /// </summary>
+    internal static void AddNonHomingMissileSkillDecorations(ParsedEvtcLog log, CombatReplay replay, IEnumerable<MissileEvent> missileEvents, Color color, SkillModeDescriptor skill, uint radius, string icon, double opacity = 0.5, bool filled = false, float iconOpacity = 0.5f)
+    {
+        foreach (MissileEvent missileEvent in missileEvents)
+        {
+            AddNonHomingMissileSkillDecoration(log, replay, missileEvent, color, skill, radius, icon, opacity, filled, iconOpacity);
         }
     }
     #endregion MISSILE

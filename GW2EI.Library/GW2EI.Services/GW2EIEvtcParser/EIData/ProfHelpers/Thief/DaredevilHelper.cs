@@ -5,6 +5,7 @@ using static GW2EIEvtcParser.DamageModifierIDs;
 using static GW2EIEvtcParser.EIData.Buff;
 using static GW2EIEvtcParser.EIData.DamageModifiersUtils;
 using static GW2EIEvtcParser.EIData.InstantCastFinder;
+using static GW2EIEvtcParser.EIData.ProfHelper;
 using static GW2EIEvtcParser.ParserHelper;
 using static GW2EIEvtcParser.SkillIDs;
 using static GW2EIEvtcParser.SpeciesIDs;
@@ -97,4 +98,19 @@ internal static class DaredevilHelper
         return ThievesGuild.Contains(agentItem.ID);
     }
 
+    internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
+    {
+        Color color = Colors.Thief;
+        (long start, long end) lifespan;
+
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.DaredevilImpalingLotus1, out var lotus))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Daredevil, ImpalingLotusDamage);
+            foreach (EffectEvent enter in lotus)
+            {
+                lifespan = enter.ComputeLifespan(log, 3000);
+                AddCircleSkillDecoration(replay, enter, color, skill, lifespan, 90, EffectImages.EffectImpalingLotus);
+            }
+        }
+    }
 }

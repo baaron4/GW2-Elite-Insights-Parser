@@ -114,5 +114,16 @@ internal static class DruidHelper
                 AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 360, EffectImages.EffectGlyphOfTheStarsCA);
             }
         }
+
+        // Seed of Life
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.DruidSeedOfLife, out var seedOfLife))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Druid, SeedOfLife, SkillModeCategory.Heal | SkillModeCategory.Cleanse);
+            foreach (EffectEvent effect in seedOfLife)
+            {
+                lifespan = effect.ComputeLifespan(log, 990);
+                AddCircleSkillDecoration(replay, effect, color, skill, lifespan, 240, EffectImages.EffectSeedOfLife);
+            }
+        }
     }
 }

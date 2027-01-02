@@ -141,6 +141,29 @@ internal static class EffectImages
     internal const string EffectSkrittScuffle = "https://i.imgur.com/sT8NVtY.png";
     internal const string EffectChakShield = "https://i.imgur.com/mtw1oya.png";
     internal const string EffectEpidemic = "https://i.imgur.com/P5JO6qU.png";
+    internal const string EffectPurification = "https://i.imgur.com/CFzLMEx.png";
+    internal const string EffectFragmentsOfFaith = "https://i.imgur.com/kcp5W24.png";
+    internal const string EffectLightsJudgment = "https://i.imgur.com/OPS817J.png";
+    internal const string EffectTestOfFaith = "https://i.imgur.com/ccZPwUf.png";
+    internal const string EffectProcessionOfBlades = "https://i.imgur.com/ZzMX4xa.png";
+    internal const string EffectDragonsMaw = "https://i.imgur.com/BeMlDm1.png";
+    internal const string EffectScorchedEarth = "https://i.imgur.com/jH0b1Au.png";
+    internal const string EffectPrepareSealArea = "https://i.imgur.com/JNV0yeo.png";
+    internal const string EffectPreparePitfall = "https://i.imgur.com/1jcTiNU.png";
+    internal const string EffectPitfall = "https://i.imgur.com/zfuVCR2.png";
+    internal const string EffectPrepareThousandNeedles = "https://i.imgur.com/61N93zk.png";
+    internal const string EffectThousandNeedles = "https://i.imgur.com/4db1FTF.png";
+    internal const string EffectImpalingLotus = "https://i.imgur.com/evkaAEr.png";
+    internal const string EffectExecutionersScythe = "https://i.imgur.com/5myPrdd.png";
+    internal const string EffectShadowstep = "https://i.imgur.com/rZ3Eb0F.png";
+    internal const string EffectChokingGas = "https://i.imgur.com/12lMteC.png";
+    internal const string EffectPurgingFlames = "https://i.imgur.com/kbX7nc0.png";
+    internal const string EffectHallowedGround = "https://i.imgur.com/kEztpji.png";
+    internal const string EffectSpectralGrasp = "https://i.imgur.com/4ZnpE84.png";
+    internal const string EffectElectricFence = "https://i.imgur.com/nFLgGOw.png";
+    internal const string EffectTimeWarp = "https://i.imgur.com/iIVQD69.png";
+    internal const string EffectWellOfPower = "https://i.imgur.com/WYLUmMq.png";
+    internal const string EffectSeedOfLife = "https://i.imgur.com/vuHhJOa.png";
 }
 
 #pragma warning restore CA1823 // Unused field

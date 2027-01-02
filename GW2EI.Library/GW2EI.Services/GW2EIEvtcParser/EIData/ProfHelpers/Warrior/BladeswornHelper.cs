@@ -4,6 +4,8 @@ using static GW2EIEvtcParser.ArcDPSEnums;
 using static GW2EIEvtcParser.DamageModifierIDs;
 using static GW2EIEvtcParser.EIData.Buff;
 using static GW2EIEvtcParser.EIData.DamageModifiersUtils;
+using static GW2EIEvtcParser.EIData.ProfHelper;
+using static GW2EIEvtcParser.EIData.SkillModeDescriptor;
 using static GW2EIEvtcParser.ParserHelper;
 using static GW2EIEvtcParser.SkillIDs;
 
@@ -85,4 +87,21 @@ internal static class BladeswornHelper
         new Buff("Supercharged Cartridges", SuperchargedCartridges, Source.Bladesworn, BuffClassification.Other, SkillImages.OverchargedCartridges)
             .WithBuilds(GW2Builds.July2026Balance),
     ];
+
+    internal static void ComputeProfessionCombatReplayActors(PlayerActor player, ParsedEvtcLog log, CombatReplay replay)
+    {
+        Color color = Colors.Warrior;
+        (long start, long end) lifespan;
+
+        // Electric Fence
+        if (log.CombatData.TryGetEffectEventsBySrcWithGUID(player.AgentItem, EffectGUIDs.BladeswornElectricFence, out var electricFence))
+        {
+            var skill = new SkillModeDescriptor(player, Spec.Bladesworn, ElectricFence, SkillModeCategory.ProjectileManagement);
+            foreach (EffectEvent effect in electricFence)
+            {
+                lifespan = effect.ComputeDynamicLifespan(log, effect.Duration);
+                AddRectangleSkillDecoration(replay, effect, color, skill, lifespan, 500, 70, EffectImages.EffectElectricFence);
+            }
+        }
+    }
 }

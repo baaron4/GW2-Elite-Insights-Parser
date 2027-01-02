@@ -392,6 +392,7 @@ public static class SkillIDs
     public const long POV_AegisTimer = 9177; // guardian passive aegis
     public const long ShieldOfTheAvenger = 9182;
     public const long ShieldOfTheAvengerSomething = 9183;
+    public const long GuardianPurgingFlames = 9187;
     public const long SymbolOfSpears = 9192;
     public const long RingOfWarding = 9195;
     public const long SymbolOfLight = 9208;
@@ -409,6 +410,7 @@ public static class SkillIDs
     public const long JudgesIntervention = 9247;
     public const long ContemplationOfPurity = 9248;
     public const long WallOfReflection = 9251;
+    public const long HallowedGround = 9253;
     public const long RenewedFocus = 9255;
     public const long ReinforcedArmor = 9283;
     public const long FlameBlast_SigilOfFire = 9284; // Minor, Major and Superior use the same skill, different sigil cooldown
@@ -833,6 +835,7 @@ public static class SkillIDs
     public const long MindStabSwordClone = 10299;
     public const long Feedback = 10302;
     public const long PhaseRetreat = 10310;
+    public const long TimeWarp = 10311;
     public const long StabSpearClone = 10319;
     public const long JabSpearClone = 10320;
     public const long PhantasmalWhalersVolley = 10330;
@@ -872,10 +875,12 @@ public static class SkillIDs
     public const long Epidemic = 10606;
     public const long WellOfDarkness = 10607;
     public const long SpectralRing = 10608;
+    public const long WellOfPower = 10609;
     public const long SignetOfUndeathBuff = 10610;
     public const long SignetOfUndeathSkill = 10611;
     public const long SignetOfTheLocust = 10614;
     public const long DeadlyFeast = 10619;
+    public const long SpectralGrasp = 10620;
     public const long SignetOfSpite = 10621;
     public const long PlagueSignetBuff = 10630;
     public const long LichForm = 10631;
@@ -1060,6 +1065,8 @@ public static class SkillIDs
     public const long InfiltratorsStrike = 13015;
     public const long Stealth = 13017;
     public const long ScoprionWire = 13020;
+    public const long ChokingGas = 13024;
+    public const long PrepareThousandNeedles = 13026;
     public const long SpiderVenomBuff = 13036;
     public const long SpiderVenomSkill = 13037;
     public const long PrepareShadowPortal = 13038;
@@ -1070,6 +1077,8 @@ public static class SkillIDs
     public const long ShadowStrike = 13051;
     public const long SkaleVenomBuff = 13054;
     public const long SkaleVenomSkill = 13055;
+    public const long PrepareSealArea = 13056;
+    public const long PreparePitfall = 13057;
     public const long SignetOfShadowsBuff = 13059;
     public const long SignetOfShadowsSkill = 13060;
     public const long SignetOfAgilityBuff = 13061;
@@ -1714,9 +1723,11 @@ public static class SkillIDs
     public const long ShieldOfCourageActive = 29906;
     public const long WeakeningCharge = 29911;
     public const long ChronophantasmaBuff = 29913; // Buff on the first phantasm summoned
+    public const long ScorchedEarth = 29923;
     public const long InfusingTerrorSkill = 29958;
     public const long HealingPrism = 29997;
     public const long ImpairingDaggersHit3 = 30017;
+    public const long Purification = 30025;
     public const long DefenseField = 30027;
     public const long EyeOfTheStormShout = 30047;
     public const long ReapersFrostExecutionersScythe = 30070;
@@ -1736,6 +1747,7 @@ public static class SkillIDs
     public const long DebilitatingArcRoll = 30246;
     public const long LesserSignetOfWrath = 30255;
     public const long Outrage = 30258;
+    public const long DragonsMaw = 30273;
     public const long VampiricAura = 30285;
     public const long LeechingBolt1 = 30301;
     public const long WellOfEternity = 30305;
@@ -1745,6 +1757,7 @@ public static class SkillIDs
     public const long LeechingBolt2 = 30319;
     public const long Alacrity = 30328;
     public const long GravityWell = 30359;
+    public const long ProcessionOfBlades = 30364;
     public const long ImpairingDaggersSkill = 30369;
     public const long ImpairingDaggersHit2 = 30381;
     public const long VampiricStrikesMinion = 30398;
@@ -1761,6 +1774,7 @@ public static class SkillIDs
     public const long WellOfCalamity = 30525;
     public const long SoulEater = 30539;
     public const long FragmentsOfFaith = 30553;
+    public const long ExecutionersScytheSkill = 30557;
     public const long SoothingDetonation = 30564;
     public const long RapidRegeneration = 30581;
     public const long SoulSpiralHeal = 30591;
@@ -1787,6 +1801,7 @@ public static class SkillIDs
     public const long CorruptersDefense = 30845;
     public const long DeathsCarapace = 30845;
     public const long TidalSurge = 30864;
+    public const long LightsJudgment = 30871;
     public const long RupturingSmash = 30879;
     public const long ExitReaperShroud = 30961;
     public const long BirthdayFinisher = 31079;
@@ -3363,6 +3378,7 @@ public static class SkillIDs
     public const long MinorPotionOfBrandedSlaying = 56812;
     public const long MinorPotionOfHologramSlaying = 56826;
     public const long TimeSink = 56873;
+    public const long PitfallSkill = 56880;
     public const long Sunspot = 56883;
     public const long EarthenBlast = 56885;
     public const long SealAreaPreparedBuff = 56887;
@@ -3783,6 +3799,7 @@ public static class SkillIDs
     public const long SteelDivide = 62772;
     public const long CycloneTrigger = 62789;
     public const long DragonSlashForce = 62797;
+    public const long ElectricFence = 62804;
     public const long RelentlessFire = 62805;
     public const long ForerunnerOfDeath = 62811;
     public const long DeployJadeSphereFire = 62813;

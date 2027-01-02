@@ -492,7 +492,7 @@ internal class Arkk : ShatteredObservatory
                     {
                         continue;
                     }
-                    environmentDecorations.Add(new RectangleDecoration(size, size, lifespan, color, 0.15, new PositionConnector(position.Value)));
+                    environmentDecorations.Add(new RectangleDecoration(size, lifespan, color, 0.15, new PositionConnector(position.Value)));
                 }
             }
         }

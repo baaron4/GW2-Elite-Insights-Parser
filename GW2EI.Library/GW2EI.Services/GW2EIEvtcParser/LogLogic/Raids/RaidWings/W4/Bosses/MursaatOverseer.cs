@@ -194,12 +194,12 @@ internal class MursaatOverseer : BastionOfThePenitent
                 {
                     if (spikeAnim.AnimationToken == spikePrepare)
                     {
-                        var rectangle = new RectangleDecoration(630, 630, (spikeAnim.Time, spikeAnim.Next?.Time ?? spikeAnim.Time + 5000), Colors.Red, 0.2, spikeConnector).UsingFilled(true);
+                        var rectangle = new RectangleDecoration(630, (spikeAnim.Time, spikeAnim.Next?.Time ?? spikeAnim.Time + 5000), Colors.Red, 0.2, spikeConnector).UsingFilled(true);
                         replay.Decorations.AddWithGrowing(rectangle, rectangle.Lifespan.end);
                     }
                     else if (spikeAnim.AnimationToken == spikeUp)
                     {
-                        var rectangle = new RectangleDecoration(630, 630, (spikeAnim.Time, spikeAnim.Next?.Time ?? spikeAnim.Time + 1000), Colors.Red, 0.5, spikeConnector).UsingFilled(true);
+                        var rectangle = new RectangleDecoration(630, (spikeAnim.Time, spikeAnim.Next?.Time ?? spikeAnim.Time + 1000), Colors.Red, 0.5, spikeConnector).UsingFilled(true);
                         replay.Decorations.Add(rectangle);
                     }
                 }
@@ -214,7 +214,7 @@ internal class MursaatOverseer : BastionOfThePenitent
                     if (first.AnimationToken != onToken && replay.Positions.Any(x => x.XYZ.X - ArenaCenter.X < 0))
                     {
                         // Tile was on claimed state, limit if to the tiles to the left of MO as all tiles get an "off" event at encounter end, regardless of initial state
-                        var rectangle = new RectangleDecoration(630, 630, (target.FirstAware, first.Time), Colors.LightOrange, 0.15, claimConnector).UsingFilled(true);
+                        var rectangle = new RectangleDecoration(630, (target.FirstAware, first.Time), Colors.LightOrange, 0.15, claimConnector).UsingFilled(true);
                         replay.Decorations.Add(rectangle);
                     }
                     foreach (var claimAnim in claimAnims)
@@ -222,7 +222,7 @@ internal class MursaatOverseer : BastionOfThePenitent
                         // Tile was claimed
                         if (claimAnim.AnimationToken == onToken)
                         {
-                            var rectangle = new RectangleDecoration(630, 630, (claimAnim.Time, claimAnim.LoopEnd), Colors.LightOrange, 0.15, claimConnector).UsingFilled(true);
+                            var rectangle = new RectangleDecoration(630, (claimAnim.Time, claimAnim.LoopEnd), Colors.LightOrange, 0.15, claimConnector).UsingFilled(true);
                             replay.Decorations.Add(rectangle);
                         }
                     }
