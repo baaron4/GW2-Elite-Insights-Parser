@@ -11,7 +11,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class ReaperHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(EnterReaperShroud, ReapersShroud)
             .UsingBeforeWeaponSwap(),

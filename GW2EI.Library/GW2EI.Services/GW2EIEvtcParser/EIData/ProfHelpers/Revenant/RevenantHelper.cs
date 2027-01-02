@@ -16,7 +16,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class RevenantHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(LegendaryAssassinStanceSkill, LegendaryAssassinStanceBuff),
         new BuffGainCastFinder(LegendaryDemonStanceSkill, LegendaryDemonStanceBuff),

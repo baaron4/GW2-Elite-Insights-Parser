@@ -14,7 +14,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class WarriorHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
          new DamageCastFinder(RecklessImpact, RecklessImpact)
             .WithBuilds(GW2Builds.December2017Balance)

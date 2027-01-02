@@ -14,7 +14,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class ThiefHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(Shadowstep, Infiltration),
         new BuffLossCastFinder(ShadowReturn, Infiltration)

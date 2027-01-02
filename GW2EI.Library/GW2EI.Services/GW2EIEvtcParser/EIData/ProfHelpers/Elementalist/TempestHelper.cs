@@ -12,7 +12,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class TempestHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new EffectCastFinder(FeelTheBurn, EffectGUIDs.TempestFeelTheBurn)
             .UsingSrcSpecChecker(Spec.Tempest),

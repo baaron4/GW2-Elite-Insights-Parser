@@ -9,7 +9,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class ParagonHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new EffectCastFinder(NeverSurrender, EffectGUIDs.ParagonNeverSurrenderInitial),
     ];

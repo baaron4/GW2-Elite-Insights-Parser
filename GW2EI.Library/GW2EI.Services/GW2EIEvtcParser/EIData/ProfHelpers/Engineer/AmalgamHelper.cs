@@ -9,7 +9,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class AmalgamHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(GaseousStateSkill, GaseousStateBuff),
         new BuffGainCastFinder(DefensiveProtocolThorns1, ThornsBuff)

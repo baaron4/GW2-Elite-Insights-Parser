@@ -12,14 +12,14 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class ProfHelper
 {
-    private static readonly List<InstantCastFinder> _genericNeedsToBeBeforeTheRestInstantCastFinders_NeverAddAnythingElse =
+    private static InstantCastFinder[] GetGenericNeedsToBeBeforeTheRestInstantCastFinders() =>
     [
         new BuffLossCastFinder(RelicOfFireworksBuffLoss, RelicOfFireworks)
             .UsingOrigin(InstantCastFinder.InstantCastOrigin.Gear),
         new BuffLossCastFinder(RelicOfTheClawBuffLoss, RelicOfTheClaw)
             .UsingOrigin(InstantCastFinder.InstantCastOrigin.Gear),
     ];
-    private static readonly List<InstantCastFinder> _genericInstantCastFinders =
+    private static InstantCastFinder[] GetGenericInstantCastFinders() =>
     [
         #region Sigils
         new DamageCastFinder(RingOfEarth_MinorSigilOfGeomancy, RingOfEarth_MinorSigilOfGeomancy)
@@ -497,47 +497,47 @@ internal static class ProfHelper
     internal static IReadOnlyCollection<InstantCastFinder> GetProfessionInstantCastFinders(IReadOnlyList<AgentItem> players)
     {
         List<InstantCastFinder> instantCastFinders = new(500);
-        instantCastFinders.AddRange(_genericNeedsToBeBeforeTheRestInstantCastFinders_NeverAddAnythingElse);
-        instantCastFinders.AddRange(_genericInstantCastFinders);
+        instantCastFinders.AddRange(GetGenericNeedsToBeBeforeTheRestInstantCastFinders());
+        instantCastFinders.AddRange(GetGenericInstantCastFinders());
         foreach (Spec spec in players.Select(x => x.BaseSpec).Distinct())
         {
             switch (spec)
             {
                 //
                 case Spec.Elementalist:
-                    ElementalistHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ElementalistHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Necromancer:
-                    NecromancerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(NecromancerHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Mesmer:
-                    MesmerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(MesmerHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Thief:
-                    ThiefHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ThiefHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Engineer:
-                    EngineerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(EngineerHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Ranger:
-                    RangerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(RangerHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Revenant:
-                    RevenantHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(RevenantHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Guardian:
-                    GuardianHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(GuardianHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Warrior:
-                    WarriorHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(WarriorHelper.GetInstantCastFinders());
                     break;
             }
         }
@@ -547,120 +547,120 @@ internal static class ProfHelper
             {
                 //
                 case Spec.Tempest:
-                    TempestHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(TempestHelper.GetInstantCastFinders());
                     break;
                 case Spec.Weaver:
-                    WeaverHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(WeaverHelper.GetInstantCastFinders());
                     break;
                 case Spec.Catalyst:
-                    CatalystHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(CatalystHelper.GetInstantCastFinders());
                     break;
                 case Spec.Evoker:
-                    EvokerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(EvokerHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Reaper:
-                    ReaperHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ReaperHelper.GetInstantCastFinders());
                     break;
                 case Spec.Scourge:
-                    ScourgeHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ScourgeHelper.GetInstantCastFinders());
                     break;
                 case Spec.Harbinger:
-                    HarbingerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(HarbingerHelper.GetInstantCastFinders());
                     break;
                 case Spec.Ritualist:
-                    RitualistHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(RitualistHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Chronomancer:
-                    ChronomancerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ChronomancerHelper.GetInstantCastFinders());
                     break;
                 case Spec.Mirage:
-                    MirageHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(MirageHelper.GetInstantCastFinders());
                     break;
                 case Spec.Virtuoso:
-                    VirtuosoHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(VirtuosoHelper.GetInstantCastFinders());
                     break;
                 case Spec.Troubadour:
-                    TroubadourHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(TroubadourHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Daredevil:
-                    DaredevilHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(DaredevilHelper.GetInstantCastFinders());
                     break;
                 case Spec.Deadeye:
-                    DeadeyeHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(DeadeyeHelper.GetInstantCastFinders());
                     break;
                 case Spec.Specter:
-                    SpecterHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(SpecterHelper.GetInstantCastFinders());
                     break;
                 case Spec.Antiquary:
-                    AntiquaryHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(AntiquaryHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Scrapper:
-                    ScrapperHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ScrapperHelper.GetInstantCastFinders());
                     break;
                 case Spec.Holosmith:
-                    HolosmithHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(HolosmithHelper.GetInstantCastFinders());
                     break;
                 case Spec.Mechanist:
-                    MechanistHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(MechanistHelper.GetInstantCastFinders());
                     break;
                 case Spec.Amalgam:
-                    AmalgamHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(AmalgamHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Druid:
-                    DruidHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(DruidHelper.GetInstantCastFinders());
                     break;
                 case Spec.Soulbeast:
-                    SoulbeastHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(SoulbeastHelper.GetInstantCastFinders());
                     break;
                 case Spec.Untamed:
-                    UntamedHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(UntamedHelper.GetInstantCastFinders());
                     break;
                 case Spec.Galeshot:
-                    GaleshotHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(GaleshotHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Herald:
-                    HeraldHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(HeraldHelper.GetInstantCastFinders());
                     break;
                 case Spec.Renegade:
-                    RenegadeHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(RenegadeHelper.GetInstantCastFinders());
                     break;
                 case Spec.Vindicator:
-                    VindicatorHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(VindicatorHelper.GetInstantCastFinders());
                     break;
                 case Spec.Conduit:
-                    ConduitHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ConduitHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Dragonhunter:
-                    DragonhunterHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(DragonhunterHelper.GetInstantCastFinders());
                     break;
                 case Spec.Firebrand:
-                    FirebrandHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(FirebrandHelper.GetInstantCastFinders());
                     break;
                 case Spec.Willbender:
-                    WillbenderHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(WillbenderHelper.GetInstantCastFinders());
                     break;
                 case Spec.Luminary:
-                    LuminaryHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(LuminaryHelper.GetInstantCastFinders());
                     break;
                 //
                 case Spec.Berserker:
-                    BerserkerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(BerserkerHelper.GetInstantCastFinders());
                     break;
                 case Spec.Spellbreaker:
-                    SpellbreakerHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(SpellbreakerHelper.GetInstantCastFinders());
                     break;
                 case Spec.Bladesworn:
-                    BladeswornHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(BladeswornHelper.GetInstantCastFinders());
                     break;
                 case Spec.Paragon:
-                    ParagonHelper.InstantCastFinder.ForEach(x => instantCastFinders.Add(x.GetInstance()));
+                    instantCastFinders.AddRange(ParagonHelper.GetInstantCastFinders());
                     break;
             }
         }

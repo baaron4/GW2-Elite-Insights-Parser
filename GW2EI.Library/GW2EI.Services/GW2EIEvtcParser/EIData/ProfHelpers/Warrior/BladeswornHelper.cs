@@ -12,7 +12,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class BladeswornHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffLossCastFinder(GunsaberSheath, GunsaberMode)
             .WithBuilds(GW2Builds.EODBeta2)

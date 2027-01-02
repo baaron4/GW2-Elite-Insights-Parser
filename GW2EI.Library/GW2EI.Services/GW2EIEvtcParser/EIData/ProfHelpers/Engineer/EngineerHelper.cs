@@ -76,9 +76,11 @@ internal static class EngineerHelper
             UsingNotAccurate();
         }
 
-        public override InstantCastFinder GetInstance()
+        public override void CleanCaches()
         {
-            return new EngineerKitFinder(SkillID);
+            WeaponSwapIndexByCaster.Clear();
+            AnimatedCastIndexByCaster.Clear();
+            base.CleanCaches();
         }
     }
 
@@ -114,7 +116,7 @@ internal static class EngineerHelper
         return !ifFound;
     }
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffLossCastFinder(ExplosiveEntranceSkill, ExplosiveEntranceBuff)
             .WithBuilds(GW2Builds.February2020Balance)

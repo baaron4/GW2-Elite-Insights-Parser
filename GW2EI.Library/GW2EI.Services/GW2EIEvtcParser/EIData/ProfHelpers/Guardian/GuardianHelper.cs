@@ -17,7 +17,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class GuardianHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(ShieldOfWrathSkill, ShieldOfWrathBuff),
         new BuffGainCastFinder(ZealotsFlameSkill, ZealotsFlameBuff)

@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class RitualistHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Ritualist Shroud
         new BuffGainCastFinder(EnterRitualistsShroud, RitualistsShroud)

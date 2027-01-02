@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class MirageHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new DamageCastFinder(Jaunt, Jaunt)
             .UsingDisableWithEffectData(),

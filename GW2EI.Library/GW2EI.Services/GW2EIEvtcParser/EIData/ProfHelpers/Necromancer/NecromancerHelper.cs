@@ -15,7 +15,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class NecromancerHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(EnterDeathShroud, DeathShroud)
             .UsingBeforeWeaponSwap(),

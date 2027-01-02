@@ -247,6 +247,7 @@ public partial class CombatData
                         break;
                 }
                 res.AddRange(icf.ComputeInstantCast(this, skillData, agentData));
+                icf.CleanCaches();
             }
         }
         return res;

@@ -15,7 +15,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class MesmerHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffLossCastFinder(SignetOfMidnightSkill, SignetOfMidnightBuff)
             .UsingChecker((brae, combatData, agentData, skillData) => combatData.HasGainedBuff(HideInShadows, brae.To, brae.Time, 2000, brae.To))

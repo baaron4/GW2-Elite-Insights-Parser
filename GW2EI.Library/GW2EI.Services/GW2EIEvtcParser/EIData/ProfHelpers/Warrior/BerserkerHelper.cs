@@ -10,7 +10,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class BerserkerHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new DamageCastFinder(KingOfFires, KingOfFires)
             .WithBuilds(GW2Builds.July2019Balance)

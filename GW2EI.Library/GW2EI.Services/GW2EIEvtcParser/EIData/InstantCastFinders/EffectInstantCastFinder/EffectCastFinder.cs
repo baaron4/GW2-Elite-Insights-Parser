@@ -10,6 +10,8 @@ internal class EffectCastFinder : CheckedCastFinder<EffectEvent>
     private readonly Guid _effectGUID;
     private int _speciesID = 0;
 
+    private readonly HashSet<EffectEvent> _consumedEffects = [];
+
     public EffectCastFinder WithMinions()
     {
         Minions = true;
@@ -376,5 +378,11 @@ internal class EffectCastFinder : CheckedCastFinder<EffectEvent>
             }
         }
         return res;
+    }
+
+    public override void CleanCaches()
+    {
+        _consumedEffects.Clear();
+        base.CleanCaches();
     }
 }

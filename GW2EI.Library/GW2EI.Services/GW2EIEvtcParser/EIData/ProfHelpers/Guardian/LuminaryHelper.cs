@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class LuminaryHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Virtues
         new EffectCastFinder(RadiantJusticeSkill, EffectGUIDs.LuminaryRadiantJustice1)
