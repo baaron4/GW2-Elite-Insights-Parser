@@ -26,7 +26,8 @@ internal static class LuminaryHelper
             // Collision if left alone
             .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.LuminarySovereignOfLightAudio)
             .UsingSrcSpecChecker(Spec.Luminary)
-            .UsingOrigin(InstantCastOrigin.Trait),
+            .UsingOrigin(InstantCastOrigin.Trait)
+            .UsingICD(0),
         // Radiant Forge
         new BuffGainCastFinder(EnterRadiantForge, RadiantForge)
             .UsingBeforeWeaponSwap(),
