@@ -11,7 +11,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class SoulbeastHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Beastmode
         new BuffGainCastFinder(EnterBeastMode, Stout),

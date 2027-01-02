@@ -15,7 +15,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class SpecterHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(EnterShadowShroud, ShadowShroud)
             .UsingBeforeWeaponSwap(),

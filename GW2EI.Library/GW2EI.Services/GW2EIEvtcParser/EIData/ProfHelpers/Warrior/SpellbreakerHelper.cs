@@ -14,7 +14,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class SpellbreakerHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(SightBeyondSightSkill, SightBeyondSightBuff),
         new BuffGiveCastFinder(MagebaneTetherSkill, MagebaneTetherBuff)

@@ -12,7 +12,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class DeadeyeHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Gaze applications identify Mark casts; the recipient is the Deadeye and the source is the marked foe.
         new BuffGainCastFinder(DeadeyesMark, DeadeyesGaze)

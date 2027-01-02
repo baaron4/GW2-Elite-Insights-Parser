@@ -10,7 +10,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class VindicatorHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(LegendaryAllianceStanceSkill, LegendaryAllianceStanceBuff),
         new DamageCastFinder(CallOfTheAlliance, CallOfTheAlliance),

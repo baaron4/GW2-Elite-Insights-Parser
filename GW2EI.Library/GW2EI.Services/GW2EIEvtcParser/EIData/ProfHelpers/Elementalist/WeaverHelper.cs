@@ -37,7 +37,7 @@ internal static class WeaverHelper
         return Unknown;
     }
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(PrimordialStanceSkill, PrimordialStanceBuff),
         new BuffGainCastFinder(StoneResonanceSkill, StoneResonanceBuff)

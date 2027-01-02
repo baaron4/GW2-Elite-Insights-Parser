@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class EvokerHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Familiar Skills
         new MinionCastCastFinder(IgnitePlayerSkill, IgnitePetSkill)

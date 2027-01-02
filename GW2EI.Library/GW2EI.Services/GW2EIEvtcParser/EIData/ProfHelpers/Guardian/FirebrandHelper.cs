@@ -14,7 +14,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class FirebrandHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Mantra of Solace
         new EXTHealingCastFinder(MantraOfSolace, MantraOfSolace)

@@ -282,7 +282,7 @@ internal static class RangerHelper
         return IsJuvenilePetID(id) || SpiritIDs.Contains(id) || SpecialMinionIDs.Contains(id);
     }
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         //new DamageCastFinder(12573,12573), // Hunter's Shot
         //new DamageCastFinder(12507,12507), // Crippling Shot

@@ -22,7 +22,7 @@ internal static class RenegadeHelper
         }
     }
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(LegendaryRenegadeStanceSkill, LegendaryRenegadeStanceBuff),
         new DamageCastFinder(CallOfTheRenegade, CallOfTheRenegade),

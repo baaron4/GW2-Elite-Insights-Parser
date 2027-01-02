@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class LuminaryHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Virtues
         new EffectCastFinder(RadiantJusticeSkill, EffectGUIDs.LuminaryRadiantJustice1)
@@ -26,7 +26,8 @@ internal static class LuminaryHelper
             // Collision if left alone
             .UsingSecondaryEffectSameSrcChecker(EffectGUIDs.LuminarySovereignOfLightAudio)
             .UsingSrcSpecChecker(Spec.Luminary)
-            .UsingOrigin(InstantCastOrigin.Trait),
+            .UsingOrigin(InstantCastOrigin.Trait)
+            .UsingICD(0),
         // Radiant Forge
         new BuffGainCastFinder(EnterRadiantForge, RadiantForge)
             .UsingBeforeWeaponSwap(),

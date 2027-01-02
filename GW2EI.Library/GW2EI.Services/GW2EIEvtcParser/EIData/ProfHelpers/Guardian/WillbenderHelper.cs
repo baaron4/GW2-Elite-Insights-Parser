@@ -12,7 +12,7 @@ namespace GW2EIEvtcParser.EIData;
 internal static class WillbenderHelper
 {
 
-    internal static readonly List<InstantCastFinder> InstantCastFinder = [];
+    internal static InstantCastFinder[] GetInstantCastFinders() => [];
 
     private static bool LethalTempoChecker(DamageEvent x, ParsedEvtcLog log, long threshold)
     {

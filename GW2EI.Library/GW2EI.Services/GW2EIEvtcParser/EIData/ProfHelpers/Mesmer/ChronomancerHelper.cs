@@ -13,7 +13,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class ChronomancerHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         new BuffGainCastFinder(ContinuumSplit, TimeAnchored),
         new BuffLossCastFinder(ContinuumShift, TimeAnchored),

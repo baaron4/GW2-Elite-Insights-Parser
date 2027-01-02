@@ -14,7 +14,7 @@ namespace GW2EIEvtcParser.EIData;
 
 internal static class AntiquaryHelper
 {
-    internal static readonly List<InstantCastFinder> InstantCastFinder =
+    internal static InstantCastFinder[] GetInstantCastFinders() =>
     [
         // Artifacts
         new EffectCastFinder(UnstableSkrittBombSkill, EffectGUIDs.AntiquaryUnstableSkrittBomb1),
